@@ -13,7 +13,7 @@ where the implementation intentionally diverges from that plan.
 - [x] **M3 — Auth** — credentials login, role in session, route protection
       (done 2026-11-28).
 - [x] **M4 — Storefront** — product catalog + detail pages (done 2026-11-28).
-- [ ] **M5 — Admin inventory** — product CRUD (table + forms).
+- [x] **M5 — Admin inventory** — product CRUD (table + forms) (done 2026-11-28).
 - [ ] **M6 — Images** — Cloudflare R2 upload.
 - [ ] **M7 — Orders** — customer cart + purchase orders.
 - [ ] **M8 — Deploy** — Vercel + env vars.
@@ -86,6 +86,32 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 - **Gotchas recorded**: seeded sample products must set `isPublished: true` or
   the storefront shows nothing; `notFound()` inside a streamed `<Suspense>`
   boundary returns HTTP 200 + `noindex` (documented Cache Components behavior).
+
+### 7. Admin inventory CRUD (M5)
+- **Routes**: `/admin` (dashboard with counts), `/admin/products` (table),
+  `/admin/products/new`, `/admin/products/[id]`. Orders/Users are disabled
+  placeholders for M7. The `/admin` segment uses `export const instant = false`
+  per page (session read at render).
+- **Active/Inactive** is the existing `isPublished` column, relabeled "Active"
+  in the admin UI — **no schema change**. Inactive (`isPublished: false`)
+  products are hidden from the storefront but visible in `/admin/products`.
+- **Per-category attributes**: `src/lib/attributes.ts` maps category slug →
+  attribute fields (text/select), with sub-categories inheriting their nearest
+  ancestor (e.g. `tinto` → `vinos` schema). Rendered in the form as a key/value
+  list; values stored flat in `Product.attributes`. `src/lib/categories.ts`
+  builds the indented category `<Select>` options.
+- **Forms**: `@mantine/form` (`useForm`, uncontrolled mode, `validate`) — no
+  `zod`. `@mantine/notifications` for delete feedback.
+- **Mutations**: `src/lib/admin-actions.ts` (`"use server"`) — `createProduct`,
+  `updateProduct`, `deleteProduct`, each re-verifying `getCurrentUser()` role
+  against the DB (not just the Proxy's optimistic JWT check) and coercing input
+  defensively. Empty attributes are stored as `Prisma.JsonNull`.
+- **Gotcha**: Mantine `Table`'s compound sub-components (`Table.Thead`,
+  `Table.Tbody`, `Table.ScrollContainer`, …) can't be used in a Server Component
+  — the client-component reference loses its static properties and renders as
+  `undefined` (HTTP 500). Use the standalone named exports instead
+  (`TableThead`, `TableTbody`, `TableTr`, `TableTh`, `TableTd`,
+  `TableScrollContainer`).
 
 ## Actual stack vs. plan
 
