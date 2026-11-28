@@ -1,0 +1,118 @@
+# Cavazo — Implementation Notes & Decisions
+
+Living record of milestone progress and the engineering decisions made during
+implementation. The original project plan lives at
+`~/.opencode/plan/cavazo-inventory-app-plan.md`; this file tracks the places
+where the implementation intentionally diverges from that plan.
+
+## Milestone status
+
+- [x] **M1 — Scaffold** — Next.js + Mantine + TypeScript; theme toggle.
+- [x] **M2 — Database** — Prisma schema (`User`, `Product`, `Category`,
+      `PurchaseOrder`), migrations, admin seed script.
+- [x] **M3 — Auth** — credentials login, role in session, route protection
+      (done 2026-11-28).
+- [x] **M4 — Storefront** — product catalog + detail pages (done 2026-11-28).
+- [ ] **M5 — Admin inventory** — product CRUD (table + forms).
+- [ ] **M6 — Images** — Cloudflare R2 upload.
+- [ ] **M7 — Orders** — customer cart + purchase orders.
+- [ ] **M8 — Deploy** — Vercel + env vars.
+
+## Decisions (deviations from the original plan)
+
+### 1. Custom auth instead of Auth.js v5
+The plan specified Auth.js v5. Implemented with **`jose` (JWT) + `bcryptjs` +
+httpOnly cookie** instead, because:
+
+- `next-auth` was not installed and its Next.js 16 compatibility is uncertain.
+- The bundled Next.js 16 auth guide explicitly recommends `jose`/`iron-session`
+  for stateless sessions.
+- The project already tracks newer major versions than the plan listed.
+
+The behavioral contract is unchanged: credentials login, bcrypt (12 rounds),
+JWT session with `role` embedded, httpOnly cookie, and an `auth()`-style helper
+for server components and route handlers.
+
+Files: `src/lib/session.ts`, `src/lib/auth.ts`, `src/lib/roles.ts`,
+`src/lib/actions.ts`.
+
+### 2. `middleware.ts` → `proxy.ts`
+Next.js 16 renamed the middleware convention to **`proxy`**. Route protection
+lives in `src/proxy.ts` and exports a `proxy` function (Node.js runtime by
+default).
+
+### 3. Route layout (resolved plan collision)
+The plan mapped both `(customer)/orders` and `(admin)/orders` to `/orders`.
+Resolved as:
+
+| Area | Routes |
+|---|---|
+| Public | `/`, `/login`, (future) `/catalog`, `/catalog/[id]` |
+| Customer (`CUSTOMER`) | `/cart`, `/orders`, `/orders/[id]` |
+| Admin (`ADMIN`) | `/admin`, `/admin/products`, `/admin/orders`, `/admin/users` |
+
+The proxy enforces these prefixes.
+
+### 4. Cache Components
+`next.config.ts` enables `cacheComponents: true`, so any component that reads
+the session must either sit behind a `<Suspense>` boundary (the header
+`UserMenu` does) or opt out of static-shell validation with
+`export const instant = false` (the admin page does).
+
+### 5. Generic product catalog (not wine-only)
+The app manages multiple product categories, so the `Wine` model was replaced
+with a generic **`Product`** model plus a self-referencing **`Category`** tree:
+
+- **Shared columns** on `Product`: `name`, `producer`, `region`, `alcohol`,
+  `bottleSize`, `price`, `stock`, `imageUrl`, `description`, `tastingNotes`,
+  `isPublished`, timestamps.
+- **Category-specific data** (e.g. wine `vintage`/`varietal`) lives in a
+  `Product.attributes` JSON column, so Gin/Espumante products don't carry
+  unused wine columns.
+- **`Category`** is a self-referencing tree (`parentId`) with a unique `slug`;
+  one product belongs to exactly one category (`categoryId`, required).
+
+Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
+`Espumantes`, `Gins`.
+
+### 6. Public storefront (M4)
+- **Routes**: `/catalog` (list) and `/catalog/[id]` (detail). Category filtering
+  via `?category=<slug>`, where a parent slug includes its descendants
+  (`?category=vinos` shows Tinto + Blanco + Rosado products).
+- **Data layer**: `src/lib/catalog.ts` (server-only) only ever returns
+  `isPublished` products; `src/lib/format.ts` holds price/attribute formatting.
+- **Rendering**: data is streamed behind `<Suspense>` (fresh per request) rather
+  than `use cache`, since inventory changes often once admin CRUD lands.
+- **Gotchas recorded**: seeded sample products must set `isPublished: true` or
+  the storefront shows nothing; `notFound()` inside a streamed `<Suspense>`
+  boundary returns HTTP 200 + `noindex` (documented Cache Components behavior).
+
+## Actual stack vs. plan
+
+| Layer | Plan | Actual |
+|---|---|---|
+| Framework | Next.js 14+ | Next.js 16.4.6 |
+| UI | Mantine v7 | Mantine v9 |
+| Auth | Auth.js v5 | `jose` + `bcryptjs` (custom) |
+| ORM | Prisma | Prisma 7 |
+| Database | Neon PostgreSQL | Neon PostgreSQL |
+
+## Auth flow (as implemented)
+
+1. Login form (`src/app/(auth)/login/login-form.tsx`) posts to the `login`
+   server action via `useActionState`.
+2. `login` looks up the user by email and compares the bcrypt hash.
+3. On success it writes a signed JWT to the `cavazo_session` httpOnly cookie
+   and redirects by role (admin → `/admin`, customer → `/`).
+4. `src/proxy.ts` reads/verifies the cookie on protected routes (optimistic,
+   no DB hit). Server components and API handlers must re-verify via
+   `requireRole()` / `getCurrentUser()` close to the data.
+5. `logout` deletes the cookie and redirects to `/login`.
+
+## Environment variables
+
+| Var | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed admin credentials |
+| `AUTH_SECRET` | Signs the session JWT (`openssl rand -base64 32`) |

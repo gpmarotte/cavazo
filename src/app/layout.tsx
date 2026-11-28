@@ -5,8 +5,8 @@ import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/c
 import { theme } from "@/theme/mantine";
 
 export const metadata: Metadata = {
-  title: "Cavazo — Wine Inventory",
-  description: "Manage and browse your wine cellar.",
+  title: "Cavazo — Beverage Inventory",
+  description: "Manage and browse your beverage catalog.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

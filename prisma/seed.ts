@@ -1,13 +1,17 @@
-import "dotenv/config";
+import { loadEnvConfig } from "@next/env";
 import { hash } from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+
+// Load env vars the same way Next.js does, so a directly-run seed
+// (`tsx prisma/seed.ts`) reads `.env.development` / `.env.production` correctly.
+loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
-async function main() {
+async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL ?? "admin@cavazo.app";
   const password = process.env.ADMIN_PASSWORD ?? "ChangeMe123!";
   const passwordHash = await hash(password, 12);
@@ -24,6 +28,127 @@ async function main() {
   });
 
   console.log(`Seeded admin user: ${admin.email} (${admin.role})`);
+}
+
+async function seedCategories() {
+  const upsertCategory = (name: string, slug: string, parentId?: string) =>
+    prisma.category.upsert({
+      where: { slug },
+      update: { name, parentId },
+      create: { name, slug, parentId },
+    });
+
+  // Top-level categories.
+  const vinos = await upsertCategory("Vinos", "vinos");
+  await upsertCategory("Espumantes", "espumantes");
+  await upsertCategory("Gins", "gins");
+
+  // Sub-categories of Vinos.
+  const subcategories = [
+    { name: "Tinto", slug: "tinto" },
+    { name: "Blanco", slug: "blanco" },
+    { name: "Rosado", slug: "rosado" },
+  ];
+  for (const sub of subcategories) {
+    await upsertCategory(sub.name, sub.slug, vinos.id);
+  }
+
+  console.log("Seeded categories: Vinos, Espumantes, Gins (+ Tinto, Blanco, Rosado)");
+}
+
+async function seedProducts() {
+  // Resolve categories by slug.
+  const bySlug = async (slug: string) => {
+    const category = await prisma.category.findUnique({ where: { slug } });
+    if (!category) {
+      throw new Error(`Missing category: ${slug}`);
+    }
+    return category;
+  };
+
+  const tinto = await bySlug("tinto");
+  const blanco = await bySlug("blanco");
+  const espumantes = await bySlug("espumantes");
+  const gins = await bySlug("gins");
+
+  const products = [
+    {
+      name: "Malbec Reserva",
+      producer: "Bodega Los Andes",
+      region: "Mendoza",
+      alcohol: 14.0,
+      bottleSize: "750ml",
+      price: 18.5,
+      stock: 60,
+      description: "Full-bodied red with dark fruit and soft tannins.",
+      tastingNotes: "Blackberry, plum, cocoa.",
+      attributes: { vintage: 2021, varietal: "Malbec" },
+      categoryId: tinto.id,
+    },
+    {
+      name: "Sauvignon Blanc",
+      producer: "Viñedos del Sur",
+      region: "Casablanca",
+      alcohol: 12.5,
+      bottleSize: "750ml",
+      price: 14.0,
+      stock: 40,
+      description: "Crisp and aromatic white.",
+      tastingNotes: "Citrus, green apple, herbs.",
+      attributes: { vintage: 2022, varietal: "Sauvignon Blanc" },
+      categoryId: blanco.id,
+    },
+    {
+      name: "Extra Brut Nature",
+      producer: "Bodega Espumantes del Este",
+      region: "Valle de Uco",
+      alcohol: 12.0,
+      bottleSize: "750ml",
+      price: 22.0,
+      stock: 25,
+      description: "Dry sparkling wine, fine and persistent bubbles.",
+      tastingNotes: "Green pear, brioche, chalk.",
+      attributes: { style: "Extra Brut" },
+      categoryId: espumantes.id,
+    },
+    {
+      name: "London Dry Gin",
+      producer: "Destilería del Puerto",
+      region: "Buenos Aires",
+      alcohol: 42.0,
+      bottleSize: "700ml",
+      price: 25.0,
+      stock: 30,
+      description: "Classic juniper-forward dry gin.",
+      tastingNotes: "Juniper, coriander, citrus peel.",
+      attributes: { botanicals: ["juniper", "coriander", "citrus"] },
+      categoryId: gins.id,
+    },
+  ];
+
+  let created = 0;
+  for (const product of products) {
+    const existing = await prisma.product.findFirst({
+      where: { name: product.name },
+    });
+    if (!existing) {
+      await prisma.product.create({ data: { ...product, isPublished: true } });
+      created += 1;
+    } else if (!existing.isPublished) {
+      await prisma.product.update({
+        where: { id: existing.id },
+        data: { isPublished: true },
+      });
+    }
+  }
+
+  console.log(`Seeded ${created} sample products (${products.length - created} already present)`);
+}
+
+async function main() {
+  await seedAdmin();
+  await seedCategories();
+  await seedProducts();
 }
 
 main()

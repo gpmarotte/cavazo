@@ -16,13 +16,13 @@ import {
   IconShoppingCart,
   IconUsers,
 } from "@tabler/icons-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const features = [
   {
     icon: IconBottle,
-    title: "Cellar catalog",
-    description: "Browse the full wine stock with region, vintage, and varietal.",
+    title: "Catalog",
+    description: "Browse the full stock across Vinos, Espumantes, and Gins.",
   },
   {
     icon: IconShoppingCart,
@@ -44,24 +44,12 @@ const features = [
 export default function Home() {
   return (
     <div>
-      <header>
-        <Container size="lg">
-          <Group h={64} justify="space-between" align="center">
-            <Group gap="sm">
-              <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
-                <IconBottle size={18} />
-              </ThemeIcon>
-              <Title order={3}>Cavazo</Title>
-            </Group>
-            <ThemeToggle />
-          </Group>
-        </Container>
-      </header>
+      <SiteHeader />
 
       <Container size="lg" py={80}>
         <Stack align="center" gap="lg" ta="center" maw={720} mx="auto">
           <Badge variant="light" color="wine" size="lg">
-            Wine inventory management
+            Beverage inventory management
           </Badge>
           <Title order={1} fz={{ base: 34, sm: 48 }}>
             Manage your cellar,{" "}
@@ -70,14 +58,20 @@ export default function Home() {
             </Text>
           </Title>
           <Text c="dimmed" size="lg" maw={560}>
-            Cavazo helps you track wine stock, share it with customers, and take
+            Cavazo helps you track your stock, share it with customers, and take
             purchase orders — all from one place.
           </Text>
           <Group mt="sm">
-            <Button size="md" radius="md">
+            <Button component="a" href="/catalog" size="md" radius="md">
               Browse stock
             </Button>
-            <Button size="md" radius="md" variant="default">
+            <Button
+              component="a"
+              href="/login"
+              size="md"
+              radius="md"
+              variant="default"
+            >
               Sign in
             </Button>
           </Group>
