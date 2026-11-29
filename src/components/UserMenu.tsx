@@ -24,6 +24,11 @@ export async function UserMenu() {
       <Text size="sm" c="dimmed">
         {session.name ?? session.email}
       </Text>
+      {session.role === "ADMIN" ? (
+        <Button component="a" href="/admin" variant="light" size="sm" radius="md">
+          Admin
+        </Button>
+      ) : null}
       <form action={logout}>
         <Button type="submit" variant="subtle" size="sm" radius="md">
           Sign out
