@@ -29,6 +29,8 @@ import {
 import { getAttributeFields } from "@/lib/attributes";
 import type { CategorySelectOption } from "@/lib/categories";
 
+import { ImageUpload } from "./ImageUpload";
+
 type ProductFormProps = {
   categoryOptions: CategorySelectOption[];
   initialValues: ProductInput;
@@ -69,6 +71,7 @@ export function ProductForm({
   });
 
   const categoryId = form.useWatchValue("categoryId");
+  const imageUrl = form.useWatchValue("imageUrl");
 
   const categoryById = new Map(
     categoryOptions.map((category) => [category.value, category])
@@ -180,6 +183,17 @@ export function ProductForm({
               {...form.getInputProps("region")}
             />
           </SimpleGrid>
+
+          <Divider />
+
+          <div>
+            <Title order={4}>Image</Title>
+          </div>
+
+          <ImageUpload
+            value={imageUrl}
+            onChange={(url) => form.setFieldValue("imageUrl", url)}
+          />
 
           <Divider />
 

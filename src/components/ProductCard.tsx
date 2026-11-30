@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, Group, Stack, Text } from "@mantine/core";
+import { Badge, Card, Group, Image, Stack, Text } from "@mantine/core";
 
 import type { CatalogProduct } from "@/lib/catalog";
 import { attributesSummary, formatPrice } from "@/lib/format";
@@ -14,6 +14,17 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     >
       <Card withBorder radius="md" padding="lg" h="100%">
         <Stack gap="xs">
+          {product.imageUrl ? (
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              height={160}
+              fit="cover"
+              radius="md"
+              loading="lazy"
+            />
+          ) : null}
+
           <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
             <Text fw={600} size="lg" style={{ flex: 1 }}>
               {product.name}

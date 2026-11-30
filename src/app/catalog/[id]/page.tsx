@@ -6,6 +6,7 @@ import {
   Container,
   Divider,
   Group,
+  Image,
   Paper,
   SimpleGrid,
   Stack,
@@ -69,6 +70,17 @@ async function ProductDetail({
           </Text>
         ) : null}
       </div>
+
+      {product.imageUrl ? (
+        <Image
+          src={product.imageUrl}
+          alt={product.name}
+          radius="md"
+          fit="cover"
+          height={320}
+          maw={480}
+        />
+      ) : null}
 
       <Text fw={700} size="xl" c="wine">
         {formatPrice(product.price)}

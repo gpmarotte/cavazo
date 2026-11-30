@@ -14,7 +14,7 @@ where the implementation intentionally diverges from that plan.
       (done 2026-11-28).
 - [x] **M4 — Storefront** — product catalog + detail pages (done 2026-11-28).
 - [x] **M5 — Admin inventory** — product CRUD (table + forms) (done 2026-11-28).
-- [ ] **M6 — Images** — Cloudflare R2 upload.
+- [x] **M6 — Images** — Cloudflare R2 upload (done 2026-11-29).
 - [ ] **M7 — Orders** — customer cart + purchase orders.
 - [ ] **M8 — Deploy** — Vercel + env vars.
 
@@ -112,6 +112,24 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
   `undefined` (HTTP 500). Use the standalone named exports instead
   (`TableThead`, `TableTbody`, `TableTr`, `TableTh`, `TableTd`,
   `TableScrollContainer`).
+
+### 8. Image uploads (M6)
+- **Flow**: admin uploads via Mantine `Dropzone` → a server action
+  (`src/lib/upload-actions.ts`, `"use server"`) presigns a direct PUT to R2 →
+  the browser uploads the bytes straight to R2 → the resulting **full public
+  URL** is stored in `Product.imageUrl`. No server bandwidth is used.
+- **R2 client**: `src/lib/r2.ts` — `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`
+  pointed at `https://<account>.r2.cloudflarestorage.com` (region `auto`).
+- **Decisions**: public reads use the `r2.dev` public URL (decision: full URL
+  stored, not a key); orphaned objects are **not** cleaned up for v1; uploads
+  limited to JPEG/PNG/WebP ≤ 5 MB (server-side type check, client-side size
+  check). Constants in `src/lib/images.ts`.
+- **Rendering**: storefront uses `<img>` (Mantine `Image`) with `loading="lazy"`
+  on cards — no `next/image` optimizer, since R2 is zero-egress.
+- **Env vars**: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+  `R2_BUCKET_NAME`, `R2_PUBLIC_URL`.
+- **Note**: `@mantine/dropzone` has its own `styles.css` import (like
+  `@mantine/notifications`) — added to the root layout.
 
 ## Actual stack vs. plan
 
