@@ -5,6 +5,7 @@ import { IconBottle } from "@tabler/icons-react";
 
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
+import { CartButton } from "./cart/CartButton";
 
 /**
  * Shared site header: logo, primary nav, theme toggle, and the session-aware
@@ -34,6 +35,7 @@ export function SiteHeader() {
               </Text>
             </Link>
             <ThemeToggle />
+            <CartButton />
             <Suspense
               fallback={
                 <Button variant="default" radius="md" disabled>

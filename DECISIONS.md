@@ -15,7 +15,7 @@ where the implementation intentionally diverges from that plan.
 - [x] **M4 — Storefront** — product catalog + detail pages (done 2026-11-28).
 - [x] **M5 — Admin inventory** — product CRUD (table + forms) (done 2026-11-28).
 - [x] **M6 — Images** — Cloudflare R2 upload (done 2026-11-29).
-- [ ] **M7 — Orders** — customer cart + purchase orders.
+- [x] **M7 — Orders** — customer cart + purchase orders (done 2026-11-30).
 - [ ] **M8 — Deploy** — Vercel + env vars.
 
 ## Decisions (deviations from the original plan)
@@ -89,9 +89,9 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 
 ### 7. Admin inventory CRUD (M5)
 - **Routes**: `/admin` (dashboard with counts), `/admin/products` (table),
-  `/admin/products/new`, `/admin/products/[id]`. Orders/Users are disabled
-  placeholders for M7. The `/admin` segment uses `export const instant = false`
-  per page (session read at render).
+  `/admin/products/new`, `/admin/products/[id]`, `/admin/orders` (M7),
+  `/admin/orders/[id]` (M7). Users remains a disabled placeholder. The `/admin`
+  segment uses `export const instant = false` per page (session read at render).
 - **Active/Inactive** is the existing `isPublished` column, relabeled "Active"
   in the admin UI — **no schema change**. Inactive (`isPublished: false`)
   products are hidden from the storefront but visible in `/admin/products`.
@@ -131,6 +131,38 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 - **Note**: `@mantine/dropzone` has its own `styles.css` import (like
   `@mantine/notifications`) — added to the root layout.
 
+### 9. Customer cart + purchase orders (M7)
+- **Cart is client-side** (`src/components/cart/CartProvider.tsx`): a
+  `localStorage`-backed external store read via `useSyncExternalStore`, wrapped
+  around the app in the root layout. The server snapshot is always empty and the
+  persisted cart loads on the client, so there is no hydration mismatch and no
+  `setState`-in-effect lint violation. (The straightforward `useState` +
+  `useEffect(localStorage)` pattern trips React's `react-hooks/set-state-in-effect`
+  rule.)
+- **Cart shape**: `{ productId, name, unitPrice, qty }` (name/price are display
+  snapshots only). `AddToCartButton` (cards) and `AddToCartControl` (detail, with
+  quantity + stock awareness) feed it; `CartButton` shows a live count badge in
+  the header.
+- **Checkout** (`src/lib/order-actions.ts`, `"use server"`): `createOrder` takes
+  only `{ productId, qty }[]`, re-fetches **published** products and recomputes
+  name/unit price/total from the DB (client amounts are ignored — tamper-proof).
+  Total is computed in integer cents; the item snapshot is persisted as JSON so
+  an order still reads correctly if a product later changes. Any authenticated
+  user (CUSTOMER or ADMIN) can order.
+- **Stock is not decremented automatically** in v1 — the admin manages `stock`
+  manually. This defers the plan's "on creation vs. on confirmation" open
+  question rather than guessing; a future milestone can decrement on `CONFIRMED`.
+- **Customer routes** `/cart`, `/orders`, `/orders/[id]` (own orders, scoped by
+  `userId`); **admin routes** `/admin/orders`, `/admin/orders/[id]` (all orders,
+  `updateOrderStatus` for `PENDING`/`CONFIRMED`/`FULFILLED`/`CANCELLED`). Reads in
+  `src/lib/orders.ts` normalize the `items` JSON defensively.
+- **Auth**: customer pages `requireAuth()` and admin pages `requireRole("ADMIN")`,
+  each with `export const instant = false` (session read at render); the Proxy
+  already guards the `/cart`, `/orders`, `/admin/*` prefixes.
+- **Seed**: added a demo customer (`customer@cavazo.app` /
+  `customerGalo0014`, `CUSTOMER_EMAIL`/`CUSTOMER_PASSWORD`) so the customer flow
+  is exercisable end-to-end.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
@@ -159,4 +191,5 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 |---|---|
 | `DATABASE_URL` | Neon PostgreSQL connection string |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed admin credentials |
+| `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` | Seed demo customer credentials |
 | `AUTH_SECRET` | Signs the session JWT (`openssl rand -base64 32`) |

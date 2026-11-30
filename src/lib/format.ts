@@ -1,6 +1,28 @@
+import type { OrderStatus } from "@/generated/prisma/enums";
+
 /**
  * Small presentational helpers shared by the storefront components.
  */
+
+/**
+ * Human-readable labels for each order status.
+ */
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  FULFILLED: "Fulfilled",
+  CANCELLED: "Cancelled",
+};
+
+/**
+ * Mantine `Badge` color for each order status.
+ */
+export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
+  PENDING: "yellow",
+  CONFIRMED: "blue",
+  FULFILLED: "green",
+  CANCELLED: "red",
+};
 
 /**
  * Formats a price stored as a decimal string (e.g. "18.5") as "$18.50".

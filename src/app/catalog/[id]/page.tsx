@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 
 import { SiteHeader } from "@/components/SiteHeader";
+import { AddToCartControl } from "@/components/cart/AddToCartControl";
 import { getPublishedProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
 
@@ -85,6 +86,13 @@ async function ProductDetail({
       <Text fw={700} size="xl" c="wine">
         {formatPrice(product.price)}
       </Text>
+
+      <AddToCartControl
+        productId={product.id}
+        name={product.name}
+        unitPrice={product.price}
+        stock={product.stock}
+      />
 
       {product.description ? <Text>{product.description}</Text> : null}
 

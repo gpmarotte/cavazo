@@ -1,0 +1,133 @@
+import "server-only";
+
+import type { OrderStatus } from "@/generated/prisma/enums";
+
+import { prisma } from "./prisma";
+
+/**
+ * Read-only access for purchase orders. Customer reads are always scoped to
+ * the current user by callers (via `userId`); admin reads return all orders.
+ * Mutations live in `src/lib/order-actions.ts`.
+ */
+
+export type OrderItem = {
+  productId: string;
+  name: string;
+  unitPrice: string; // decimal string
+  qty: number;
+};
+
+export type OrderSummary = {
+  id: string;
+  status: OrderStatus;
+  items: OrderItem[];
+  itemCount: number;
+  total: string; // decimal string
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type AdminOrderSummary = OrderSummary & {
+  user: { id: string; email: string; name: string | null };
+};
+
+function normalizeItems(value: unknown): OrderItem[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const result: OrderItem[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") {
+      continue;
+    }
+    const e = entry as Record<string, unknown>;
+    const productId = typeof e.productId === "string" ? e.productId : "";
+    const name = typeof e.name === "string" ? e.name : "";
+    const unitPrice =
+      typeof e.unitPrice === "string"
+        ? e.unitPrice
+        : typeof e.unitPrice === "number"
+          ? String(e.unitPrice)
+          : "0";
+    const qty = typeof e.qty === "number" ? e.qty : Number(e.qty);
+
+    if (!productId || !name || !Number.isFinite(qty) || qty <= 0) {
+      continue;
+    }
+
+    result.push({ productId, name, unitPrice, qty: Math.floor(qty) });
+  }
+
+  return result;
+}
+
+type OrderRow = {
+  id: string;
+  status: OrderStatus;
+  items: unknown;
+  total: { toString(): string };
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+function toSummary(order: OrderRow): OrderSummary {
+  const items = normalizeItems(order.items);
+  return {
+    id: order.id,
+    status: order.status,
+    items,
+    itemCount: items.reduce((acc, item) => acc + item.qty, 0),
+    total: order.total.toString(),
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+  };
+}
+
+/**
+ * Returns the current user's orders, newest first.
+ */
+export async function getUserOrders(userId: string): Promise<OrderSummary[]> {
+  const rows = await prisma.purchaseOrder.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map(toSummary);
+}
+
+/**
+ * Returns a single order, scoped to the current user, or `null`.
+ */
+export async function getOrderForUser(
+  userId: string,
+  orderId: string
+): Promise<OrderSummary | null> {
+  const row = await prisma.purchaseOrder.findFirst({
+    where: { id: orderId, userId },
+  });
+  return row ? toSummary(row) : null;
+}
+
+/**
+ * Returns all orders (admin), newest first, including the owning customer.
+ */
+export async function getAllOrders(): Promise<AdminOrderSummary[]> {
+  const rows = await prisma.purchaseOrder.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { user: { select: { id: true, email: true, name: true } } },
+  });
+  return rows.map((row) => ({ ...toSummary(row), user: row.user }));
+}
+
+/**
+ * Returns a single order with its customer (admin), or `null`.
+ */
+export async function getAdminOrder(
+  orderId: string
+): Promise<AdminOrderSummary | null> {
+  const row = await prisma.purchaseOrder.findUnique({
+    where: { id: orderId },
+    include: { user: { select: { id: true, email: true, name: true } } },
+  });
+  return row ? { ...toSummary(row), user: row.user } : null;
+}

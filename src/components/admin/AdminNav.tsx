@@ -9,9 +9,10 @@ import { logout } from "@/lib/actions";
 const items = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/orders", label: "Orders" },
 ];
 
-const disabled = ["Orders", "Users"];
+const disabled = ["Users"];
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -19,7 +20,7 @@ function isActive(pathname: string, href: string) {
 
 /**
  * Admin navigation bar. Client component so it can highlight the active link
- * from the current pathname. Orders/Users are placeholders for Milestone 7.
+ * from the current pathname. Users is a placeholder for a future milestone.
  */
 export function AdminNav() {
   const pathname = usePathname();

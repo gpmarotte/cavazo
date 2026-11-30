@@ -30,6 +30,25 @@ async function seedAdmin() {
   console.log(`Seeded admin user: ${admin.email} (${admin.role})`);
 }
 
+async function seedCustomer() {
+  const email = process.env.CUSTOMER_EMAIL ?? "customer@cavazo.app";
+  const password = process.env.CUSTOMER_PASSWORD ?? "customerGalo0014";
+  const passwordHash = await hash(password, 12);
+
+  const customer = await prisma.user.upsert({
+    where: { email },
+    update: { role: "CUSTOMER" },
+    create: {
+      email,
+      name: "Demo Customer",
+      passwordHash,
+      role: "CUSTOMER",
+    },
+  });
+
+  console.log(`Seeded customer user: ${customer.email} (${customer.role})`);
+}
+
 async function seedCategories() {
   const upsertCategory = (name: string, slug: string, parentId?: string) =>
     prisma.category.upsert({
@@ -147,6 +166,7 @@ async function seedProducts() {
 
 async function main() {
   await seedAdmin();
+  await seedCustomer();
   await seedCategories();
   await seedProducts();
 }
