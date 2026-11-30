@@ -15,6 +15,10 @@ export type AdminCategoryOption = {
   parentId: string | null;
 };
 
+export type AdminCategoryListItem = AdminCategoryOption & {
+  productCount: number;
+};
+
 export type AdminProduct = {
   id: string;
   name: string;
@@ -90,6 +94,39 @@ export async function getAdminCategories(): Promise<AdminCategoryOption[]> {
   return prisma.category.findMany({
     select: { id: true, name: true, slug: true, parentId: true },
     orderBy: { name: "asc" },
+  });
+}
+
+/**
+ * Returns the category master list with assigned product counts.
+ */
+export async function getAdminCategoryList(): Promise<AdminCategoryListItem[]> {
+  const rows = await prisma.category.findMany({
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      parentId: true,
+      _count: { select: { products: true } },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  return rows.map(({ _count, ...category }) => ({
+    ...category,
+    productCount: _count.products,
+  }));
+}
+
+/**
+ * Returns a single category, or `null` when missing.
+ */
+export async function getAdminCategory(
+  id: string
+): Promise<AdminCategoryOption | null> {
+  return prisma.category.findUnique({
+    where: { id },
+    select: { id: true, name: true, slug: true, parentId: true },
   });
 }
 

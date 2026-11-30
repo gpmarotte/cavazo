@@ -3,7 +3,6 @@ import { Container, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 
 import { CategoryNav } from "@/components/CategoryNav";
 import { ProductCard } from "@/components/ProductCard";
-import { SiteHeader } from "@/components/SiteHeader";
 import { getCategoryTree, getPublishedProducts } from "@/lib/catalog";
 
 export const metadata = {
@@ -13,7 +12,6 @@ export const metadata = {
 export default function CatalogPage(props: PageProps<"/catalog">) {
   return (
     <div>
-      <SiteHeader />
       <Container size="lg" py={40}>
         <Title order={1}>Catalog</Title>
         <Text c="dimmed" mt={4}>

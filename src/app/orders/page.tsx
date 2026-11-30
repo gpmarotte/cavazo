@@ -10,7 +10,6 @@ import {
   Title,
 } from "@mantine/core";
 
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   formatPrice,
   ORDER_STATUS_COLORS,
@@ -33,7 +32,6 @@ export default async function OrdersPage() {
 
   return (
     <div>
-      <SiteHeader />
       <Container size="lg" py={40}>
         <Stack gap="lg">
           <Title order={1}>Your orders</Title>

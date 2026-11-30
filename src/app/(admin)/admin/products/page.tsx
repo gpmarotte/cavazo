@@ -14,6 +14,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { IconPencil } from "@tabler/icons-react";
 
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 import { getAdminProducts } from "@/lib/admin";
@@ -92,6 +93,7 @@ export default async function AdminProductsPage() {
                         href={`/admin/products/${product.id}`}
                         variant="subtle"
                         size="xs"
+                        leftSection={<IconPencil size={14} />}
                       >
                         Edit
                       </Button>

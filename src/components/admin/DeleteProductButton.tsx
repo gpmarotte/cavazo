@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, Group, Modal, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { IconTrash } from "@tabler/icons-react";
 
 import { deleteProduct } from "@/lib/admin-actions";
 
@@ -47,7 +48,13 @@ export function DeleteProductButton({
 
   return (
     <>
-      <Button variant="subtle" color="red" size="xs" onClick={open}>
+      <Button
+        variant="subtle"
+        color="red"
+        size="xs"
+        leftSection={<IconTrash size={14} />}
+        onClick={open}
+      >
         Delete
       </Button>
 

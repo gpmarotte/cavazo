@@ -5,6 +5,7 @@ import "@mantine/dropzone/styles.css";
 import "./globals.css";
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import { SiteHeader } from "@/components/SiteHeader";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { theme } from "@/theme/mantine";
 
@@ -22,7 +23,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <MantineProvider theme={theme} defaultColorScheme="light">
           <Notifications />
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            <SiteHeader />
+            {children}
+          </CartProvider>
         </MantineProvider>
       </body>
     </html>

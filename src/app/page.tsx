@@ -16,7 +16,6 @@ import {
   IconShoppingCart,
   IconUsers,
 } from "@tabler/icons-react";
-import { SiteHeader } from "@/components/SiteHeader";
 
 const features = [
   {
@@ -44,8 +43,6 @@ const features = [
 export default function Home() {
   return (
     <div>
-      <SiteHeader />
-
       <Container size="lg" py={80}>
         <Stack align="center" gap="lg" ta="center" maw={720} mx="auto">
           <Badge variant="light" color="wine" size="lg">

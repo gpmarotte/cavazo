@@ -62,6 +62,14 @@ export default async function AdminDashboardPage() {
         </Button>
         <Button
           component="a"
+          href="/admin/categories"
+          variant="default"
+          radius="md"
+        >
+          Manage categories
+        </Button>
+        <Button
+          component="a"
           href="/admin/products/new"
           variant="default"
           radius="md"

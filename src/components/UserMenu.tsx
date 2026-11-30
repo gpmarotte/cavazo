@@ -21,14 +21,9 @@ export async function UserMenu() {
 
   return (
     <Group gap="sm">
-      <Text size="sm" c="dimmed">
+      <Text size="sm" c="dimmed" visibleFrom="sm">
         {session.name ?? session.email}
       </Text>
-      {session.role === "ADMIN" ? (
-        <Button component="a" href="/admin" variant="light" size="sm" radius="md">
-          Admin
-        </Button>
-      ) : null}
       <form action={logout}>
         <Button type="submit" variant="subtle" size="sm" radius="md">
           Sign out

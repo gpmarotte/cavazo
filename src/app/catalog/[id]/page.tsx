@@ -14,7 +14,6 @@ import {
   Title,
 } from "@mantine/core";
 
-import { SiteHeader } from "@/components/SiteHeader";
 import { AddToCartControl } from "@/components/cart/AddToCartControl";
 import { getPublishedProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
@@ -26,7 +25,6 @@ export const metadata = {
 export default function ProductPage(props: PageProps<"/catalog/[id]">) {
   return (
     <div>
-      <SiteHeader />
       <Container size="lg" py={40}>
         <Suspense fallback={<Text c="dimmed">Loading…</Text>}>
           <ProductDetail params={props.params} />

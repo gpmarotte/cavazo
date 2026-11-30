@@ -74,15 +74,15 @@ gitignored). Env is loaded via `@next/env`'s `loadEnvConfig` in
 ```
 src/
 ├─ app/
-│  ├─ layout.tsx            # root: MantineProvider + Notifications + CartProvider
+│  ├─ layout.tsx            # root: providers + global SiteHeader
 │  ├─ page.tsx              # public home
 │  ├─ catalog/              # public storefront (published-only)
 │  ├─ cart/                 # customer cart (client-side)
 │  ├─ orders/               # customer own orders (+ [id])
 │  ├─ (auth)/login/
-│  └─ (admin)/admin/        # dashboard, products, orders
+│  └─ (admin)/admin/        # dashboard, products, categories, orders
 ├─ components/
-│  ├─ SiteHeader.tsx, UserMenu.tsx, ThemeToggle.tsx, CategoryNav.tsx, ProductCard.tsx
+│  ├─ SiteHeader.tsx, MobileNav.tsx, UserMenu.tsx, ThemeToggle.tsx, CategoryNav.tsx, ProductCard.tsx
 │  ├─ cart/                 # CartProvider, CartButton, AddToCart*, CartView
 │  └─ admin/                # AdminNav, ProductForm, ImageUpload, OrderStatusControl, ...
 ├─ lib/

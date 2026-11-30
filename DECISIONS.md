@@ -89,9 +89,14 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 
 ### 7. Admin inventory CRUD (M5)
 - **Routes**: `/admin` (dashboard with counts), `/admin/products` (table),
-  `/admin/products/new`, `/admin/products/[id]`, `/admin/orders` (M7),
+  `/admin/products/new`, `/admin/products/[id]`, `/admin/categories` (tree),
+  `/admin/categories/new`, `/admin/categories/[id]`, `/admin/orders` (M7),
   `/admin/orders/[id]` (M7). Users remains a disabled placeholder. The `/admin`
   segment uses `export const instant = false` per page (session read at render).
+- **Category master list**: supports create/edit/delete with hierarchical parent
+  selection. Updates reject self/descendant parents to prevent cycles. Deleting
+  a parent promotes its children to top level (`onDelete: SetNull`); categories
+  with assigned products cannot be deleted until those products are reassigned.
 - **Active/Inactive** is the existing `isPublished` column, relabeled "Active"
   in the admin UI — **no schema change**. Inactive (`isPublished: false`)
   products are hidden from the storefront but visible in `/admin/products`.

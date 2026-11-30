@@ -1,6 +1,5 @@
 import { Container } from "@mantine/core";
 
-import { SiteHeader } from "@/components/SiteHeader";
 import { CartView } from "@/components/cart/CartView";
 
 export const metadata = {
@@ -15,7 +14,6 @@ export const metadata = {
 export default function CartPage() {
   return (
     <div>
-      <SiteHeader />
       <Container size="lg" py={40}>
         <CartView />
       </Container>
