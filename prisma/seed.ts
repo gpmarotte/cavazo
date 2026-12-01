@@ -24,6 +24,7 @@ async function seedAdmin() {
       name: "Administrator",
       passwordHash,
       role: "ADMIN",
+      emailVerifiedAt: new Date(),
     },
   });
 
@@ -43,6 +44,7 @@ async function seedCustomer() {
       name: "Demo Customer",
       passwordHash,
       role: "CUSTOMER",
+      emailVerifiedAt: new Date(),
     },
   });
 

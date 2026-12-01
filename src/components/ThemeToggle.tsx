@@ -2,8 +2,10 @@
 
 import { ActionIcon, Box, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { IconMoon, IconSun } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
 export function ThemeToggle() {
+  const t = useTranslations("Header");
   const { setColorScheme } = useMantineColorScheme();
   const computed = useComputedColorScheme("light", { getInitialValueInEffect: true });
 
@@ -15,7 +17,7 @@ export function ThemeToggle() {
       variant="default"
       size="lg"
       radius="md"
-      aria-label="Toggle color scheme"
+      aria-label={t("toggleColorScheme")}
     >
       {/*
         Render both icons and hide one with CSS (via Mantine's `lightHidden` /

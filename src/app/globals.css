@@ -1,1 +1,6 @@
 /* Cavazo — global styles (imported after Mantine styles). */
+
+::selection {
+  background-color: var(--mantine-color-wine-2);
+  color: var(--mantine-color-black);
+}

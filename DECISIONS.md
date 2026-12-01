@@ -16,7 +16,9 @@ where the implementation intentionally diverges from that plan.
 - [x] **M5 — Admin inventory** — product CRUD (table + forms) (done 2026-11-28).
 - [x] **M6 — Images** — Cloudflare R2 upload (done 2026-11-29).
 - [x] **M7 — Orders** — customer cart + purchase orders (done 2026-11-30).
-- [ ] **M8 — Deploy** — Vercel + env vars.
+- [x] **M8 — Signup & email verification** — self-service customer accounts
+      (done 2026-12-01).
+- [ ] **M9 — Deploy** — Vercel + env vars.
 
 ## Decisions (deviations from the original plan)
 
@@ -168,6 +170,81 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
   `customerGalo0014`, `CUSTOMER_EMAIL`/`CUSTOMER_PASSWORD`) so the customer flow
   is exercisable end-to-end.
 
+### 10. Internationalization (English + Spanish)
+- **Library**: `next-intl` v4 (App Router). Locales `en` (default) and `es`,
+  config in `src/i18n/routing.ts`; request config `src/i18n/request.ts` reads the
+  locale from `next/root-params`; locale-aware `Link`/`useRouter`/`usePathname`
+  in `src/i18n/navigation.ts`.
+- **URLs**: prefixed for every locale (`localePrefix: "always"`): `/en/catalog`,
+  `/es/catalog`. All routes live under `src/app/[locale]/`; the root layout
+  moved to `[locale]/layout.tsx` and sets `<html lang>`.
+- **Proxy**: `src/proxy.ts` runs the next-intl middleware first (redirects
+  unprefixed paths using the `NEXT_LOCALE` cookie or `Accept-Language`), then
+  applies the existing auth checks to the locale-stripped path. Auth redirects
+  keep the current locale.
+- **Scope**: UI strings only. Product names, descriptions, and category names
+  stay as stored (seeded categories are Spanish). Stored attribute values
+  (e.g. espumante "Brut", "Charmat method") are data and not translated; attribute
+  *labels* are.
+- **Messages**: `messages/en.json` and `messages/es.json` share one key set,
+  grouped by component/page namespace.
+- **Server action errors**: actions return message *keys* (e.g. `nameRequired`),
+  not English text. Client components translate them with `useTranslations("Errors")`.
+  Field errors use the same keys.
+- **Formatting**: prices use `Intl.NumberFormat(locale, { currency: "USD" })`
+  via `formatPrice(price, locale)`; dates use next-intl formatters
+  (`getFormatter` / `useFormatter`). The currency stays USD in both languages.
+- **Server-side redirects** (`redirect("/login")` in `roles.ts`, `actions.ts`)
+  stay unprefixed; the proxy localizes them on the follow-up request.
+- **Links**: Mantine `Button component="a"` anchors build the prefix from the
+  locale (`/${locale}/...`), since `Link` as a Mantine `component` breaks in
+  Server Components (see §4 and §7).
+- **Adding a language**: add the code to `routing.locales`, add
+  `messages/<code>.json` with the same keys, and add the label in
+  `src/components/LanguageSwitcher.tsx`.
+
+### 11. Customer signup + email verification (M8)
+- **Two-step flow.** `/signup` asks only for **name + email**. The email is the
+  login username. Submitting creates a pending `EmailVerificationToken` and
+  sends a link; the link lands on `/signup/verify?token=…`, which asks for a
+  password and then creates the `User`, marks the email verified, signs the
+  user in, and redirects to `/`. Passwords are therefore never collected before
+  the address is proven.
+- **No half-created users.** Pending name/email live on the token row, so
+  `User.passwordHash` stays required (non-null) and no unusable account exists
+  for addresses that never confirm. The migration backfills
+  `User.emailVerifiedAt` for pre-existing (seeded) accounts so they are not
+  locked out.
+- **Token safety.** 32 random bytes, `base64url` in the URL; only its SHA-256
+  hash is stored. 24 h TTL, single use (deleted in the same transaction as the
+  user insert), replaced on resend, and resends for the same address are
+  throttled to one per minute. Expired rows are deleted on read.
+- **No account enumeration.** `/signup` always reports "check your email" for a
+  valid address. If the address already has an account, the owner receives an
+  "you already have an account" email instead of a verification link. Login
+  only reveals `emailNotVerified` after the password matches.
+- **Sending email: Resend** (`src/lib/email.ts`). Vercel functions cannot send
+  mail themselves, and Resend's HTTPS API avoids a persistent SMTP connection:
+  one `fetch`, a 3,000/month free tier, and a Vercel Marketplace integration
+  that injects the key. Postmark (better deliverability, paid) and Amazon SES
+  (cheapest at volume, more setup) are the fallbacks; delivery is isolated
+  behind `sendVerificationEmail()` so the provider can be swapped.
+  - `RESEND_API_KEY`, `EMAIL_FROM` (verified domain), and `APP_URL` (used for
+    links; falls back to `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL` /
+    `localhost:3000`).
+  - Without `RESEND_API_KEY`, development logs the email + link to the server
+    console; production returns an `emailSendFailed` error rather than silently
+    skipping verification.
+- **Routes/guards.** `/signup` and `/signup/verify` are public; the Proxy sends
+  already-authenticated users away from `/signup` but leaves the verification
+  landing page reachable. The verify page streams its DB lookup behind
+  `<Suspense>` (Cache Components). Login now rejects unverified accounts.
+- **i18n.** `Signup` namespace in both message files; the form posts its locale
+  as a hidden field so the emailed subject/body and link match the UI language.
+- **Files**: `src/lib/signup-actions.ts`, `src/lib/verification.ts`,
+  `src/lib/email.ts`, `src/app/[locale]/(auth)/signup/**`, plus the
+  `EmailVerificationToken` model and `User.emailVerifiedAt` in the schema.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
@@ -198,3 +275,6 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed admin credentials |
 | `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` | Seed demo customer credentials |
 | `AUTH_SECRET` | Signs the session JWT (`openssl rand -base64 32`) |
+| `RESEND_API_KEY` | Resend API key for verification emails |
+| `EMAIL_FROM` | Verified sender, e.g. `Cavazo <no-reply@cavazo.app>` |
+| `APP_URL` | Absolute base URL for links in emails |

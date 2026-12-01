@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Group, NumberInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconShoppingCart } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
 import { useCart } from "./CartProvider";
 
@@ -22,6 +23,7 @@ export function AddToCartControl({
   unitPrice: string;
   stock: number;
 }) {
+  const t = useTranslations();
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const outOfStock = stock <= 0;
@@ -30,15 +32,15 @@ export function AddToCartControl({
     addItem({ productId, name, unitPrice }, qty);
     notifications.show({
       color: "green",
-      title: "Added to cart",
-      message: `${qty} × ${name}`,
+      title: t("Cart.addedTitle"),
+      message: t("Cart.addedQuantity", { quantity: qty, name }),
     });
   };
 
   return (
     <Group gap="sm" align="flex-end">
       <NumberInput
-        label="Quantity"
+        label={t("Product.quantity")}
         value={qty}
         onChange={(value) =>
           setQty(Math.max(1, Math.floor(Number(value) || 1)))
@@ -54,7 +56,7 @@ export function AddToCartControl({
         leftSection={<IconShoppingCart size={16} />}
         disabled={outOfStock}
       >
-        {outOfStock ? "Out of stock" : "Add to cart"}
+        {outOfStock ? t("Product.outOfStock") : t("Product.addToCart")}
       </Button>
     </Group>
   );

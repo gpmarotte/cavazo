@@ -13,14 +13,16 @@
 export type AttributeFieldType = "text" | "select";
 
 export type AttributeField = {
-  /** JSON key stored under `Product.attributes`. */
+  /**
+   * JSON key stored under `Product.attributes`. Also the translation key for
+   * the field label (`Attributes.<name>`), and for its placeholder
+   * (`Attributes.<name>Placeholder`) when `hasPlaceholder` is set.
+   */
   name: string;
-  /** Human label shown in the form. */
-  label: string;
   type: AttributeFieldType;
-  /** For `select` fields: the allowed options. */
+  /** For `select` fields: the allowed options (stored values, not translated). */
   options?: string[];
-  placeholder?: string;
+  hasPlaceholder?: boolean;
 };
 
 /**
@@ -28,48 +30,26 @@ export type AttributeField = {
  */
 const SCHEMAS: Record<string, AttributeField[]> = {
   vinos: [
-    { name: "vintage", label: "Vintage", type: "text", placeholder: "e.g. 2021" },
-    {
-      name: "varietal",
-      label: "Varietal",
-      type: "text",
-      placeholder: "e.g. Malbec, Tempranillo",
-    },
-    {
-      name: "aging",
-      label: "Aging",
-      type: "text",
-      placeholder: "e.g. 12 months in oak",
-    },
+    { name: "vintage", type: "text", hasPlaceholder: true },
+    { name: "varietal", type: "text", hasPlaceholder: true },
+    { name: "aging", type: "text", hasPlaceholder: true },
   ],
   espumantes: [
     {
       name: "method",
-      label: "Method",
       type: "select",
       options: ["Traditional method", "Charmat method"],
     },
     {
       name: "dosage",
-      label: "Dosage",
       type: "select",
       options: ["Brut Nature", "Extra Brut", "Brut", "Demi-Sec"],
     },
-    { name: "varietal", label: "Varietal", type: "text" },
+    { name: "varietal", type: "text" },
   ],
   gins: [
-    {
-      name: "botanicals",
-      label: "Botanicals",
-      type: "text",
-      placeholder: "e.g. juniper, coriander, citrus",
-    },
-    {
-      name: "distillation",
-      label: "Distillation",
-      type: "text",
-      placeholder: "e.g. London dry",
-    },
+    { name: "botanicals", type: "text", hasPlaceholder: true },
+    { name: "distillation", type: "text", hasPlaceholder: true },
   ],
 };
 

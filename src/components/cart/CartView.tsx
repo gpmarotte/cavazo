@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ActionIcon,
@@ -14,7 +13,9 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconTrash } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/format";
 import { createOrder } from "@/lib/order-actions";
 
@@ -27,6 +28,9 @@ import { useCart } from "./CartProvider";
  */
 export function CartView() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("Cart");
+  const tErrors = useTranslations("Errors");
   const { items, itemCount, subtotal, setQty, removeItem, clear } = useCart();
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,16 +45,16 @@ export function CartView() {
       clear();
       notifications.show({
         color: "green",
-        title: "Order placed",
-        message: "Your purchase order was created.",
+        title: t("orderPlacedTitle"),
+        message: t("orderPlacedMessage"),
       });
       router.push(`/orders/${result.orderId}`);
       router.refresh();
     } else {
       notifications.show({
         color: "red",
-        title: "Could not place order",
-        message: result.error,
+        title: t("orderFailedTitle"),
+        message: tErrors(result.error),
       });
     }
   };
@@ -58,10 +62,10 @@ export function CartView() {
   if (items.length === 0) {
     return (
       <Stack gap="md" align="center" py={40}>
-        <Title order={2}>Your cart is empty</Title>
-        <Text c="dimmed">Browse the catalog to add some products.</Text>
-        <Button component="a" href="/catalog" radius="md">
-          Browse catalog
+        <Title order={2}>{t("emptyTitle")}</Title>
+        <Text c="dimmed">{t("emptyText")}</Text>
+        <Button component="a" href={`/${locale}/catalog`} radius="md">
+          {t("browseCatalog")}
         </Button>
       </Stack>
     );
@@ -69,7 +73,7 @@ export function CartView() {
 
   return (
     <Stack gap="lg">
-      <Title order={1}>Cart</Title>
+      <Title order={1}>{t("title")}</Title>
 
       <Stack gap="sm">
         {items.map((item) => (
@@ -78,7 +82,7 @@ export function CartView() {
               <Stack gap={2} style={{ flex: 1 }}>
                 <Text fw={600}>{item.name}</Text>
                 <Text size="sm" c="dimmed">
-                  {formatPrice(item.unitPrice)} each
+                  {t("eachPrice", { price: formatPrice(item.unitPrice, locale) })}
                 </Text>
               </Stack>
 
@@ -93,18 +97,18 @@ export function CartView() {
                 min={1}
                 w={80}
                 clampBehavior="strict"
-                aria-label={`Quantity for ${item.name}`}
+                aria-label={t("quantityFor", { name: item.name })}
               />
 
               <Text fw={600} w={90} ta="right">
-                {formatPrice((Number(item.unitPrice) * item.qty).toFixed(2))}
+                {formatPrice((Number(item.unitPrice) * item.qty).toFixed(2), locale)}
               </Text>
 
               <ActionIcon
                 variant="subtle"
                 color="red"
                 onClick={() => removeItem(item.productId)}
-                aria-label={`Remove ${item.name}`}
+                aria-label={t("removeItem", { name: item.name })}
               >
                 <IconTrash size={16} />
               </ActionIcon>
@@ -117,14 +121,14 @@ export function CartView() {
         <Group justify="space-between" align="center">
           <div>
             <Text size="sm" c="dimmed">
-              Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})
+              {t("subtotal", { count: itemCount })}
             </Text>
             <Text fw={700} size="xl">
-              {formatPrice(subtotal)}
+              {formatPrice(subtotal, locale)}
             </Text>
           </div>
           <Button size="md" radius="md" onClick={handleCheckout} loading={submitting}>
-            Place order
+            {t("placeOrder")}
           </Button>
         </Group>
       </Paper>

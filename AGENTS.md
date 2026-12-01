@@ -67,6 +67,7 @@ gitignored). Env is loaded via `@next/env`'s `loadEnvConfig` in
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed admin (`admin@cavazo.app` / `adminGalo0014` in dev) |
 | `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` | Seed demo customer (`customer@cavazo.app` / `customerGalo0014` in dev) |
 | `AUTH_SECRET` | Signs the session JWT (`openssl rand -base64 32`) |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | Signup verification emails (Resend) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Image uploads |
 
 ## Architecture
@@ -74,13 +75,16 @@ gitignored). Env is loaded via `@next/env`'s `loadEnvConfig` in
 ```
 src/
 ├─ app/
-│  ├─ layout.tsx            # root: providers + global SiteHeader
-│  ├─ page.tsx              # public home
-│  ├─ catalog/              # public storefront (published-only)
-│  ├─ cart/                 # customer cart (client-side)
-│  ├─ orders/               # customer own orders (+ [id])
-│  ├─ (auth)/login/
-│  └─ (admin)/admin/        # dashboard, products, categories, orders
+│  ├─ globals.css
+│  └─ [locale]/             # every route is locale-prefixed (/en/..., /es/...)
+│     ├─ layout.tsx         # root: <html lang>, providers, global SiteHeader
+│     ├─ page.tsx           # public home
+│     ├─ catalog/           # public storefront (published-only)
+│     ├─ cart/              # customer cart (client-side)
+│     ├─ orders/            # customer own orders (+ [id])
+│     ├─ (auth)/login/
+│     └─ (admin)/admin/     # dashboard, products, categories, orders
+├─ i18n/                    # next-intl: routing, request config, navigation
 ├─ components/
 │  ├─ SiteHeader.tsx, MobileNav.tsx, UserMenu.tsx, ThemeToggle.tsx, CategoryNav.tsx, ProductCard.tsx
 │  ├─ cart/                 # CartProvider, CartButton, AddToCart*, CartView
@@ -159,4 +163,11 @@ the initial migration. After editing the schema, run `npm run db:migrate` +
 - **Storefront visibility**: only `isPublished: true` products appear on
   `/catalog`; admin pages show everything.
 - **Stock is NOT auto-decremented** on orders in v1 — admin manages it manually.
+- **i18n (en + es)**: never hardcode UI text. Add keys to *both*
+  `messages/en.json` and `messages/es.json` (same shape). Import `Link`,
+  `useRouter`, `usePathname` from `@/i18n/navigation`, not `next/link` or
+  `next/navigation`. Build hrefs for Mantine `component="a"` buttons as
+  `/${locale}/...`. Server actions return error *keys* (see `Errors` namespace),
+  which the client translates. Dates and prices go through `next-intl`
+  formatters. See `DECISIONS.md` §10.
 - **Icons** come from `@tabler/icons-react` (e.g. `IconShoppingCart`, `IconTrash`).

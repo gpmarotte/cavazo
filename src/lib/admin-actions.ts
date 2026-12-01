@@ -82,35 +82,35 @@ function buildData(input: ProductInput) {
 export async function createProduct(input: ProductInput): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   if (!input.name.trim()) {
     return {
       ok: false,
-      error: "Name is required.",
-      fieldErrors: { name: "Name is required." },
+      error: "nameRequired",
+      fieldErrors: { name: "nameRequired" },
     };
   }
   if (!input.categoryId) {
     return {
       ok: false,
-      error: "Category is required.",
-      fieldErrors: { categoryId: "Category is required." },
+      error: "categoryRequired",
+      fieldErrors: { categoryId: "categoryRequired" },
     };
   }
   if (parseDecimal(input.price) == null) {
     return {
       ok: false,
-      error: "Enter a valid price.",
-      fieldErrors: { price: "Enter a valid price." },
+      error: "invalidPrice",
+      fieldErrors: { price: "invalidPrice" },
     };
   }
   if (input.alcohol.trim() && parseDecimal(input.alcohol) == null) {
     return {
       ok: false,
-      error: "Enter a valid alcohol percentage.",
-      fieldErrors: { alcohol: "Enter a valid percentage." },
+      error: "invalidAlcohol",
+      fieldErrors: { alcohol: "invalidAlcohol" },
     };
   }
 
@@ -128,41 +128,41 @@ export async function updateProduct(
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   if (!input.name.trim()) {
     return {
       ok: false,
-      error: "Name is required.",
-      fieldErrors: { name: "Name is required." },
+      error: "nameRequired",
+      fieldErrors: { name: "nameRequired" },
     };
   }
   if (!input.categoryId) {
     return {
       ok: false,
-      error: "Category is required.",
-      fieldErrors: { categoryId: "Category is required." },
+      error: "categoryRequired",
+      fieldErrors: { categoryId: "categoryRequired" },
     };
   }
   if (parseDecimal(input.price) == null) {
     return {
       ok: false,
-      error: "Enter a valid price.",
-      fieldErrors: { price: "Enter a valid price." },
+      error: "invalidPrice",
+      fieldErrors: { price: "invalidPrice" },
     };
   }
   if (input.alcohol.trim() && parseDecimal(input.alcohol) == null) {
     return {
       ok: false,
-      error: "Enter a valid alcohol percentage.",
-      fieldErrors: { alcohol: "Enter a valid percentage." },
+      error: "invalidAlcohol",
+      fieldErrors: { alcohol: "invalidAlcohol" },
     };
   }
 
   const existing = await prisma.product.findUnique({ where: { id } });
   if (!existing) {
-    return { ok: false, error: "Product not found." };
+    return { ok: false, error: "productNotFound" };
   }
 
   await prisma.product.update({ where: { id }, data: buildData(input) });
@@ -178,13 +178,13 @@ export async function updateProduct(
 export async function deleteProduct(id: string): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   try {
     await prisma.product.delete({ where: { id } });
   } catch {
-    return { ok: false, error: "Product not found or could not be deleted." };
+    return { ok: false, error: "productDeleteFailed" };
   }
 
   revalidatePath("/admin/products");

@@ -24,7 +24,7 @@ export async function login(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "Email and password are required." };
+    return { error: "credentialsRequired" };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -32,7 +32,13 @@ export async function login(
   // Return the same message for a missing user and a wrong password so the
   // response does not reveal whether an email is registered.
   if (!user || !(await compare(password, user.passwordHash))) {
-    return { error: "Invalid email or password." };
+    return { error: "invalidCredentials" };
+  }
+
+  // Only checked after the password matches, so the message doesn't leak
+  // whether an address is registered to someone who doesn't know the password.
+  if (!user.emailVerifiedAt) {
+    return { error: "emailNotVerified" };
   }
 
   await createSession({

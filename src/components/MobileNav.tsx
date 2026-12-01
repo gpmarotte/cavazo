@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Burger, Drawer, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { useTranslations } from "next-intl";
 
 interface MobileNavProps {
   children: ReactNode;
@@ -10,6 +11,7 @@ interface MobileNavProps {
 
 /** Mobile navigation drawer, controlled by a hamburger button. */
 export function MobileNav({ children }: MobileNavProps) {
+  const t = useTranslations("Header");
   const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
@@ -17,7 +19,7 @@ export function MobileNav({ children }: MobileNavProps) {
       <Burger
         opened={opened}
         onClick={toggle}
-        aria-label="Toggle navigation"
+        aria-label={t("toggleNavigation")}
         aria-expanded={opened}
         aria-controls="mobile-navigation"
         hiddenFrom="sm"
@@ -26,14 +28,14 @@ export function MobileNav({ children }: MobileNavProps) {
         id="mobile-navigation"
         opened={opened}
         onClose={close}
-        title="Menu"
+        title={t("menu")}
         position="right"
         size="xs"
         hiddenFrom="sm"
       >
         <Stack
           component="nav"
-          aria-label="Mobile navigation"
+          aria-label={t("mobileNavigation")}
           gap="xs"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) {

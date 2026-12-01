@@ -5,16 +5,6 @@ import type { OrderStatus } from "@/generated/prisma/enums";
  */
 
 /**
- * Human-readable labels for each order status.
- */
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  PENDING: "Pending",
-  CONFIRMED: "Confirmed",
-  FULFILLED: "Fulfilled",
-  CANCELLED: "Cancelled",
-};
-
-/**
  * Mantine `Badge` color for each order status.
  */
 export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
@@ -25,40 +15,39 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
 };
 
 /**
- * Formats a price stored as a decimal string (e.g. "18.5") as "$18.50".
+ * Formats a price stored as a decimal string (e.g. "18.5") as a USD amount in
+ * the given locale (e.g. "$18.50" for `en`).
  */
-export function formatPrice(price: string): string {
+export function formatPrice(price: string, locale: string): string {
   const n = Number(price);
-  return Number.isFinite(n) ? `$${n.toFixed(2)}` : `$${price}`;
+  if (!Number.isFinite(n)) {
+    return price;
+  }
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(n);
 }
 
 /**
- * Turns a product's `attributes` object into a short, human-readable summary
- * (e.g. wine → "2021 · Malbec", gin → "juniper, coriander, citrus").
- * Returns `null` when there is nothing to show.
+ * Reads a single attribute as a display string (e.g. vintage → "2021",
+ * varietal → "Malbec"). Returns `null` when absent or not scalar.
  */
-export function attributesSummary(
-  attributes: Record<string, unknown> | null
+export function getAttributeString(
+  attributes: Record<string, unknown> | null,
+  key: string
 ): string | null {
-  if (!attributes) {
+  const value = attributes?.[key];
+  if (value == null || value === "") {
     return null;
   }
-
-  const parts: string[] = [];
-  for (const value of Object.values(attributes)) {
-    if (value == null || value === "") {
-      continue;
-    }
-    if (Array.isArray(value)) {
-      parts.push(value.map(String).join(", "));
-    } else if (typeof value === "object") {
-      continue; // skip nested objects in the short summary
-    } else {
-      parts.push(String(value));
-    }
+  if (typeof value === "string") {
+    return value;
   }
-
-  return parts.length ? parts.join(" · ") : null;
+  if (typeof value === "number") {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(String).join(", ");
+  }
+  return null;
 }
 
 /**

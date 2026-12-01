@@ -5,6 +5,7 @@ import { ActionIcon, Group, Image, Stack, Text } from "@mantine/core";
 import { Dropzone, type FileWithPath } from "@mantine/dropzone";
 import { notifications } from "@mantine/notifications";
 import { IconPhoto, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/images";
 import { requestImageUpload } from "@/lib/upload-actions";
@@ -21,6 +22,8 @@ export function ImageUpload({
   value: string;
   onChange: (url: string) => void;
 }) {
+  const t = useTranslations("ImageUpload");
+  const tErrors = useTranslations("Errors");
   const [uploading, setUploading] = useState(false);
 
   const handleDrop = async (files: FileWithPath[]) => {
@@ -32,8 +35,8 @@ export function ImageUpload({
     if (file.size > MAX_IMAGE_BYTES) {
       notifications.show({
         color: "red",
-        title: "Image too large",
-        message: "Images must be 5 MB or smaller.",
+        title: t("tooLargeTitle"),
+        message: t("tooLargeMessage"),
       });
       return;
     }
@@ -44,8 +47,8 @@ export function ImageUpload({
       if (!result.ok) {
         notifications.show({
           color: "red",
-          title: "Upload failed",
-          message: result.error,
+          title: t("uploadFailedTitle"),
+          message: tErrors(result.error),
         });
         return;
       }
@@ -62,14 +65,14 @@ export function ImageUpload({
       onChange(result.publicUrl);
       notifications.show({
         color: "green",
-        title: "Image uploaded",
-        message: "The image was uploaded successfully.",
+        title: t("uploadedTitle"),
+        message: t("uploadedMessage"),
       });
     } catch {
       notifications.show({
         color: "red",
-        title: "Upload failed",
-        message: "Could not upload the image. Please try again.",
+        title: t("uploadFailedTitle"),
+        message: t("uploadFailedMessage"),
       });
     } finally {
       setUploading(false);
@@ -82,7 +85,7 @@ export function ImageUpload({
         <div style={{ position: "relative", width: 240 }}>
           <Image
             src={value}
-            alt="Product image"
+            alt={t("alt")}
             radius="md"
             fit="cover"
             height={200}
@@ -95,7 +98,7 @@ export function ImageUpload({
             size="sm"
             style={{ position: "absolute", top: 8, right: 8 }}
             onClick={() => onChange("")}
-            aria-label="Remove image"
+            aria-label={t("remove")}
           >
             <IconTrash size={14} />
           </ActionIcon>
@@ -121,10 +124,10 @@ export function ImageUpload({
           </Dropzone.Idle>
           <div>
             <Text size="sm" fw={500}>
-              {value ? "Replace image" : "Add an image"}
+              {value ? t("replace") : t("add")}
             </Text>
             <Text size="xs" c="dimmed" mt={6}>
-              Drag an image here or click to select. JPEG, PNG or WebP, up to 5 MB.
+              {t("help")}
             </Text>
           </div>
         </Group>

@@ -1,19 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useTranslations } from "next-intl";
 
 import type { OrderStatus } from "@/generated/prisma/enums";
+import { useRouter } from "@/i18n/navigation";
 import { updateOrderStatus } from "@/lib/order-actions";
 
-const STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: "PENDING", label: "Pending" },
-  { value: "CONFIRMED", label: "Confirm" },
-  { value: "FULFILLED", label: "Fulfil" },
-  { value: "CANCELLED", label: "Cancel" },
-];
+const STATUSES: OrderStatus[] = ["PENDING", "CONFIRMED", "FULFILLED", "CANCELLED"];
 
 /**
  * One-click status transitions for an order (admin only). The current status is
@@ -27,6 +23,9 @@ export function OrderStatusControl({
   currentStatus: OrderStatus;
 }) {
   const router = useRouter();
+  const t = useTranslations("OrderStatusControl");
+  const tErrors = useTranslations("Errors");
+  const tStatus = useTranslations("OrderStatus");
   const [pending, setPending] = useState<OrderStatus | null>(null);
 
   const handle = async (status: OrderStatus) => {
@@ -37,22 +36,22 @@ export function OrderStatusControl({
     if (result.ok) {
       notifications.show({
         color: "green",
-        title: "Status updated",
-        message: `Order is now ${status.toLowerCase()}.`,
+        title: t("updatedTitle"),
+        message: t("updatedMessage", { status: tStatus(status).toLowerCase() }),
       });
       router.refresh();
     } else {
       notifications.show({
         color: "red",
-        title: "Update failed",
-        message: result.error,
+        title: t("updateFailedTitle"),
+        message: tErrors(result.error),
       });
     }
   };
 
   return (
     <Group gap="xs">
-      {STATUSES.map(({ value, label }) => (
+      {STATUSES.map((value) => (
         <Button
           key={value}
           variant={value === currentStatus ? "filled" : "default"}
@@ -61,7 +60,7 @@ export function OrderStatusControl({
           loading={pending === value}
           onClick={() => handle(value)}
         >
-          {label}
+          {t(value)}
         </Button>
       ))}
     </Group>

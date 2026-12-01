@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Group, Modal, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconTrash } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
 import { deleteCategory } from "@/lib/category-actions";
 
 /** Delete action with confirmation and feedback for a catalog category. */
@@ -18,6 +19,8 @@ export function DeleteCategoryButton({
   categoryName: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("DeleteCategory");
+  const tErrors = useTranslations("Errors");
   const [opened, { open, close }] = useDisclosure(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -30,15 +33,15 @@ export function DeleteCategoryButton({
     if (result.ok) {
       notifications.show({
         color: "green",
-        title: "Category deleted",
-        message: `“${categoryName}” was deleted. Its subcategories are now top-level.`,
+        title: t("deletedTitle"),
+        message: t("deletedMessage", { name: categoryName }),
       });
       router.refresh();
     } else {
       notifications.show({
         color: "red",
-        title: "Delete failed",
-        message: result.error,
+        title: t("failedTitle"),
+        message: tErrors(result.error),
       });
     }
   };
@@ -52,31 +55,27 @@ export function DeleteCategoryButton({
         leftSection={<IconTrash size={14} />}
         onClick={open}
       >
-        Delete
+        {t("button")}
       </Button>
 
-      <Modal
-        opened={opened}
-        onClose={close}
-        title="Delete category"
-        centered
-        size="sm"
-      >
+      <Modal opened={opened} onClose={close} title={t("title")} centered size="sm">
         <Text size="sm">
-          Are you sure you want to delete{" "}
-          <Text component="span" fw={600} inherit>
-            {categoryName}
-          </Text>
-          ? Its subcategories will become top-level categories. Products assigned
-          to it must be reassigned first.
+          {t.rich("confirm", {
+            name: categoryName,
+            strong: (chunks) => (
+              <Text component="span" fw={600} inherit>
+                {chunks}
+              </Text>
+            ),
+          })}
         </Text>
 
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={close}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button color="red" onClick={handleDelete} loading={deleting}>
-            Delete
+            {t("button")}
           </Button>
         </Group>
       </Modal>

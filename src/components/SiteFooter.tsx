@@ -1,0 +1,66 @@
+import {
+  Box,
+  Container,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+} from "@mantine/core";
+import { IconBottle } from "@tabler/icons-react";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { Link } from "@/i18n/navigation";
+
+import classes from "./SiteFooter.module.css";
+
+/** Shared closing footer for the public storefront. */
+export async function SiteFooter() {
+  const locale = await getLocale();
+  const t = await getTranslations("Home");
+
+  return (
+    <Box component="footer" className={classes.footer} py="xl">
+      <Container size="lg">
+        <Group justify="space-between" align="flex-start" gap="lg">
+          <Stack gap={4} maw={460}>
+            <Group gap="sm">
+              <ThemeIcon variant="filled" color="wine" size="sm" radius="md">
+                <IconBottle size={14} stroke={1.5} />
+              </ThemeIcon>
+              <Text fw={600}>Cavazo</Text>
+            </Group>
+            <Text size="sm" className={classes.muted}>
+              {t("footer.demo")}
+            </Text>
+          </Stack>
+
+          <Group gap="lg" align="center">
+            <Link href="/" style={{ textDecoration: "none" }}>
+              <Text component="span" size="sm" className={classes.footerLink}>
+                {t("footer.home")}
+              </Text>
+            </Link>
+            <Link href="/catalog" style={{ textDecoration: "none" }}>
+              <Text component="span" size="sm" className={classes.footerLink}>
+                {t("footer.catalog")}
+              </Text>
+            </Link>
+            <a
+              href={`/${locale}#for-shops`}
+              style={{ textDecoration: "none" }}
+            >
+              <Text component="span" size="sm" className={classes.footerLink}>
+                {t("footer.forShops")}
+              </Text>
+            </a>
+            <Link href="/login" style={{ textDecoration: "none" }}>
+              <Text component="span" size="sm" className={classes.footerLink}>
+                {t("footer.signIn")}
+              </Text>
+            </Link>
+          </Group>
+        </Group>
+      </Container>
+    </Box>
+  );
+}

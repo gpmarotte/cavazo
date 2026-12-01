@@ -41,11 +41,11 @@ export async function createOrder(
 ): Promise<OrderActionResult> {
   const user = await getCurrentUser();
   if (!user) {
-    return { ok: false, error: "You must be signed in to place an order." };
+    return { ok: false, error: "signInRequired" };
   }
 
   if (!Array.isArray(items) || items.length === 0) {
-    return { ok: false, error: "Your cart is empty." };
+    return { ok: false, error: "cartEmpty" };
   }
 
   // Validate and merge duplicate lines by product id.
@@ -53,7 +53,7 @@ export async function createOrder(
   for (const line of items) {
     const qty = Math.floor(Number(line?.qty));
     if (!line?.productId || !Number.isFinite(qty) || qty < 1) {
-      return { ok: false, error: "Your cart contains invalid items." };
+      return { ok: false, error: "invalidCartItems" };
     }
     quantities.set(
       line.productId,
@@ -68,7 +68,7 @@ export async function createOrder(
   });
 
   if (products.length !== productIds.length) {
-    return { ok: false, error: "One or more items are no longer available." };
+    return { ok: false, error: "itemsUnavailable" };
   }
 
   const snapshot = products.map((product) => ({
@@ -108,18 +108,18 @@ export async function updateOrderStatus(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   if (!VALID_STATUSES.includes(status)) {
-    return { ok: false, error: "Invalid status." };
+    return { ok: false, error: "invalidStatus" };
   }
 
   const existing = await prisma.purchaseOrder.findUnique({
     where: { id: orderId },
   });
   if (!existing) {
-    return { ok: false, error: "Order not found." };
+    return { ok: false, error: "orderNotFound" };
   }
 
   await prisma.purchaseOrder.update({

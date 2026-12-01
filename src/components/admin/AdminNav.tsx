@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Button, Group, Paper } from "@mantine/core";
+import { useTranslations } from "next-intl";
+
+import { Link, usePathname } from "@/i18n/navigation";
 
 const items = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/orders", label: "Orders" },
-];
+  { href: "/admin", label: "navDashboard" },
+  { href: "/admin/products", label: "navProducts" },
+  { href: "/admin/categories", label: "navCategories" },
+  { href: "/admin/orders", label: "navOrders" },
+] as const;
 
-const disabled = ["Users"];
+const disabled = ["navUsers"] as const;
 
 function isActive(pathname: string, href: string) {
   if (href === "/admin") {
@@ -25,6 +26,7 @@ function isActive(pathname: string, href: string) {
  * from the current pathname. Users is a placeholder for a future milestone.
  */
 export function AdminNav() {
+  const t = useTranslations("Admin");
   const pathname = usePathname();
 
   return (
@@ -38,7 +40,7 @@ export function AdminNav() {
               radius="md"
               tt="none"
             >
-              {item.label}
+              {t(item.label)}
             </Button>
           </Link>
         ))}
@@ -51,7 +53,7 @@ export function AdminNav() {
             tt="none"
             disabled
           >
-            {label}
+            {t(label)}
           </Button>
         ))}
       </Group>

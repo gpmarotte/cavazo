@@ -34,19 +34,19 @@ function validateInput(input: CategoryInput): ActionResult | null {
   if (!input.name) {
     return {
       ok: false,
-      error: "Name is required.",
-      fieldErrors: { name: "Name is required." },
+      error: "nameRequired",
+      fieldErrors: { name: "nameRequired" },
     };
   }
   if (!input.slug) {
     return {
       ok: false,
-      error: "Slug is required.",
-      fieldErrors: { slug: "Slug is required." },
+      error: "slugRequired",
+      fieldErrors: { slug: "slugRequired" },
     };
   }
   if (!SLUG_PATTERN.test(input.slug)) {
-    const error = "Use lowercase letters, numbers, and single hyphens only.";
+    const error = "invalidSlug";
     return { ok: false, error, fieldErrors: { slug: error } };
   }
   return null;
@@ -62,7 +62,7 @@ async function validateParent(
   }
 
   if (parentId === categoryId) {
-    const error = "A category cannot be its own parent.";
+    const error = "selfParent";
     return { ok: false, error, fieldErrors: { parentId: error } };
   }
 
@@ -71,7 +71,7 @@ async function validateParent(
     select: { id: true },
   });
   if (!parent) {
-    const error = "The selected parent category does not exist.";
+    const error = "parentNotFound";
     return { ok: false, error, fieldErrors: { parentId: error } };
   }
 
@@ -80,7 +80,7 @@ async function validateParent(
       select: { id: true, parentId: true },
     });
     if (getCategorySubtreeIds(categories, categoryId).has(parentId)) {
-      const error = "The parent cannot be one of this category's descendants.";
+      const error = "parentDescendant";
       return { ok: false, error, fieldErrors: { parentId: error } };
     }
   }
@@ -98,7 +98,7 @@ async function validateUniqueSlug(
     select: { id: true },
   });
   if (existing && existing.id !== excludeId) {
-    const error = "This slug is already in use.";
+    const error = "slugTaken";
     return { ok: false, error, fieldErrors: { slug: error } };
   }
   return null;
@@ -121,7 +121,7 @@ function revalidateCategories(categoryId?: string) {
 export async function createCategory(input: CategoryInput): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   const data = normalizeInput(input);
@@ -145,7 +145,7 @@ export async function createCategory(input: CategoryInput): Promise<ActionResult
     await prisma.category.create({ data });
   } catch (error) {
     if (isSlugConflict(error)) {
-      const message = "This slug is already in use.";
+      const message = "slugTaken";
       return { ok: false, error: message, fieldErrors: { slug: message } };
     }
     throw error;
@@ -161,7 +161,7 @@ export async function updateCategory(
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   const data = normalizeInput(input);
@@ -182,7 +182,7 @@ export async function updateCategory(
           select: { id: true },
         });
         if (!existing) {
-          return { ok: false, error: "Category not found." };
+          return { ok: false, error: "categoryNotFound" };
         }
 
         const parentError = await validateParent(tx, data.parentId, id);
@@ -203,7 +203,7 @@ export async function updateCategory(
     }
   } catch (error) {
     if (isSlugConflict(error)) {
-      const message = "This slug is already in use.";
+      const message = "slugTaken";
       return { ok: false, error: message, fieldErrors: { slug: message } };
     }
     throw error;
@@ -216,7 +216,7 @@ export async function updateCategory(
 export async function deleteCategory(id: string): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   const category = await prisma.category.findUnique({
@@ -224,12 +224,12 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     select: { _count: { select: { products: true } } },
   });
   if (!category) {
-    return { ok: false, error: "Category not found." };
+    return { ok: false, error: "categoryNotFound" };
   }
   if (category._count.products > 0) {
     return {
       ok: false,
-      error: "Reassign this category's products before deleting it.",
+      error: "categoryHasProducts",
     };
   }
 
@@ -239,7 +239,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   } catch {
     return {
       ok: false,
-      error: "Category could not be deleted. Reassign its products and try again.",
+      error: "categoryDeleteFailed",
     };
   }
 

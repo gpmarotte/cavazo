@@ -20,13 +20,29 @@ enum OrderStatus {
 }
 
 model User {
-  id           String          @id @default(cuid())
-  email        String          @unique
-  passwordHash String
-  name         String?
-  role         Role            @default(CUSTOMER)
-  createdAt    DateTime        @default(now())
-  orders       PurchaseOrder[]
+  id              String          @id @default(cuid())
+  email           String          @unique
+  passwordHash    String
+  name            String?
+  role            Role            @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime        @default(now())
+  orders          PurchaseOrder[]
+}
+
+/// Single-use, short-lived token emailed to a prospective user. Only the
+/// SHA-256 hash of the token is stored, so a database leak cannot be used to
+/// verify accounts. The pending name/email live here until the user opens the
+/// link and chooses a password (no half-created User rows).
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  email     String
+  name      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
 }
 
 model Category {

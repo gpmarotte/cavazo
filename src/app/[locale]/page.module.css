@@ -1,0 +1,144 @@
+.hero {
+  background-color: #1a0d12;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(20, 8, 12, 0.9) 0%,
+      rgba(20, 8, 12, 0.74) 48%,
+      rgba(20, 8, 12, 0.48) 100%
+    ),
+    url("/images/landing/hero1.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.heroContent {
+  color: var(--mantine-color-white);
+}
+
+.heroContent .secondary {
+  color: var(--mantine-color-white);
+  opacity: 0.92;
+}
+
+.heroContent .muted {
+  color: var(--mantine-color-white);
+  opacity: 0.88;
+}
+
+.heroHighlight {
+  color: var(--mantine-color-wine-2);
+}
+
+@media (max-width: 47.99em) {
+  .hero {
+    background-image:
+      linear-gradient(rgba(20, 8, 12, 0.82), rgba(20, 8, 12, 0.82)),
+      url("/images/landing/hero1.jpg");
+  }
+}
+
+.secondary {
+  color: var(--mantine-color-text);
+  opacity: 0.78;
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--mantine-color-text);
+  opacity: 0.7;
+  text-wrap: pretty;
+}
+
+.bandText {
+  color: var(--mantine-color-text);
+  opacity: 0.82;
+  text-wrap: pretty;
+}
+
+.ledger {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 20px 12px;
+  margin: 0 -12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 100ms ease;
+}
+
+.ledgerRow:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.ledgerRow:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.vintage {
+  padding-top: 2px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledgerBody {
+  min-width: 0;
+}
+
+.ledgerAside {
+  justify-content: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.shopBand {
+  background: var(--mantine-color-wine-0);
+}
+
+:global([data-mantine-color-scheme="dark"]) .shopBand {
+  background: var(--mantine-color-dark-6);
+}
+
+.sampleSlip {
+  width: 100%;
+  max-width: 440px;
+  background: var(--mantine-color-body);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 47.99em) {
+  .ledgerRow {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 10px;
+    margin: 0 -10px;
+  }
+
+  .ledgerAside {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 62em) {
+  .sampleSlip {
+    justify-self: end;
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledgerRow {
+    transition: none;
+  }
+}

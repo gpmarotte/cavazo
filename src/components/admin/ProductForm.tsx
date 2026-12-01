@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Alert,
@@ -20,7 +19,9 @@ import {
 } from "@mantine/core";
 import { isInRange, isNotEmpty, useForm } from "@mantine/form";
 import { IconAlertCircle } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
 import {
   createProduct,
   updateProduct,
@@ -44,29 +45,33 @@ export function ProductForm({
   productId,
 }: ProductFormProps) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("ProductForm");
+  const tAttributes = useTranslations("Attributes");
+  const tErrors = useTranslations("Errors");
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm({
     mode: "uncontrolled",
     initialValues,
     validate: {
-      name: isNotEmpty("Name is required"),
-      categoryId: isNotEmpty("Category is required"),
+      name: isNotEmpty(t("validation.nameRequired")),
+      categoryId: isNotEmpty(t("validation.categoryRequired")),
       price: (value) => {
         if (!value.trim()) {
-          return "Price is required";
+          return t("validation.priceRequired");
         }
         const n = Number(value);
-        return Number.isFinite(n) && n >= 0 ? null : "Enter a valid price";
+        return Number.isFinite(n) && n >= 0 ? null : t("validation.priceInvalid");
       },
       alcohol: (value) => {
         if (!value.trim()) {
           return null;
         }
         const n = Number(value);
-        return Number.isFinite(n) && n >= 0 ? null : "Enter a valid percentage";
+        return Number.isFinite(n) && n >= 0 ? null : t("validation.alcoholInvalid");
       },
-      stock: isInRange({ min: 0 }, "Stock must be 0 or more"),
+      stock: isInRange({ min: 0 }, t("validation.stockInvalid")),
     },
   });
 
@@ -118,9 +123,16 @@ export function ProductForm({
 
     if (!result.ok) {
       if (result.fieldErrors) {
-        form.setErrors(result.fieldErrors);
+        form.setErrors(
+          Object.fromEntries(
+            Object.entries(result.fieldErrors).map(([field, key]) => [
+              field,
+              tErrors(key),
+            ])
+          )
+        );
       }
-      setFormError(result.error);
+      setFormError(tErrors(result.error));
       return;
     }
 
@@ -137,30 +149,30 @@ export function ProductForm({
               color="red"
               variant="light"
               icon={<IconAlertCircle size={16} />}
-              title="Could not save product"
+              title={t("saveFailedTitle")}
             >
               {formError}
             </Alert>
           ) : null}
 
           <div>
-            <Title order={4}>Product details</Title>
+            <Title order={4}>{t("sectionDetails")}</Title>
             <Text c="dimmed" size="sm">
-              Core information shared across all categories.
+              {t("sectionDetailsDescription")}
             </Text>
           </div>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             <TextInput
-              label="Name"
-              placeholder="e.g. Malbec Reserva"
+              label={t("name")}
+              placeholder={t("namePlaceholder")}
               withAsterisk
               key={form.key("name")}
               {...form.getInputProps("name")}
             />
             <Select
-              label="Category"
-              placeholder="Select a category"
+              label={t("category")}
+              placeholder={t("categoryPlaceholder")}
               data={categoryOptions.map((category) => ({
                 value: category.value,
                 label: category.label,
@@ -171,14 +183,14 @@ export function ProductForm({
               {...form.getInputProps("categoryId")}
             />
             <TextInput
-              label="Producer"
-              placeholder="e.g. Bodega Los Andes"
+              label={t("producer")}
+              placeholder={t("producerPlaceholder")}
               key={form.key("producer")}
               {...form.getInputProps("producer")}
             />
             <TextInput
-              label="Region"
-              placeholder="e.g. Mendoza"
+              label={t("region")}
+              placeholder={t("regionPlaceholder")}
               key={form.key("region")}
               {...form.getInputProps("region")}
             />
@@ -187,7 +199,7 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>Image</Title>
+            <Title order={4}>{t("sectionImage")}</Title>
           </div>
 
           <ImageUpload
@@ -198,20 +210,20 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>Pricing & stock</Title>
+            <Title order={4}>{t("sectionPricing")}</Title>
           </div>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             <TextInput
-              label="Price"
-              placeholder="0.00"
+              label={t("price")}
+              placeholder={t("pricePlaceholder")}
               inputMode="decimal"
               withAsterisk
               key={form.key("price")}
               {...form.getInputProps("price")}
             />
             <NumberInput
-              label="Stock"
+              label={t("stock")}
               min={0}
               step={1}
               allowDecimal={false}
@@ -219,15 +231,15 @@ export function ProductForm({
               {...form.getInputProps("stock")}
             />
             <TextInput
-              label="Alcohol (%)"
-              placeholder="e.g. 13.5"
+              label={t("alcohol")}
+              placeholder={t("alcoholPlaceholder")}
               inputMode="decimal"
               key={form.key("alcohol")}
               {...form.getInputProps("alcohol")}
             />
             <TextInput
-              label="Bottle size"
-              placeholder="e.g. 750ml"
+              label={t("bottleSize")}
+              placeholder={t("bottleSizePlaceholder")}
               key={form.key("bottleSize")}
               {...form.getInputProps("bottleSize")}
             />
@@ -236,20 +248,20 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>Description</Title>
+            <Title order={4}>{t("sectionDescription")}</Title>
           </div>
 
           <Textarea
-            label="Description"
-            placeholder="Short description shown on the product page."
+            label={t("description")}
+            placeholder={t("descriptionPlaceholder")}
             autosize
             minRows={2}
             key={form.key("description")}
             {...form.getInputProps("description")}
           />
           <Textarea
-            label="Tasting notes"
-            placeholder="Optional tasting notes."
+            label={t("tastingNotes")}
+            placeholder={t("tastingNotesPlaceholder")}
             autosize
             minRows={2}
             key={form.key("tastingNotes")}
@@ -259,26 +271,27 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>Category attributes</Title>
+            <Title order={4}>{t("sectionAttributes")}</Title>
             <Text c="dimmed" size="sm">
-              Fields specific to the selected category.
+              {t("sectionAttributesDescription")}
             </Text>
           </div>
 
           {attributeFields.length === 0 ? (
             <Text c="dimmed" size="sm">
-              Select a category to add category-specific attributes.
+              {t("selectCategoryHint")}
             </Text>
           ) : (
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
               {attributeFields.map((field) => {
                 const path = `attributes.${field.name}`;
+                const label = tAttributes(field.name);
                 if (field.type === "select") {
                   return (
                     <Select
                       key={form.key(path)}
-                      label={field.label}
-                      placeholder="Select…"
+                      label={label}
+                      placeholder={t("selectPlaceholder")}
                       clearable
                       data={(field.options ?? []).map((option) => ({
                         value: option,
@@ -291,8 +304,12 @@ export function ProductForm({
                 return (
                   <TextInput
                     key={form.key(path)}
-                    label={field.label}
-                    placeholder={field.placeholder}
+                    label={label}
+                    placeholder={
+                      field.hasPlaceholder
+                        ? tAttributes(`${field.name}Placeholder`)
+                        : undefined
+                    }
                     {...form.getInputProps(path)}
                   />
                 );
@@ -303,12 +320,12 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>Visibility</Title>
+            <Title order={4}>{t("sectionVisibility")}</Title>
           </div>
 
           <Switch
-            label="Active"
-            description="Inactive products are hidden from the public catalog."
+            label={t("active")}
+            description={t("activeDescription")}
             key={form.key("isPublished")}
             {...form.getInputProps("isPublished", { type: "checkbox" })}
           />
@@ -316,14 +333,14 @@ export function ProductForm({
           <Group justify="flex-end" mt="md">
             <Button
               component="a"
-              href="/admin/products"
+              href={`/${locale}/admin/products`}
               variant="default"
               radius="md"
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" radius="md" loading={form.submitting}>
-              {productId ? "Save changes" : "Create product"}
+              {productId ? t("save") : t("create")}
             </Button>
           </Group>
         </Stack>

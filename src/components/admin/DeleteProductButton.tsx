@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Group, Modal, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconTrash } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
 import { deleteProduct } from "@/lib/admin-actions";
 
 /**
@@ -21,6 +22,8 @@ export function DeleteProductButton({
   productName: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("DeleteProduct");
+  const tErrors = useTranslations("Errors");
   const [opened, { open, close }] = useDisclosure(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -33,15 +36,15 @@ export function DeleteProductButton({
     if (result.ok) {
       notifications.show({
         color: "green",
-        title: "Product deleted",
-        message: `“${productName}” was deleted.`,
+        title: t("deletedTitle"),
+        message: t("deletedMessage", { name: productName }),
       });
       router.refresh();
     } else {
       notifications.show({
         color: "red",
-        title: "Delete failed",
-        message: result.error,
+        title: t("failedTitle"),
+        message: tErrors(result.error),
       });
     }
   };
@@ -55,30 +58,27 @@ export function DeleteProductButton({
         leftSection={<IconTrash size={14} />}
         onClick={open}
       >
-        Delete
+        {t("button")}
       </Button>
 
-      <Modal
-        opened={opened}
-        onClose={close}
-        title="Delete product"
-        centered
-        size="sm"
-      >
+      <Modal opened={opened} onClose={close} title={t("title")} centered size="sm">
         <Text size="sm">
-          Are you sure you want to delete{" "}
-          <Text component="span" fw={600} inherit>
-            {productName}
-          </Text>
-          ? This cannot be undone.
+          {t.rich("confirm", {
+            name: productName,
+            strong: (chunks) => (
+              <Text component="span" fw={600} inherit>
+                {chunks}
+              </Text>
+            ),
+          })}
         </Text>
 
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={close}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button color="red" onClick={handleDelete} loading={deleting}>
-            Delete
+            {t("button")}
           </Button>
         </Group>
       </Modal>

@@ -22,11 +22,11 @@ export async function requestImageUpload(
 ): Promise<ImageUploadRequest> {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
-    return { ok: false, error: "You are not authorized to perform this action." };
+    return { ok: false, error: "unauthorized" };
   }
 
   if (!ALLOWED_IMAGE_TYPES.includes(contentType)) {
-    return { ok: false, error: "Only JPEG, PNG and WebP images are supported." };
+    return { ok: false, error: "unsupportedImageType" };
   }
 
   const key = `products/${randomUUID()}.${extensionForContentType(contentType)}`;
@@ -36,6 +36,6 @@ export async function requestImageUpload(
     const publicUrl = publicUrlForKey(key);
     return { ok: true, uploadUrl, publicUrl };
   } catch {
-    return { ok: false, error: "Image upload is not configured on the server." };
+    return { ok: false, error: "uploadNotConfigured" };
   }
 }

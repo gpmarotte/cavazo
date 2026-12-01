@@ -1,0 +1,79 @@
+import { notFound } from "next/navigation";
+import { Stack, Text, Title } from "@mantine/core";
+import { getTranslations } from "next-intl/server";
+
+import { ProductForm } from "@/components/admin/ProductForm";
+import { getAdminCategories, getAdminProduct } from "@/lib/admin";
+import type { ProductInput } from "@/lib/admin-actions";
+import { attributesToFormValues } from "@/lib/attributes";
+import { buildCategorySelectOptions } from "@/lib/categories";
+import { requireRole } from "@/lib/roles";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/admin/products/[id]">) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return { title: t("adminEditProduct") };
+}
+
+export const instant = false;
+
+export default async function EditProductPage(
+  props: PageProps<"/[locale]/admin/products/[id]">
+) {
+  await requireRole("ADMIN");
+  const { id } = await props.params;
+
+  const [product, categories] = await Promise.all([
+    getAdminProduct(id),
+    getAdminCategories(),
+  ]);
+
+  if (!product) {
+    notFound();
+  }
+
+  const categoryOptions = buildCategorySelectOptions(categories);
+  const t = await getTranslations("AdminProductPage");
+
+  const initialValues: ProductInput = {
+    name: product.name,
+    categoryId: product.categoryId,
+    producer: product.producer ?? "",
+    region: product.region ?? "",
+    alcohol: product.alcohol ?? "",
+    bottleSize: product.bottleSize ?? "",
+    price: product.price,
+    stock: product.stock,
+    imageUrl: product.imageUrl ?? "",
+    description: product.description ?? "",
+    tastingNotes: product.tastingNotes ?? "",
+    isPublished: product.isPublished,
+    attributes: attributesToFormValues(product.attributes),
+  };
+
+  return (
+    <Stack gap="lg" py="lg">
+      <div>
+        <Title order={1}>{t("editTitle")}</Title>
+        <Text c="dimmed">
+          {t.rich("editSubtitle", {
+            name: product.name,
+            strong: (chunks) => (
+              <Text component="span" inherit fw={600}>
+                {chunks}
+              </Text>
+            ),
+          })}
+        </Text>
+      </div>
+
+      <ProductForm
+        categoryOptions={categoryOptions}
+        initialValues={initialValues}
+        productId={product.id}
+      />
+    </Stack>
+  );
+}

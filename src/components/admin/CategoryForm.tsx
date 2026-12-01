@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Alert,
@@ -16,7 +15,9 @@ import {
 } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { IconAlertCircle } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
 import {
   createCategory,
   updateCategory,
@@ -39,20 +40,21 @@ export function CategoryForm({
   categoryId,
 }: CategoryFormProps) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("CategoryForm");
+  const tErrors = useTranslations("Errors");
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm({
     mode: "uncontrolled",
     initialValues,
     validate: {
-      name: isNotEmpty("Name is required"),
+      name: isNotEmpty(t("validation.nameRequired")),
       slug: (value) => {
         if (!value.trim()) {
-          return "Slug is required";
+          return t("validation.slugRequired");
         }
-        return SLUG_PATTERN.test(value.trim())
-          ? null
-          : "Use lowercase letters, numbers, and single hyphens only";
+        return SLUG_PATTERN.test(value.trim()) ? null : t("validation.slugFormat");
       },
     },
   });
@@ -70,9 +72,16 @@ export function CategoryForm({
 
     if (!result.ok) {
       if (result.fieldErrors) {
-        form.setErrors(result.fieldErrors);
+        form.setErrors(
+          Object.fromEntries(
+            Object.entries(result.fieldErrors).map(([field, key]) => [
+              field,
+              tErrors(key),
+            ])
+          )
+        );
       }
-      setFormError(result.error);
+      setFormError(tErrors(result.error));
       return;
     }
 
@@ -89,31 +98,31 @@ export function CategoryForm({
               color="red"
               variant="light"
               icon={<IconAlertCircle size={16} />}
-              title="Could not save category"
+              title={t("saveFailedTitle")}
             >
               {formError}
             </Alert>
           ) : null}
 
           <div>
-            <Title order={4}>Category details</Title>
+            <Title order={4}>{t("sectionDetails")}</Title>
             <Text c="dimmed" size="sm">
-              Set the catalog name, unique slug, and optional parent category.
+              {t("sectionDetailsDescription")}
             </Text>
           </div>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             <TextInput
-              label="Name"
-              placeholder="e.g. Red wines"
+              label={t("name")}
+              placeholder={t("namePlaceholder")}
               withAsterisk
               key={form.key("name")}
               {...form.getInputProps("name")}
             />
             <TextInput
-              label="Slug"
-              placeholder="e.g. red-wines"
-              description="Lowercase letters, numbers, and hyphens."
+              label={t("slug")}
+              placeholder={t("slugPlaceholder")}
+              description={t("slugDescription")}
               withAsterisk
               key={form.key("slug")}
               {...form.getInputProps("slug")}
@@ -121,9 +130,9 @@ export function CategoryForm({
           </SimpleGrid>
 
           <Select
-            label="Parent category"
-            description="Leave empty for a top-level category. Descendants are excluded to prevent cycles."
-            placeholder="None (top-level category)"
+            label={t("parent")}
+            description={t("parentDescription")}
+            placeholder={t("parentPlaceholder")}
             data={parentOptions.map((category) => ({
               value: category.value,
               label: category.label,
@@ -137,14 +146,14 @@ export function CategoryForm({
           <Group justify="flex-end" mt="md">
             <Button
               component="a"
-              href="/admin/categories"
+              href={`/${locale}/admin/categories`}
               variant="default"
               radius="md"
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="submit" radius="md" loading={form.submitting}>
-              {categoryId ? "Save changes" : "Create category"}
+              {categoryId ? t("save") : t("create")}
             </Button>
           </Group>
         </Stack>

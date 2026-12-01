@@ -1,7 +1,10 @@
 import { Button, Group, Text } from "@mantine/core";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { logout } from "@/lib/actions";
 import { getSession } from "@/lib/auth";
+
+import classes from "./SiteHeader.module.css";
 
 /**
  * Session-aware header menu. Reads the signed session cookie (no database
@@ -10,23 +13,36 @@ import { getSession } from "@/lib/auth";
  */
 export async function UserMenu() {
   const session = await getSession();
+  const locale = await getLocale();
+  const t = await getTranslations("Header");
 
   if (!session?.userId) {
     return (
-      <Button component="a" href="/login" variant="default" radius="md">
-        Sign in
-      </Button>
+      <Group gap="xs">
+        <Button
+          component="a"
+          href={`/${locale}/signup`}
+          variant="subtle"
+          radius="md"
+          visibleFrom="sm"
+        >
+          {t("signUp")}
+        </Button>
+        <Button component="a" href={`/${locale}/login`} variant="default" radius="md">
+          {t("signIn")}
+        </Button>
+      </Group>
     );
   }
 
   return (
     <Group gap="sm">
-      <Text size="sm" c="dimmed" visibleFrom="sm">
+      <Text size="sm" className={classes.navLink} visibleFrom="sm">
         {session.name ?? session.email}
       </Text>
       <form action={logout}>
         <Button type="submit" variant="subtle" size="sm" radius="md">
-          Sign out
+          {t("signOut")}
         </Button>
       </form>
     </Group>

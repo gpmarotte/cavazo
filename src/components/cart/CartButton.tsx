@@ -2,6 +2,7 @@
 
 import { ActionIcon, Indicator } from "@mantine/core";
 import { IconShoppingCart } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useCart } from "./CartProvider";
 
@@ -11,6 +12,8 @@ import { useCart } from "./CartProvider";
  */
 export function CartButton() {
   const { itemCount } = useCart();
+  const locale = useLocale();
+  const t = useTranslations("Header");
 
   return (
     <Indicator
@@ -23,11 +26,11 @@ export function CartButton() {
     >
       <ActionIcon
         component="a"
-        href="/cart"
+        href={`/${locale}/cart`}
         variant="default"
         size="lg"
         radius="md"
-        aria-label="Cart"
+        aria-label={t("cart")}
       >
         <IconShoppingCart size={18} stroke={1.5} />
       </ActionIcon>
