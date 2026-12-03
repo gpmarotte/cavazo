@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, Group, Paper } from "@mantine/core";
-import { useTranslations } from "next-intl";
+import { IconExternalLink } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -10,9 +11,8 @@ const items = [
   { href: "/admin/products", label: "navProducts" },
   { href: "/admin/categories", label: "navCategories" },
   { href: "/admin/orders", label: "navOrders" },
+  { href: "/admin/users", label: "navUsers" },
 ] as const;
-
-const disabled = ["navUsers"] as const;
 
 function isActive(pathname: string, href: string) {
   if (href === "/admin") {
@@ -22,40 +22,49 @@ function isActive(pathname: string, href: string) {
 }
 
 /**
- * Admin navigation bar. Client component so it can highlight the active link
- * from the current pathname. Users is a placeholder for a future milestone.
+ * Admin section navigation. Anchors are styled as buttons so each item is a
+ * single link — no button nested inside a link — and the current section is
+ * exposed with `aria-current` for assistive technology.
  */
 export function AdminNav() {
   const t = useTranslations("Admin");
+  const tChrome = useTranslations("AdminChrome");
+  const locale = useLocale();
   const pathname = usePathname();
 
   return (
     <Paper withBorder p="xs" radius="md" mb="xl">
-      <Group gap="xs">
-        {items.map((item) => (
-          <Link key={item.href} href={item.href} style={{ textDecoration: "none" }}>
+      <Group component="nav" aria-label={t("navLabel")} gap={4} wrap="wrap">
+        {items.map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
             <Button
-              variant={isActive(pathname, item.href) ? "filled" : "subtle"}
+              key={item.href}
+              component={Link}
+              href={item.href}
+              variant={active ? "filled" : "subtle"}
               size="sm"
               radius="md"
               tt="none"
+              h={{ base: 44, sm: 36 }}
+              aria-current={active ? "page" : undefined}
             >
               {t(item.label)}
             </Button>
-          </Link>
-        ))}
-        {disabled.map((label) => (
-          <Button
-            key={label}
-            variant="subtle"
-            size="sm"
-            radius="md"
-            tt="none"
-            disabled
-          >
-            {t(label)}
-          </Button>
-        ))}
+          );
+        })}
+        <Button
+          component="a"
+          href={`/${locale}`}
+          variant="subtle"
+          size="sm"
+          radius="md"
+          tt="none"
+          leftSection={<IconExternalLink size={16} />}
+          hiddenFrom="sm"
+        >
+          {tChrome("viewStorefront")}
+        </Button>
       </Group>
     </Paper>
   );

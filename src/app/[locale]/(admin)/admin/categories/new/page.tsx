@@ -2,6 +2,7 @@ import { Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
 import { CategoryForm } from "@/components/admin/CategoryForm";
+import adminClasses from "@/components/admin/admin.module.css";
 import { getAdminCategories } from "@/lib/admin";
 import type { CategoryInput } from "@/lib/category-actions";
 import { buildCategorySelectOptions } from "@/lib/categories";
@@ -27,13 +28,14 @@ export default async function NewCategoryPage() {
     name: "",
     slug: "",
     parentId: null,
+    attributes: [],
   };
 
   return (
     <Stack gap="lg" py="lg">
       <div>
         <Title order={1}>{t("newTitle")}</Title>
-        <Text c="dimmed">{t("newSubtitle")}</Text>
+        <Text className={adminClasses.muted}>{t("newSubtitle")}</Text>
       </div>
 
       <CategoryForm

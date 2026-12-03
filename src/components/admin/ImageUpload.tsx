@@ -10,6 +10,8 @@ import { useTranslations } from "next-intl";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/images";
 import { requestImageUpload } from "@/lib/upload-actions";
 
+import adminClasses from "./admin.module.css";
+
 /**
  * Product image picker. Shows the current image with a remove button and a
  * dropzone that uploads a new file directly to R2, then reports the public URL
@@ -126,7 +128,7 @@ export function ImageUpload({
             <Text size="sm" fw={500}>
               {value ? t("replace") : t("add")}
             </Text>
-            <Text size="xs" c="dimmed" mt={6}>
+            <Text size="xs" className={adminClasses.muted} mt={6}>
               {t("help")}
             </Text>
           </div>

@@ -1,6 +1,7 @@
 import { Container } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
+import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminNav } from "@/components/admin/AdminNav";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin">) {
@@ -10,15 +11,19 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin"
 }
 
 /**
- * Admin area shell: secondary navigation below the global site header.
- * Individual pages perform their own `requireRole("ADMIN")` guard close to the
- * data; this layout stays presentational so it can remain part of the static shell.
+ * Admin area shell: its own back-office header and secondary navigation below
+ * it. Individual pages perform their own `requireRole("ADMIN")` guard close to
+ * the data; this layout stays presentational so it can remain part of the
+ * static shell.
  */
 export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   return (
-    <Container size="lg" py="md">
-      <AdminNav />
-      <div>{children}</div>
-    </Container>
+    <>
+      <AdminHeader />
+      <Container size="lg" py="md">
+        <AdminNav />
+        <div>{children}</div>
+      </Container>
+    </>
   );
 }

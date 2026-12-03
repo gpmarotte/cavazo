@@ -14,9 +14,11 @@ import { deleteCategory } from "@/lib/category-actions";
 export function DeleteCategoryButton({
   categoryId,
   categoryName,
+  size = "xs",
 }: {
   categoryId: string;
   categoryName: string;
+  size?: "xs" | "sm";
 }) {
   const router = useRouter();
   const t = useTranslations("DeleteCategory");
@@ -51,7 +53,7 @@ export function DeleteCategoryButton({
       <Button
         variant="subtle"
         color="red"
-        size="xs"
+        size={size}
         leftSection={<IconTrash size={14} />}
         onClick={open}
       >

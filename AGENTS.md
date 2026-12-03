@@ -111,6 +111,10 @@ which are shared with client code).
 - **User** — `email` (unique), `passwordHash`, `name?`, `role` (`ADMIN` | `CUSTOMER`).
 - **Category** — `name`, `slug` (unique), self-referencing `parentId` tree; one
   product belongs to exactly one category (`categoryId`, required, `Restrict`).
+- **CategoryAttribute** — per-category attribute schema: `name` (the JSON key),
+  `type` (`TEXT` | `SELECT`), `options` (String[]), `placeholder`, `position`.
+  Subcategories inherit the nearest ancestor's fields. Edited from the admin
+  category form; labels come from the `Attributes` message namespace.
 - **Product** — `name`, `producer?`, `region?`, `alcohol?` (Decimal), `bottleSize?`,
   `price` (Decimal), `stock`, `imageUrl?`, `description?`, `tastingNotes?`,
   `attributes` (Json, category-specific data), `isPublished` (drives storefront visibility).

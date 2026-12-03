@@ -19,6 +19,11 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum AttributeFieldType {
+  TEXT
+  SELECT
+}
+
 model User {
   id              String          @id @default(cuid())
   email           String          @unique
@@ -46,17 +51,40 @@ model EmailVerificationToken {
 }
 
 model Category {
-  id        String     @id @default(cuid())
-  name      String
-  slug      String     @unique
-  parentId  String?
-  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Category[] @relation("CategoryTree")
-  products  Product[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id         String              @id @default(cuid())
+  name       String
+  slug       String              @unique
+  parentId   String?
+  parent     Category?           @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Category[]          @relation("CategoryTree")
+  products   Product[]
+  attributes CategoryAttribute[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
 
   @@index([parentId])
+}
+
+/// Admin-defined attribute schema for a category. Values are stored per product
+/// in `Product.attributes` (JSON) under `name`. Subcategories inherit the
+/// nearest ancestor's schema when they define none of their own.
+model CategoryAttribute {
+  id          String             @id @default(cuid())
+  categoryId  String
+  category    Category           @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /// JSON key stored in `Product.attributes`, e.g. "vintage".
+  name        String
+  type        AttributeFieldType @default(TEXT)
+  /// Allowed values for SELECT fields. Empty for TEXT fields.
+  options     String[]           @default([])
+  placeholder String?
+  /// Display order within the category's attribute list.
+  position    Int                @default(0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([categoryId, name])
+  @@index([categoryId])
 }
 
 model Product {

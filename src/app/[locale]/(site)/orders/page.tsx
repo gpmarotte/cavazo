@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/orders">
 export const instant = false;
 
 export default async function OrdersPage() {
-  const session = await requireAuth();
-  const orders = await getUserOrders(session.userId);
+  const user = await requireAuth();
+  const orders = await getUserOrders(user.id);
   const locale = await getLocale();
   const t = await getTranslations("Orders");
   const tStatus = await getTranslations("OrderStatus");

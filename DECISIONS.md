@@ -245,6 +245,31 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
   `src/lib/email.ts`, `src/app/[locale]/(auth)/signup/**`, plus the
   `EmailVerificationToken` model and `User.emailVerifiedAt` in the schema.
 
+### 12. Category attribute schemas in the database (M5 extension)
+
+Category-specific product fields were originally hardcoded in
+`src/lib/attributes.ts` (`SCHEMAS` keyed by top-level category slug). They now
+live in the `CategoryAttribute` table and are edited from the admin category
+form:
+
+- **Model**: `CategoryAttribute` — `categoryId`, `name` (the JSON key stored in
+  `Product.attributes`), `type` (`TEXT` | `SELECT`), `options` (`String[]`),
+  `placeholder`, `position`. Unique per `(categoryId, name)`; deletes cascade.
+- **Inheritance**: a category with no rows inherits the nearest ancestor's
+  fields (`tinto`/`blanco`/`rosado` inherit `vinos`). The categories list shows
+  "Inherited (n)" so a `0` does not read as "no attributes".
+- **Editing**: `CategoryForm` includes a repeatable attribute editor (key, type,
+  options, placeholder, reorder, remove). `createCategory` / `updateCategory`
+  validate and sync rows in the same transaction as the category.
+- **Product form**: the server loads all schemas (`getAdminAttributeSchemaMap`)
+  and passes them to `ProductForm`, which resolves inherited fields by category
+  id. No client-side database access.
+- **Labels**: still `Attributes.<name>` in the message files, so seeded keys are
+  translated. Admin-created keys fall back to a humanized name
+  (`grape_variety` → "Grape variety") on both the product form and storefront.
+- **Seed**: `seedCategoryAttributes()` upserts the vinos, espumantes, and gins
+  schemas. Migration: `20261202000000_category_attributes`.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |

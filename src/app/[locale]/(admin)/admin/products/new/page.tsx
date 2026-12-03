@@ -2,8 +2,9 @@ import { Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
 import { ProductForm } from "@/components/admin/ProductForm";
-import { getAdminCategories } from "@/lib/admin";
-import { emptyAttributes } from "@/lib/attributes";
+import adminClasses from "@/components/admin/admin.module.css";
+import { getAdminAttributeSchemaMap, getAdminCategories } from "@/lib/admin";
+import { collectAttributeNames, emptyAttributes } from "@/lib/attributes";
 import { buildCategorySelectOptions } from "@/lib/categories";
 import { requireRole } from "@/lib/roles";
 import type { ProductInput } from "@/lib/admin-actions";
@@ -21,8 +22,12 @@ export const instant = false;
 export default async function NewProductPage() {
   await requireRole("ADMIN");
 
-  const categories = await getAdminCategories();
+  const [categories, attributeSchemas] = await Promise.all([
+    getAdminCategories(),
+    getAdminAttributeSchemaMap(),
+  ]);
   const categoryOptions = buildCategorySelectOptions(categories);
+  const attributeNames = collectAttributeNames(attributeSchemas);
   const t = await getTranslations("AdminProductPage");
 
   const initialValues: ProductInput = {
@@ -38,19 +43,20 @@ export default async function NewProductPage() {
     description: "",
     tastingNotes: "",
     isPublished: false,
-    attributes: emptyAttributes(),
+    attributes: emptyAttributes(attributeNames),
   };
 
   return (
     <Stack gap="lg" py="lg">
       <div>
         <Title order={1}>{t("newTitle")}</Title>
-        <Text c="dimmed">{t("newSubtitle")}</Text>
+        <Text className={adminClasses.muted}>{t("newSubtitle")}</Text>
       </div>
 
       <ProductForm
         categoryOptions={categoryOptions}
         initialValues={initialValues}
+        attributeSchemas={attributeSchemas}
       />
     </Stack>
   );

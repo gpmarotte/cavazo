@@ -1,93 +1,106 @@
 /**
- * Per-category product attributes.
+ * Category attribute helpers.
  *
- * Categories carry category-specific data in `Product.attributes` (JSON). This
- * module defines, per category slug, which fields the admin form should show
- * for that category. Sub-categories inherit their nearest ancestor's schema
- * (e.g. `tinto`/`blanco`/`rosado` inherit `vinos`).
+ * Attribute schemas live in the `CategoryAttribute` table and are edited from
+ * the admin category form. This module holds the pure, shared pieces: the
+ * serializable field type, schema lookup with parent inheritance, and the
+ * conversions between stored JSON and form values.
  *
- * The schemas are code-defined for now. An admin-editable category schema is a
- * future enhancement; today categories are created by the seed script.
+ * A category without its own fields inherits the nearest ancestor's schema
+ * (e.g. `tinto` / `blanco` / `rosado` inherit `vinos`).
  */
 
-export type AttributeFieldType = "text" | "select";
+export type AttributeFieldType = "TEXT" | "SELECT";
 
 export type AttributeField = {
+  /** Persisted row id; absent for drafts in the admin form. */
+  id?: string;
   /**
    * JSON key stored under `Product.attributes`. Also the translation key for
-   * the field label (`Attributes.<name>`), and for its placeholder
-   * (`Attributes.<name>Placeholder`) when `hasPlaceholder` is set.
+   * the field label (`Attributes.<name>`) and its placeholder
+   * (`Attributes.<name>Placeholder`) when one exists.
    */
   name: string;
   type: AttributeFieldType;
-  /** For `select` fields: the allowed options (stored values, not translated). */
-  options?: string[];
-  hasPlaceholder?: boolean;
+  /** Allowed values for SELECT fields; empty for TEXT fields. */
+  options: string[];
+  placeholder: string | null;
+  /** Display order within the category's list. */
+  position: number;
 };
 
-/**
- * Attribute schema keyed by top-level category slug.
- */
-const SCHEMAS: Record<string, AttributeField[]> = {
-  vinos: [
-    { name: "vintage", type: "text", hasPlaceholder: true },
-    { name: "varietal", type: "text", hasPlaceholder: true },
-    { name: "aging", type: "text", hasPlaceholder: true },
-  ],
-  espumantes: [
-    {
-      name: "method",
-      type: "select",
-      options: ["Traditional method", "Charmat method"],
-    },
-    {
-      name: "dosage",
-      type: "select",
-      options: ["Brut Nature", "Extra Brut", "Brut", "Demi-Sec"],
-    },
-    { name: "varietal", type: "text" },
-  ],
-  gins: [
-    { name: "botanicals", type: "text", hasPlaceholder: true },
-    { name: "distillation", type: "text", hasPlaceholder: true },
-  ],
+/** A persisted attribute row, including the category it belongs to. */
+export type CategoryAttributeRow = AttributeField & {
+  categoryId: string;
 };
 
-/**
- * Every attribute key across all schemas. Used to initialize the form's
- * `attributes` object so that every possible path is registered.
- */
-export const ALL_ATTRIBUTE_NAMES: string[] = Object.values(SCHEMAS)
-  .flat()
-  .map((field) => field.name)
-  .filter((name, index, all) => all.indexOf(name) === index);
+/** Attribute definitions keyed by category id (own fields only). */
+export type AttributeSchemaMap = Record<string, AttributeField[]>;
 
-/**
- * Resolves the attribute fields for a category, walking up the parent chain
- * until a schema is found. `parentBySlug` maps a category's slug to its
- * parent's slug (or `null` for top-level categories).
- */
-export function getAttributeFields(
-  categorySlug: string,
-  parentBySlug: Map<string, string | null>
+function sortFields(fields: AttributeField[]): AttributeField[] {
+  return [...fields].sort(
+    (a, b) => a.position - b.position || a.name.localeCompare(b.name)
+  );
+}
+
+/** Fields defined directly on a category, in display order. */
+export function getOwnAttributeFields(
+  categoryId: string,
+  schemas: AttributeSchemaMap
 ): AttributeField[] {
-  let slug: string | null = categorySlug;
-  while (slug) {
-    const schema = SCHEMAS[slug];
-    if (schema) {
-      return schema;
-    }
-    slug = parentBySlug.get(slug) ?? null;
-  }
-  return [];
+  return sortFields(schemas[categoryId] ?? []);
 }
 
 /**
- * A fresh attributes object with every known key set to an empty string, so
- * the form registers all possible paths up front.
+ * Resolves the attribute fields for a category, walking up the parent chain
+ * until a category with its own fields is found. `parentById` maps a category
+ * id to its parent id (or `null` for top-level categories).
  */
-export function emptyAttributes(): Record<string, string> {
-  return Object.fromEntries(ALL_ATTRIBUTE_NAMES.map((name) => [name, ""]));
+export function getAttributeFields(
+  categoryId: string,
+  parentById: Map<string, string | null>,
+  schemas: AttributeSchemaMap
+): AttributeField[] {
+  let id: string | null = categoryId;
+  const seen = new Set<string>();
+
+  while (id && !seen.has(id)) {
+    seen.add(id);
+    const own = getOwnAttributeFields(id, schemas);
+    if (own.length > 0) {
+      return own;
+    }
+    id = parentById.get(id) ?? null;
+  }
+
+  return [];
+}
+
+/** Groups persisted rows into the per-category map the forms consume. */
+export function buildAttributeSchemaMap(
+  rows: CategoryAttributeRow[]
+): AttributeSchemaMap {
+  const map: AttributeSchemaMap = {};
+  for (const { categoryId, ...field } of rows) {
+    (map[categoryId] ??= []).push(field);
+  }
+  return map;
+}
+
+/** Every attribute name across all schemas, for registering form paths. */
+export function collectAttributeNames(schemas: AttributeSchemaMap): string[] {
+  return [
+    ...new Set(
+      Object.values(schemas)
+        .flat()
+        .map((field) => field.name)
+    ),
+  ];
+}
+
+/** A fresh attributes object with every known key set to an empty string. */
+export function emptyAttributes(names: string[]): Record<string, string> {
+  return Object.fromEntries(names.map((name) => [name, ""]));
 }
 
 /**
@@ -96,9 +109,10 @@ export function emptyAttributes(): Record<string, string> {
  * preserved so nothing is silently dropped on edit).
  */
 export function attributesToFormValues(
-  value: Record<string, unknown> | null
+  value: Record<string, unknown> | null,
+  names: string[]
 ): Record<string, string> {
-  const base = emptyAttributes();
+  const base = emptyAttributes(names);
   if (!value) {
     return base;
   }
@@ -106,8 +120,16 @@ export function attributesToFormValues(
     if (v == null) {
       continue;
     }
-    base[key] =
-      typeof v === "object" ? JSON.stringify(v) : String(v);
+    base[key] = typeof v === "object" ? JSON.stringify(v) : String(v);
   }
   return base;
+}
+
+/**
+ * Display fallback for attribute keys that have no translation (e.g. a field an
+ * admin just created): `grape_variety` → `Grape variety`.
+ */
+export function humanizeAttributeName(name: string): string {
+  const words = name.replace(/[_-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : name;
 }

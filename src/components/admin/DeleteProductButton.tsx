@@ -17,9 +17,11 @@ import { deleteProduct } from "@/lib/admin-actions";
 export function DeleteProductButton({
   productId,
   productName,
+  size = "xs",
 }: {
   productId: string;
   productName: string;
+  size?: "xs" | "sm";
 }) {
   const router = useRouter();
   const t = useTranslations("DeleteProduct");
@@ -54,7 +56,7 @@ export function DeleteProductButton({
       <Button
         variant="subtle"
         color="red"
-        size="xs"
+        size={size}
         leftSection={<IconTrash size={14} />}
         onClick={open}
       >

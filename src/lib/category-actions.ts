@@ -9,15 +9,58 @@ import { getCurrentUser } from "./auth";
 import { getCategorySubtreeIds } from "./categories";
 import { prisma } from "./prisma";
 
+export type CategoryAttributeInput = {
+  /** JSON key stored in `Product.attributes`. */
+  name: string;
+  type: "TEXT" | "SELECT";
+  options: string[];
+  placeholder: string | null;
+  position: number;
+};
+
 export type CategoryInput = {
   name: string;
   slug: string;
   parentId: string | null;
+  attributes: CategoryAttributeInput[];
 };
 
 type CategoryStore = Pick<Prisma.TransactionClient, "category">;
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ATTRIBUTE_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
+const MAX_ATTRIBUTES = 30;
+
+function normalizeAttributes(value: unknown): CategoryAttributeInput[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.slice(0, MAX_ATTRIBUTES).map((entry, position) => {
+    const e =
+      entry && typeof entry === "object"
+        ? (entry as Record<string, unknown>)
+        : {};
+    const name = typeof e.name === "string" ? e.name.trim().toLowerCase() : "";
+    const type = e.type === "SELECT" ? "SELECT" : "TEXT";
+    const options =
+      type === "SELECT" && Array.isArray(e.options)
+        ? [
+            ...new Set(
+              e.options
+                .map((option) => (typeof option === "string" ? option.trim() : ""))
+                .filter(Boolean)
+            ),
+          ]
+        : [];
+    const placeholder =
+      typeof e.placeholder === "string" && e.placeholder.trim().length > 0
+        ? e.placeholder.trim()
+        : null;
+
+    return { name, type, options, placeholder, position };
+  });
+}
 
 function normalizeInput(input: CategoryInput): CategoryInput {
   return {
@@ -27,7 +70,52 @@ function normalizeInput(input: CategoryInput): CategoryInput {
       typeof input?.parentId === "string" && input.parentId.length > 0
         ? input.parentId
         : null,
+    attributes: normalizeAttributes(input?.attributes),
   };
+}
+
+function validateAttributes(
+  attributes: CategoryAttributeInput[]
+): ActionResult | null {
+  const seen = new Set<string>();
+
+  for (const [index, attribute] of attributes.entries()) {
+    const path = `attributes.${index}.name`;
+    if (!attribute.name) {
+      return {
+        ok: false,
+        error: "attributeNameRequired",
+        fieldErrors: { [path]: "attributeNameRequired" },
+      };
+    }
+    if (!ATTRIBUTE_NAME_PATTERN.test(attribute.name)) {
+      return {
+        ok: false,
+        error: "invalidAttributeName",
+        fieldErrors: { [path]: "invalidAttributeName" },
+      };
+    }
+    if (seen.has(attribute.name)) {
+      return {
+        ok: false,
+        error: "attributeNameTaken",
+        fieldErrors: { [path]: "attributeNameTaken" },
+      };
+    }
+    seen.add(attribute.name);
+
+    if (attribute.type === "SELECT" && attribute.options.length === 0) {
+      return {
+        ok: false,
+        error: "attributeOptionsRequired",
+        fieldErrors: {
+          [`attributes.${index}.options`]: "attributeOptionsRequired",
+        },
+      };
+    }
+  }
+
+  return null;
 }
 
 function validateInput(input: CategoryInput): ActionResult | null {
@@ -49,7 +137,7 @@ function validateInput(input: CategoryInput): ActionResult | null {
     const error = "invalidSlug";
     return { ok: false, error, fieldErrors: { slug: error } };
   }
-  return null;
+  return validateAttributes(input.attributes);
 }
 
 async function validateParent(
@@ -112,6 +200,8 @@ function isSlugConflict(error: unknown) {
 
 function revalidateCategories(categoryId?: string) {
   revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  revalidatePath("/admin/products/new");
   revalidatePath("/catalog");
   if (categoryId) {
     revalidatePath(`/admin/categories/${categoryId}`);
@@ -142,7 +232,13 @@ export async function createCategory(input: CategoryInput): Promise<ActionResult
   }
 
   try {
-    await prisma.category.create({ data });
+    const { attributes, ...categoryData } = data;
+    await prisma.category.create({
+      data: {
+        ...categoryData,
+        ...(attributes.length > 0 ? { attributes: { create: attributes } } : {}),
+      },
+    });
   } catch (error) {
     if (isSlugConflict(error)) {
       const message = "slugTaken";
@@ -170,6 +266,8 @@ export async function updateCategory(
     return inputError;
   }
 
+  const { attributes, ...categoryData } = data;
+
   try {
     const transactionError = await prisma.$transaction(
       async (tx): Promise<ActionResult | null> => {
@@ -194,7 +292,32 @@ export async function updateCategory(
           return slugError;
         }
 
-        await tx.category.update({ where: { id }, data });
+        await tx.category.update({ where: { id }, data: categoryData });
+
+        const names = attributes.map((attribute) => attribute.name);
+        if (names.length === 0) {
+          await tx.categoryAttribute.deleteMany({ where: { categoryId: id } });
+        } else {
+          await tx.categoryAttribute.deleteMany({
+            where: { categoryId: id, name: { notIn: names } },
+          });
+        }
+
+        for (const attribute of attributes) {
+          await tx.categoryAttribute.upsert({
+            where: {
+              categoryId_name: { categoryId: id, name: attribute.name },
+            },
+            update: {
+              type: attribute.type,
+              options: attribute.options,
+              placeholder: attribute.placeholder,
+              position: attribute.position,
+            },
+            create: { categoryId: id, ...attribute },
+          });
+        }
+
         return null;
       }
     );

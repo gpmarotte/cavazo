@@ -77,6 +77,90 @@ async function seedCategories() {
   console.log("Seeded categories: Vinos, Espumantes, Gins (+ Tinto, Blanco, Rosado)");
 }
 
+async function seedCategoryAttributes() {
+  const bySlug = async (slug: string) => {
+    const category = await prisma.category.findUnique({ where: { slug } });
+    if (!category) {
+      throw new Error(`Missing category: ${slug}`);
+    }
+    return category;
+  };
+
+  const schemas: Record<
+    string,
+    Array<{
+      name: string;
+      type: "TEXT" | "SELECT";
+      options?: string[];
+      placeholder?: string;
+    }>
+  > = {
+    vinos: [
+      { name: "vintage", type: "TEXT", placeholder: "e.g. 2021" },
+      {
+        name: "varietal",
+        type: "TEXT",
+        placeholder: "e.g. Malbec, Tempranillo",
+      },
+      { name: "aging", type: "TEXT", placeholder: "e.g. 12 months in oak" },
+    ],
+    espumantes: [
+      {
+        name: "method",
+        type: "SELECT",
+        options: ["Traditional method", "Charmat method"],
+      },
+      {
+        name: "dosage",
+        type: "SELECT",
+        options: ["Brut Nature", "Extra Brut", "Brut", "Demi-Sec"],
+      },
+      { name: "varietal", type: "TEXT" },
+    ],
+    gins: [
+      {
+        name: "botanicals",
+        type: "TEXT",
+        placeholder: "e.g. juniper, coriander, citrus",
+      },
+      {
+        name: "distillation",
+        type: "TEXT",
+        placeholder: "e.g. London dry",
+      },
+    ],
+  };
+
+  let count = 0;
+  for (const [slug, fields] of Object.entries(schemas)) {
+    const category = await bySlug(slug);
+    for (const [position, field] of fields.entries()) {
+      await prisma.categoryAttribute.upsert({
+        where: {
+          categoryId_name: { categoryId: category.id, name: field.name },
+        },
+        update: {
+          type: field.type,
+          options: field.options ?? [],
+          placeholder: field.placeholder ?? null,
+          position,
+        },
+        create: {
+          categoryId: category.id,
+          name: field.name,
+          type: field.type,
+          options: field.options ?? [],
+          placeholder: field.placeholder ?? null,
+          position,
+        },
+      });
+      count += 1;
+    }
+  }
+
+  console.log(`Seeded ${count} category attributes`);
+}
+
 async function seedProducts() {
   // Resolve categories by slug.
   const bySlug = async (slug: string) => {
@@ -170,6 +254,7 @@ async function main() {
   await seedAdmin();
   await seedCustomer();
   await seedCategories();
+  await seedCategoryAttributes();
   await seedProducts();
 }
 

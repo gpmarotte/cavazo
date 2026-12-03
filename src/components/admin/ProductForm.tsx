@@ -27,14 +27,21 @@ import {
   updateProduct,
   type ProductInput,
 } from "@/lib/admin-actions";
-import { getAttributeFields } from "@/lib/attributes";
+import {
+  type AttributeSchemaMap,
+  getAttributeFields,
+  humanizeAttributeName,
+} from "@/lib/attributes";
 import type { CategorySelectOption } from "@/lib/categories";
 
+import adminClasses from "./admin.module.css";
 import { ImageUpload } from "./ImageUpload";
 
 type ProductFormProps = {
   categoryOptions: CategorySelectOption[];
   initialValues: ProductInput;
+  /** Attribute definitions grouped by category id, resolved from the database. */
+  attributeSchemas: AttributeSchemaMap;
   /** When set, the form edits this product instead of creating a new one. */
   productId?: string;
 };
@@ -42,6 +49,7 @@ type ProductFormProps = {
 export function ProductForm({
   categoryOptions,
   initialValues,
+  attributeSchemas,
   productId,
 }: ProductFormProps) {
   const router = useRouter();
@@ -81,18 +89,13 @@ export function ProductForm({
   const categoryById = new Map(
     categoryOptions.map((category) => [category.value, category])
   );
-  const parentBySlug = new Map<string, string | null>(
-    categoryOptions.map((category) => [
-      category.slug,
-      category.parentId
-        ? (categoryById.get(category.parentId)?.slug ?? null)
-        : null,
-    ])
+  const parentById = new Map<string, string | null>(
+    categoryOptions.map((category) => [category.value, category.parentId])
   );
 
   const selectedCategory = categoryId ? categoryById.get(categoryId) : undefined;
   const attributeFields = selectedCategory
-    ? getAttributeFields(selectedCategory.slug, parentBySlug)
+    ? getAttributeFields(selectedCategory.value, parentById, attributeSchemas)
     : [];
 
   const handleSubmit = form.onSubmit(async (values) => {
@@ -102,7 +105,7 @@ export function ProductForm({
       ? categoryById.get(values.categoryId)
       : undefined;
     const fields = selected
-      ? getAttributeFields(selected.slug, parentBySlug)
+      ? getAttributeFields(selected.value, parentById, attributeSchemas)
       : [];
 
     // Only persist attribute keys the selected category defines, and drop
@@ -142,7 +145,7 @@ export function ProductForm({
 
   return (
     <Paper withBorder p="xl" radius="md">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className={adminClasses.form}>
         <Stack gap="lg">
           {formError ? (
             <Alert
@@ -156,8 +159,8 @@ export function ProductForm({
           ) : null}
 
           <div>
-            <Title order={4}>{t("sectionDetails")}</Title>
-            <Text c="dimmed" size="sm">
+            <Title order={2} size="h4">{t("sectionDetails")}</Title>
+            <Text className={adminClasses.muted} size="sm">
               {t("sectionDetailsDescription")}
             </Text>
           </div>
@@ -199,7 +202,7 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>{t("sectionImage")}</Title>
+            <Title order={2} size="h4">{t("sectionImage")}</Title>
           </div>
 
           <ImageUpload
@@ -210,7 +213,7 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>{t("sectionPricing")}</Title>
+            <Title order={2} size="h4">{t("sectionPricing")}</Title>
           </div>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
@@ -248,7 +251,7 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>{t("sectionDescription")}</Title>
+            <Title order={2} size="h4">{t("sectionDescription")}</Title>
           </div>
 
           <Textarea
@@ -271,29 +274,37 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>{t("sectionAttributes")}</Title>
-            <Text c="dimmed" size="sm">
+            <Title order={2} size="h4">{t("sectionAttributes")}</Title>
+            <Text className={adminClasses.muted} size="sm">
               {t("sectionAttributesDescription")}
             </Text>
           </div>
 
           {attributeFields.length === 0 ? (
-            <Text c="dimmed" size="sm">
+            <Text className={adminClasses.muted} size="sm">
               {t("selectCategoryHint")}
             </Text>
           ) : (
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
               {attributeFields.map((field) => {
                 const path = `attributes.${field.name}`;
-                const label = tAttributes(field.name);
-                if (field.type === "select") {
+                const label = tAttributes.has(field.name)
+                  ? tAttributes(field.name)
+                  : humanizeAttributeName(field.name);
+                const placeholder =
+                  field.placeholder ??
+                  (tAttributes.has(`${field.name}Placeholder`)
+                    ? tAttributes(`${field.name}Placeholder`)
+                    : undefined);
+
+                if (field.type === "SELECT") {
                   return (
                     <Select
                       key={form.key(path)}
                       label={label}
                       placeholder={t("selectPlaceholder")}
                       clearable
-                      data={(field.options ?? []).map((option) => ({
+                      data={field.options.map((option) => ({
                         value: option,
                         label: option,
                       }))}
@@ -305,11 +316,7 @@ export function ProductForm({
                   <TextInput
                     key={form.key(path)}
                     label={label}
-                    placeholder={
-                      field.hasPlaceholder
-                        ? tAttributes(`${field.name}Placeholder`)
-                        : undefined
-                    }
+                    placeholder={placeholder}
                     {...form.getInputProps(path)}
                   />
                 );
@@ -320,7 +327,7 @@ export function ProductForm({
           <Divider />
 
           <div>
-            <Title order={4}>{t("sectionVisibility")}</Title>
+            <Title order={2} size="h4">{t("sectionVisibility")}</Title>
           </div>
 
           <Switch

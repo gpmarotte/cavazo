@@ -1,5 +1,10 @@
 import "server-only";
 
+import type {
+  AttributeField,
+  AttributeSchemaMap,
+  CategoryAttributeRow,
+} from "./attributes";
 import { prisma } from "./prisma";
 
 /**
@@ -17,6 +22,7 @@ export type AdminCategoryOption = {
 
 export type AdminCategoryListItem = AdminCategoryOption & {
   productCount: number;
+  attributeCount: number;
 };
 
 export type AdminProduct = {
@@ -107,7 +113,7 @@ export async function getAdminCategoryList(): Promise<AdminCategoryListItem[]> {
       name: true,
       slug: true,
       parentId: true,
-      _count: { select: { products: true } },
+      _count: { select: { products: true, attributes: true } },
     },
     orderBy: { name: "asc" },
   });
@@ -115,7 +121,44 @@ export async function getAdminCategoryList(): Promise<AdminCategoryListItem[]> {
   return rows.map(({ _count, ...category }) => ({
     ...category,
     productCount: _count.products,
+    attributeCount: _count.attributes,
   }));
+}
+
+/**
+ * Attribute schemas, newest definitions last. Pass a category id to scope the
+ * query to that category (used by the category edit form).
+ */
+export async function getAdminCategoryAttributes(
+  categoryId?: string
+): Promise<CategoryAttributeRow[]> {
+  const rows = await prisma.categoryAttribute.findMany({
+    where: categoryId ? { categoryId } : undefined,
+    orderBy: [{ position: "asc" }, { name: "asc" }],
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    categoryId: row.categoryId,
+    name: row.name,
+    type: row.type as AttributeField["type"],
+    options: row.options,
+    placeholder: row.placeholder,
+    position: row.position,
+  }));
+}
+
+/**
+ * All category attribute definitions grouped by category id. Passed to the
+ * product form so it can resolve inherited fields without a client query.
+ */
+export async function getAdminAttributeSchemaMap(): Promise<AttributeSchemaMap> {
+  const rows = await getAdminCategoryAttributes();
+  const map: AttributeSchemaMap = {};
+  for (const { categoryId, ...field } of rows) {
+    (map[categoryId] ??= []).push(field);
+  }
+  return map;
 }
 
 /**
@@ -140,6 +183,75 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
   });
 
   return rows.map(toProduct);
+}
+
+/**
+ * Products at or below this stock level are surfaced as "low stock" on the
+ * dashboard. Stock is managed manually in v1, so this is a read-only signal.
+ */
+export const LOW_STOCK_THRESHOLD = 5;
+
+export type AdminDashboardSummary = {
+  totalProducts: number;
+  activeProducts: number;
+  pendingOrders: number;
+  oldestPendingAt: Date | null;
+  lowStockCount: number;
+  lowStockProduct: { name: string; stock: number } | null;
+  draftCount: number;
+  lastEditedAt: Date | null;
+};
+
+/**
+ * Aggregates the operational state the dashboard needs: orders waiting,
+ * published products running low, unpublished drafts, and catalog recency.
+ * Counts and targeted reads only — never the full product table.
+ */
+export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary> {
+  const [
+    totalProducts,
+    activeProducts,
+    pendingOrders,
+    oldestPending,
+    lowStockCount,
+    lowStockProduct,
+    draftCount,
+    lastEdited,
+  ] = await Promise.all([
+    prisma.product.count(),
+    prisma.product.count({ where: { isPublished: true } }),
+    prisma.purchaseOrder.count({ where: { status: "PENDING" } }),
+    prisma.purchaseOrder.findFirst({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    }),
+    prisma.product.count({
+      where: { isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
+    }),
+    prisma.product.findFirst({
+      where: { isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
+      orderBy: [{ stock: "asc" }, { name: "asc" }],
+      select: { name: true, stock: true },
+    }),
+    prisma.product.count({ where: { isPublished: false } }),
+    prisma.product.findFirst({
+      where: { isPublished: false },
+      orderBy: { updatedAt: "desc" },
+      select: { updatedAt: true },
+    }),
+  ]);
+
+  return {
+    totalProducts,
+    activeProducts,
+    pendingOrders,
+    oldestPendingAt: oldestPending?.createdAt ?? null,
+    lowStockCount,
+    lowStockProduct,
+    draftCount,
+    lastEditedAt: lastEdited?.updatedAt ?? null,
+  };
 }
 
 /**

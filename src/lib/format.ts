@@ -54,8 +54,22 @@ export function getAttributeString(
  * Renders a single attribute value as a display string.
  */
 export function formatAttributeValue(value: unknown): string {
+  if (typeof value === "string") {
+    // Seeded JSON columns sometimes store arrays as encoded strings
+    // (e.g. botanicals: "[\"juniper\",\"coriander\"]"). Normalize those
+    // instead of printing raw JSON to shoppers.
+    const trimmed = value.trim();
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+      try {
+        return formatAttributeValue(JSON.parse(trimmed));
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  }
   if (Array.isArray(value)) {
-    return value.map(String).join(", ");
+    return value.map((entry) => formatAttributeValue(entry)).join(", ");
   }
   if (typeof value === "object" && value !== null) {
     return JSON.stringify(value);

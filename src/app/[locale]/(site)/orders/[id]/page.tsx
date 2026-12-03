@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/orders/[
 export const instant = false;
 
 export default async function OrderDetailPage(props: PageProps<"/[locale]/orders/[id]">) {
-  const session = await requireAuth();
+  const user = await requireAuth();
   const { id } = await props.params;
-  const order = await getOrderForUser(session.userId, id);
+  const order = await getOrderForUser(user.id, id);
 
   if (!order) {
     notFound();

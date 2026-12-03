@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import type { Role } from "@/generated/prisma/enums";
 
-import { getSession } from "./auth";
+import { getCurrentUser } from "./auth";
 
 /**
  * Guards for server components and Server Actions.
@@ -12,18 +12,22 @@ import { getSession } from "./auth";
  * These throw a redirect to `/login` (or `/`) rather than returning, so they
  * are meant for page/render-time checks. API Route Handlers should instead
  * call `getSession()` / `getCurrentUser()` and return 401/403 responses.
+ *
+ * Both guards read the role from the database, not from the JWT: demoting an
+ * admin must revoke access immediately, without waiting for the signed session
+ * to expire (a promotion still takes effect for the Proxy on the next sign-in).
  */
 
 /**
  * Requires an authenticated user. Redirects to `/login` otherwise and returns
- * the session payload when the user is signed in.
+ * the current user when signed in.
  */
 export async function requireAuth() {
-  const session = await getSession();
-  if (!session?.userId) {
+  const user = await getCurrentUser();
+  if (!user) {
     redirect("/login");
   }
-  return session;
+  return user;
 }
 
 /**
@@ -31,9 +35,9 @@ export async function requireAuth() {
  * when unauthenticated, or to `/` when authenticated but lacking the role.
  */
 export async function requireRole(role: Role) {
-  const session = await requireAuth();
-  if (session.role !== role) {
+  const user = await requireAuth();
+  if (user.role !== role) {
     redirect("/");
   }
-  return session;
+  return user;
 }

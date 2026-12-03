@@ -16,6 +16,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { AddToCartControl } from "@/components/cart/AddToCartControl";
 import { Link } from "@/i18n/navigation";
+import { humanizeAttributeName } from "@/lib/attributes";
 import { getPublishedProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
 
@@ -171,18 +172,15 @@ async function AttributeList({
   return (
     <>
       <Divider my="md" />
-      <Stack gap="xs">
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
         {entries.map(([key, value]) => (
-          <Group key={key} justify="space-between" gap="md">
-            <Text size="sm" style={secondaryText} tt="capitalize">
-              {t.has(key) ? t(key) : key}
-            </Text>
-            <Text size="sm" fw={500} style={{ flex: 1 }} ta="right">
-              {formatAttributeValue(value)}
-            </Text>
-          </Group>
+          <Field
+            key={key}
+            label={t.has(key) ? t(key) : humanizeAttributeName(key)}
+            value={formatAttributeValue(value)}
+          />
         ))}
-      </Stack>
+      </SimpleGrid>
     </>
   );
 }

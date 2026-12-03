@@ -3,9 +3,17 @@ import { Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
 import { ProductForm } from "@/components/admin/ProductForm";
-import { getAdminCategories, getAdminProduct } from "@/lib/admin";
+import adminClasses from "@/components/admin/admin.module.css";
+import {
+  getAdminAttributeSchemaMap,
+  getAdminCategories,
+  getAdminProduct,
+} from "@/lib/admin";
 import type { ProductInput } from "@/lib/admin-actions";
-import { attributesToFormValues } from "@/lib/attributes";
+import {
+  attributesToFormValues,
+  collectAttributeNames,
+} from "@/lib/attributes";
 import { buildCategorySelectOptions } from "@/lib/categories";
 import { requireRole } from "@/lib/roles";
 
@@ -25,9 +33,10 @@ export default async function EditProductPage(
   await requireRole("ADMIN");
   const { id } = await props.params;
 
-  const [product, categories] = await Promise.all([
+  const [product, categories, attributeSchemas] = await Promise.all([
     getAdminProduct(id),
     getAdminCategories(),
+    getAdminAttributeSchemaMap(),
   ]);
 
   if (!product) {
@@ -35,6 +44,7 @@ export default async function EditProductPage(
   }
 
   const categoryOptions = buildCategorySelectOptions(categories);
+  const attributeNames = collectAttributeNames(attributeSchemas);
   const t = await getTranslations("AdminProductPage");
 
   const initialValues: ProductInput = {
@@ -50,14 +60,14 @@ export default async function EditProductPage(
     description: product.description ?? "",
     tastingNotes: product.tastingNotes ?? "",
     isPublished: product.isPublished,
-    attributes: attributesToFormValues(product.attributes),
+    attributes: attributesToFormValues(product.attributes, attributeNames),
   };
 
   return (
     <Stack gap="lg" py="lg">
       <div>
         <Title order={1}>{t("editTitle")}</Title>
-        <Text c="dimmed">
+        <Text className={adminClasses.muted}>
           {t.rich("editSubtitle", {
             name: product.name,
             strong: (chunks) => (
@@ -72,6 +82,7 @@ export default async function EditProductPage(
       <ProductForm
         categoryOptions={categoryOptions}
         initialValues={initialValues}
+        attributeSchemas={attributeSchemas}
         productId={product.id}
       />
     </Stack>

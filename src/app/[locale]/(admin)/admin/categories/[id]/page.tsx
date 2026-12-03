@@ -3,7 +3,12 @@ import { Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
 import { CategoryForm } from "@/components/admin/CategoryForm";
-import { getAdminCategories, getAdminCategory } from "@/lib/admin";
+import adminClasses from "@/components/admin/admin.module.css";
+import {
+  getAdminCategories,
+  getAdminCategory,
+  getAdminCategoryAttributes,
+} from "@/lib/admin";
 import type { CategoryInput } from "@/lib/category-actions";
 import {
   buildCategorySelectOptions,
@@ -27,9 +32,10 @@ export default async function EditCategoryPage(
   await requireRole("ADMIN");
   const { id } = await props.params;
 
-  const [category, categories] = await Promise.all([
+  const [category, categories, attributes] = await Promise.all([
     getAdminCategory(id),
     getAdminCategories(),
+    getAdminCategoryAttributes(id),
   ]);
 
   if (!category) {
@@ -46,13 +52,20 @@ export default async function EditCategoryPage(
     name: category.name,
     slug: category.slug,
     parentId: category.parentId,
+    attributes: attributes.map((attribute) => ({
+      name: attribute.name,
+      type: attribute.type,
+      options: attribute.options,
+      placeholder: attribute.placeholder,
+      position: attribute.position,
+    })),
   };
 
   return (
     <Stack gap="lg" py="lg">
       <div>
         <Title order={1}>{t("editTitle")}</Title>
-        <Text c="dimmed">
+        <Text className={adminClasses.muted}>
           {t.rich("editSubtitle", {
             name: category.name,
             strong: (chunks) => (

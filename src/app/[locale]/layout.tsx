@@ -8,7 +8,6 @@ import "@mantine/dropzone/styles.css";
 import "../globals.css";
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
-import { SiteHeader } from "@/components/SiteHeader";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { routing } from "@/i18n/routing";
 import { theme } from "@/theme/mantine";
@@ -84,7 +83,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               <a href="#main" className={classes.skipLink}>
                 {tHeader("skipToContent")}
               </a>
-              <SiteHeader />
               <main id="main" tabIndex={-1}>
                 {children}
               </main>

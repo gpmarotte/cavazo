@@ -11,6 +11,7 @@ import {
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
+import adminClasses from "@/components/admin/admin.module.css";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, ORDER_STATUS_COLORS } from "@/lib/format";
 import { getAdminOrder } from "@/lib/orders";
@@ -50,7 +51,7 @@ export default async function AdminOrderDetailPage(
     <Stack gap="lg" py="lg">
       <div>
         <Link href="/admin/orders" style={{ textDecoration: "none" }}>
-          <Text component="span" size="sm" c="dimmed">
+          <Text component="span" size="sm" className={adminClasses.muted}>
             {t("backToOrders")}
           </Text>
         </Link>
@@ -68,7 +69,7 @@ export default async function AdminOrderDetailPage(
           </Badge>
         </Group>
 
-        <Text c="dimmed" size="sm" mt={4}>
+        <Text className={adminClasses.muted} size="sm" mt={4}>
           {order.user.name ? `${order.user.name} — ` : ""}
           {t("customer", { email: order.user.email, date })}
         </Text>
@@ -81,7 +82,7 @@ export default async function AdminOrderDetailPage(
               <Text>
                 {item.qty} × {item.name}
               </Text>
-              <Text c="dimmed" style={{ whiteSpace: "nowrap" }}>
+              <Text className={adminClasses.muted} style={{ whiteSpace: "nowrap" }}>
                 {formatPrice(item.unitPrice, locale)}
               </Text>
             </Group>
@@ -99,7 +100,7 @@ export default async function AdminOrderDetailPage(
       </Paper>
 
       <div>
-        <Text size="sm" c="dimmed" mb="xs">
+        <Text size="sm" className={adminClasses.muted} mb="xs">
           {t("updateStatus")}
         </Text>
         <OrderStatusControl orderId={order.id} currentStatus={order.status} />
