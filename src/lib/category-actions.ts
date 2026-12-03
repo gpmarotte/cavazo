@@ -78,44 +78,36 @@ function validateAttributes(
   attributes: CategoryAttributeInput[]
 ): ActionResult | null {
   const seen = new Set<string>();
+  const fieldErrors: Record<string, string> = {};
 
   for (const [index, attribute] of attributes.entries()) {
     const path = `attributes.${index}.name`;
+
     if (!attribute.name) {
-      return {
-        ok: false,
-        error: "attributeNameRequired",
-        fieldErrors: { [path]: "attributeNameRequired" },
-      };
+      fieldErrors[path] = "attributeNameRequired";
+    } else if (!ATTRIBUTE_NAME_PATTERN.test(attribute.name)) {
+      fieldErrors[path] = "invalidAttributeName";
+    } else if (seen.has(attribute.name)) {
+      fieldErrors[path] = "attributeNameTaken";
+    } else {
+      seen.add(attribute.name);
     }
-    if (!ATTRIBUTE_NAME_PATTERN.test(attribute.name)) {
-      return {
-        ok: false,
-        error: "invalidAttributeName",
-        fieldErrors: { [path]: "invalidAttributeName" },
-      };
-    }
-    if (seen.has(attribute.name)) {
-      return {
-        ok: false,
-        error: "attributeNameTaken",
-        fieldErrors: { [path]: "attributeNameTaken" },
-      };
-    }
-    seen.add(attribute.name);
 
     if (attribute.type === "SELECT" && attribute.options.length === 0) {
-      return {
-        ok: false,
-        error: "attributeOptionsRequired",
-        fieldErrors: {
-          [`attributes.${index}.options`]: "attributeOptionsRequired",
-        },
-      };
+      fieldErrors[`attributes.${index}.options`] = "attributeOptionsRequired";
     }
   }
 
-  return null;
+  const keys = Object.keys(fieldErrors);
+  if (keys.length === 0) {
+    return null;
+  }
+
+  return {
+    ok: false,
+    error: fieldErrors[keys[0]],
+    fieldErrors,
+  };
 }
 
 function validateInput(input: CategoryInput): ActionResult | null {

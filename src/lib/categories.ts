@@ -72,7 +72,7 @@ export function buildCategorySelectOptions(
 ): CategorySelectOption[] {
   return buildCategoryTreeItems(categories).map((category) => ({
     value: category.id,
-    label: `${"  ".repeat(category.depth)}${category.name}`,
+    label: `${"\u00A0\u00A0".repeat(category.depth)}${category.name}`,
     slug: category.slug,
     parentId: category.parentId,
   }));

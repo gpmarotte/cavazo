@@ -8,6 +8,7 @@ import {
   getAdminCategories,
   getAdminCategory,
   getAdminCategoryAttributes,
+  getCategoryAttributeUsage,
 } from "@/lib/admin";
 import type { CategoryInput } from "@/lib/category-actions";
 import {
@@ -32,10 +33,11 @@ export default async function EditCategoryPage(
   await requireRole("ADMIN");
   const { id } = await props.params;
 
-  const [category, categories, attributes] = await Promise.all([
+  const [category, categories, attributes, attributeUsage] = await Promise.all([
     getAdminCategory(id),
     getAdminCategories(),
     getAdminCategoryAttributes(id),
+    getCategoryAttributeUsage(id),
   ]);
 
   if (!category) {
@@ -80,6 +82,7 @@ export default async function EditCategoryPage(
       <CategoryForm
         parentOptions={parentOptions}
         initialValues={initialValues}
+        attributeUsage={attributeUsage}
         categoryId={category.id}
       />
     </Stack>

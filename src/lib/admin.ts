@@ -5,6 +5,7 @@ import type {
   AttributeSchemaMap,
   CategoryAttributeRow,
 } from "./attributes";
+import { getCategorySubtreeIds } from "./categories";
 import { prisma } from "./prisma";
 
 /**
@@ -171,6 +172,44 @@ export async function getAdminCategory(
     where: { id },
     select: { id: true, name: true, slug: true, parentId: true },
   });
+}
+
+/**
+ * Counts products whose stored `attributes` JSON has a non-empty value for
+ * each key, across the category and every descendant (fields are inherited).
+ * Used by the category form to warn before a rename or delete orphans data.
+ */
+export async function getCategoryAttributeUsage(
+  categoryId: string
+): Promise<Record<string, number>> {
+  const categories = await prisma.category.findMany({
+    select: { id: true, parentId: true },
+  });
+  const subtree = [...getCategorySubtreeIds(categories, categoryId)];
+
+  if (subtree.length === 0) {
+    return {};
+  }
+
+  const products = await prisma.product.findMany({
+    where: { categoryId: { in: subtree } },
+    select: { attributes: true },
+  });
+
+  const usage: Record<string, number> = {};
+  for (const product of products) {
+    const attributes = normalizeAttributes(product.attributes);
+    if (!attributes) {
+      continue;
+    }
+    for (const [key, value] of Object.entries(attributes)) {
+      if (value != null && value !== "") {
+        usage[key] = (usage[key] ?? 0) + 1;
+      }
+    }
+  }
+
+  return usage;
 }
 
 /**

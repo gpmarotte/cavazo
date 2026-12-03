@@ -101,3 +101,38 @@
   border-top: 1px solid var(--mantine-color-default-border);
   padding-top: var(--mantine-spacing-md);
 }
+
+.attributeDragging {
+  opacity: 0.55;
+}
+
+.dragHandle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 4px 2px;
+  color: var(--mantine-color-gray-6);
+  cursor: grab;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+:global([data-mantine-color-scheme="dark"]) .dragHandle {
+  color: var(--mantine-color-dark-2);
+}
+
+.formActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--mantine-spacing-xl))
+    calc(-1 * var(--mantine-spacing-xl));
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-xl);
+  background-color: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  border-radius: 0 0 var(--mantine-radius-md) var(--mantine-radius-md);
+}
