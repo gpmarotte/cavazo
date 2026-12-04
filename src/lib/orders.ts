@@ -3,6 +3,7 @@ import "server-only";
 import type { OrderStatus } from "@/generated/prisma/enums";
 
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Read-only access for purchase orders. Customer reads are always scoped to
@@ -88,8 +89,13 @@ function toSummary(order: OrderRow): OrderSummary {
  * Returns the current user's orders, newest first.
  */
 export async function getUserOrders(userId: string): Promise<OrderSummary[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.purchaseOrder.findMany({
-    where: { userId },
+    where: { userId, storeId: store.id },
     orderBy: { createdAt: "desc" },
   });
   return rows.map(toSummary);
@@ -102,8 +108,13 @@ export async function getOrderForUser(
   userId: string,
   orderId: string
 ): Promise<OrderSummary | null> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
   const row = await prisma.purchaseOrder.findFirst({
-    where: { id: orderId, userId },
+    where: { id: orderId, userId, storeId: store.id },
   });
   return row ? toSummary(row) : null;
 }
@@ -112,7 +123,13 @@ export async function getOrderForUser(
  * Returns all orders (admin), newest first, including the owning customer.
  */
 export async function getAllOrders(): Promise<AdminOrderSummary[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.purchaseOrder.findMany({
+    where: { storeId: store.id },
     orderBy: { createdAt: "desc" },
     include: { user: { select: { id: true, email: true, name: true } } },
   });
@@ -125,8 +142,13 @@ export async function getAllOrders(): Promise<AdminOrderSummary[]> {
 export async function getAdminOrder(
   orderId: string
 ): Promise<AdminOrderSummary | null> {
-  const row = await prisma.purchaseOrder.findUnique({
-    where: { id: orderId },
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
+  const row = await prisma.purchaseOrder.findFirst({
+    where: { id: orderId, storeId: store.id },
     include: { user: { select: { id: true, email: true, name: true } } },
   });
   return row ? { ...toSummary(row), user: row.user } : null;

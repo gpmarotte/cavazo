@@ -10,6 +10,7 @@ import {
 } from "./email";
 import { prisma } from "./prisma";
 import { createSession } from "./session";
+import { getCurrentStore } from "./store";
 import {
   consumeVerificationToken,
   createVerificationToken,
@@ -71,8 +72,13 @@ export async function signup(
     return { error: "invalidEmail" };
   }
 
-  const existing = await prisma.user.findUnique({
-    where: { email },
+  const store = await getCurrentStore();
+  if (!store) {
+    return { error: "unknown" };
+  }
+
+  const existing = await prisma.user.findFirst({
+    where: { email, storeId: store.id },
     select: { id: true },
   });
   if (existing) {
@@ -82,14 +88,22 @@ export async function signup(
 
   // Throttle repeat submissions for the same address.
   const recent = await prisma.emailVerificationToken.findFirst({
-    where: { email, createdAt: { gt: new Date(Date.now() - RESEND_COOLDOWN_MS) } },
+    where: {
+      email,
+      storeId: store.id,
+      createdAt: { gt: new Date(Date.now() - RESEND_COOLDOWN_MS) },
+    },
     select: { id: true },
   });
   if (recent) {
     return { success: true };
   }
 
-  const token = await createVerificationToken({ email, name });
+  const token = await createVerificationToken({
+    email,
+    name,
+    storeId: store.id,
+  });
   const verificationUrl = `${getAppBaseUrl()}/${locale}/signup/verify?token=${encodeURIComponent(token)}`;
 
   const result = await sendVerificationEmail({
@@ -101,7 +115,9 @@ export async function signup(
 
   if (!result.ok) {
     // Remove the token so the user can retry immediately once email is fixed.
-    await prisma.emailVerificationToken.deleteMany({ where: { email } });
+    await prisma.emailVerificationToken.deleteMany({
+      where: { email, storeId: store.id },
+    });
     return { error: "emailSendFailed" };
   }
 
@@ -137,7 +153,12 @@ export async function completeSignup(
     return { error: "passwordMismatch" };
   }
 
-  let user: { id: string; email: string; name: string | null };
+  let user: {
+    id: string;
+    email: string;
+    name: string | null;
+    storeId: string | null;
+  };
 
   try {
     const passwordHash = await hash(password, 12);
@@ -159,6 +180,7 @@ export async function completeSignup(
     role: "CUSTOMER",
     email: user.email,
     name: user.name,
+    storeId: user.storeId,
   });
 
   redirect("/");

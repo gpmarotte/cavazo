@@ -6,6 +6,7 @@ import type { Role } from "@/generated/prisma/enums";
 
 import { getCurrentUser } from "./auth";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Admin user mutations. Every action re-verifies the ADMIN role against the
@@ -38,7 +39,8 @@ export async function updateUserRole(
   role: Role
 ): Promise<UserActionResult> {
   const actor = await getCurrentUser();
-  if (actor?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -46,8 +48,8 @@ export async function updateUserRole(
     return { ok: false, error: "invalidRole" };
   }
 
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
+  const target = await prisma.user.findFirst({
+    where: { id: userId, storeId: store.id },
     select: { id: true, role: true },
   });
 
@@ -64,7 +66,9 @@ export async function updateUserRole(
   }
 
   if (target.role === "ADMIN" && role === "CUSTOMER") {
-    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+    const adminCount = await prisma.user.count({
+      where: { role: "ADMIN", storeId: store.id },
+    });
     if (adminCount <= 1) {
       return { ok: false, error: "lastAdmin" };
     }
@@ -79,7 +83,8 @@ export async function updateUserRole(
 
 export async function deleteUser(userId: string): Promise<UserActionResult> {
   const actor = await getCurrentUser();
-  if (actor?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -87,8 +92,8 @@ export async function deleteUser(userId: string): Promise<UserActionResult> {
     return { ok: false, error: "cannotDeleteSelf" };
   }
 
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
+  const target = await prisma.user.findFirst({
+    where: { id: userId, storeId: store.id },
     select: { id: true, _count: { select: { orders: true } } },
   });
 
@@ -112,7 +117,8 @@ export async function updateUser(
   input: UserInput
 ): Promise<UserActionResult> {
   const actor = await getCurrentUser();
-  if (actor?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -144,8 +150,8 @@ export async function updateUser(
     return { ok: false, error: "invalidRole" };
   }
 
-  const target = await prisma.user.findUnique({
-    where: { id },
+  const target = await prisma.user.findFirst({
+    where: { id, storeId: store.id },
     select: {
       id: true,
       email: true,
@@ -163,15 +169,17 @@ export async function updateUser(
   }
 
   if (target.role === "ADMIN" && input.role === "CUSTOMER") {
-    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+    const adminCount = await prisma.user.count({
+      where: { role: "ADMIN", storeId: store.id },
+    });
     if (adminCount <= 1) {
       return { ok: false, error: "lastAdmin" };
     }
   }
 
   if (email !== target.email) {
-    const taken = await prisma.user.findUnique({
-      where: { email },
+    const taken = await prisma.user.findFirst({
+      where: { email, storeId: store.id },
       select: { id: true },
     });
     if (taken && taken.id !== id) {

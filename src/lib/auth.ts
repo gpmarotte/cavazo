@@ -15,6 +15,8 @@ export type AuthUser = {
   email: string;
   name: string | null;
   role: Role;
+  /** Owning store. `null` for a platform super-admin (not built yet). */
+  storeId: string | null;
 };
 
 /**
@@ -39,7 +41,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
-    select: { id: true, email: true, name: true, role: true },
+    select: { id: true, email: true, name: true, role: true, storeId: true },
   });
 
   return user ?? null;

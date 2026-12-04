@@ -2,6 +2,7 @@ import "server-only";
 
 import { getPriceBand, type CatalogQuery, type CatalogSort } from "./catalog-filters";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Read-only, public-facing data access for the storefront. These functions
@@ -120,7 +121,13 @@ function sortProducts(
  * Returns the category tree (top-level categories with nested children).
  */
 export async function getCategoryTree(): Promise<CategoryNode[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const categories = await prisma.category.findMany({
+    where: { storeId: store.id },
     select: { id: true, name: true, slug: true, parentId: true },
     orderBy: { name: "asc" },
   });
@@ -169,10 +176,16 @@ function collectCategoryIds(
 export async function getPublishedProducts(
   query: CatalogQuery = {}
 ): Promise<CatalogProduct[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   let categoryIds: string[] | undefined;
 
   if (query.category) {
     const categories = await prisma.category.findMany({
+      where: { storeId: store.id },
       select: { id: true, slug: true, parentId: true },
     });
     const target = categories.find((c) => c.slug === query.category);
@@ -186,6 +199,7 @@ export async function getPublishedProducts(
 
   const rows = await prisma.product.findMany({
     where: {
+      storeId: store.id,
       isPublished: true,
       ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
       ...(query.region ? { region: query.region } : {}),
@@ -225,8 +239,13 @@ export type CatalogFacets = {
  * populate the catalog filters.
  */
 export async function getCatalogFacets(): Promise<CatalogFacets> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return { regions: [], varietals: [] };
+  }
+
   const rows = await prisma.product.findMany({
-    where: { isPublished: true },
+    where: { storeId: store.id, isPublished: true },
     select: { region: true, attributes: true },
   });
 
@@ -251,8 +270,13 @@ export async function getCatalogFacets(): Promise<CatalogFacets> {
  * the catalog fills the remaining slots.
  */
 export async function getFeaturedProducts(limit = 3): Promise<CatalogProduct[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.product.findMany({
-    where: { isPublished: true },
+    where: { storeId: store.id, isPublished: true },
     include: {
       category: { select: { id: true, name: true, slug: true } },
     },
@@ -273,8 +297,13 @@ export async function getFeaturedProducts(limit = 3): Promise<CatalogProduct[]> 
 export async function getPublishedProduct(
   id: string
 ): Promise<CatalogProduct | null> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
   const p = await prisma.product.findFirst({
-    where: { id, isPublished: true },
+    where: { id, isPublished: true, storeId: store.id },
     include: {
       category: { select: { id: true, name: true, slug: true } },
     },

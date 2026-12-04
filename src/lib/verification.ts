@@ -30,16 +30,20 @@ export function hashVerificationToken(token: string): string {
 export async function createVerificationToken(input: {
   email: string;
   name: string;
+  storeId: string;
 }): Promise<string> {
   const token = randomBytes(32).toString("base64url");
 
   await prisma.$transaction([
-    prisma.emailVerificationToken.deleteMany({ where: { email: input.email } }),
+    prisma.emailVerificationToken.deleteMany({
+      where: { email: input.email, storeId: input.storeId },
+    }),
     prisma.emailVerificationToken.create({
       data: {
         tokenHash: hashVerificationToken(token),
         email: input.email,
         name: input.name,
+        storeId: input.storeId,
         expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
       },
     }),
@@ -56,10 +60,11 @@ export async function findVerificationToken(token: string): Promise<{
   id: string;
   email: string;
   name: string;
+  storeId: string;
 } | null> {
   const record = await prisma.emailVerificationToken.findUnique({
     where: { tokenHash: hashVerificationToken(token) },
-    select: { id: true, email: true, name: true, expiresAt: true },
+    select: { id: true, email: true, name: true, storeId: true, expiresAt: true },
   });
 
   if (!record) {
@@ -71,7 +76,12 @@ export async function findVerificationToken(token: string): Promise<{
     return null;
   }
 
-  return { id: record.id, email: record.email, name: record.name };
+  return {
+    id: record.id,
+    email: record.email,
+    name: record.name,
+    storeId: record.storeId,
+  };
 }
 
 /**
@@ -94,7 +104,7 @@ export class EmailAlreadyRegisteredError extends Error {}
 export async function consumeVerificationToken(input: {
   token: string;
   passwordHash: string;
-}): Promise<{ id: string; email: string; name: string | null }> {
+}): Promise<{ id: string; email: string; name: string | null; storeId: string | null }> {
   const pending = await findVerificationToken(input.token);
   if (!pending) {
     throw new InvalidVerificationTokenError();
@@ -102,8 +112,8 @@ export async function consumeVerificationToken(input: {
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const existing = await tx.user.findUnique({
-        where: { email: pending.email },
+      const existing = await tx.user.findFirst({
+        where: { email: pending.email, storeId: pending.storeId },
         select: { id: true },
       });
       if (existing) {
@@ -116,9 +126,10 @@ export async function consumeVerificationToken(input: {
           name: pending.name,
           passwordHash: input.passwordHash,
           role: "CUSTOMER",
+          storeId: pending.storeId,
           emailVerifiedAt: new Date(),
         },
-        select: { id: true, email: true, name: true },
+        select: { id: true, email: true, name: true, storeId: true },
       });
 
       // Single use: deleting the row here also invalidates any concurrent

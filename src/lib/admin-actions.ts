@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { getCurrentUser } from "./auth";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Admin product mutations. Every action re-verifies the ADMIN role against the
@@ -79,9 +80,26 @@ function buildData(input: ProductInput) {
   };
 }
 
-export async function createProduct(input: ProductInput): Promise<ActionResult> {
+/**
+ * Resolves the acting admin's store, or `null` when the caller is not an admin
+ * of the store resolved for this request. Actions verify against the database,
+ * not the optimistic Proxy check.
+ */
+async function resolveAdminStore() {
   const user = await getCurrentUser();
   if (user?.role !== "ADMIN") {
+    return null;
+  }
+  const store = await getCurrentStore();
+  if (!store || user.storeId !== store.id) {
+    return null;
+  }
+  return store;
+}
+
+export async function createProduct(input: ProductInput): Promise<ActionResult> {
+  const store = await resolveAdminStore();
+  if (!store) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -114,7 +132,21 @@ export async function createProduct(input: ProductInput): Promise<ActionResult> 
     };
   }
 
-  await prisma.product.create({ data: buildData(input) });
+  const category = await prisma.category.findFirst({
+    where: { id: input.categoryId, storeId: store.id },
+    select: { id: true },
+  });
+  if (!category) {
+    return {
+      ok: false,
+      error: "categoryRequired",
+      fieldErrors: { categoryId: "categoryRequired" },
+    };
+  }
+
+  await prisma.product.create({
+    data: { ...buildData(input), storeId: store.id },
+  });
 
   revalidatePath("/admin/products");
   revalidatePath("/catalog");
@@ -126,8 +158,8 @@ export async function updateProduct(
   id: string,
   input: ProductInput
 ): Promise<ActionResult> {
-  const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await resolveAdminStore();
+  if (!store) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -160,9 +192,24 @@ export async function updateProduct(
     };
   }
 
-  const existing = await prisma.product.findUnique({ where: { id } });
+  const existing = await prisma.product.findFirst({
+    where: { id, storeId: store.id },
+    select: { id: true },
+  });
   if (!existing) {
     return { ok: false, error: "productNotFound" };
+  }
+
+  const category = await prisma.category.findFirst({
+    where: { id: input.categoryId, storeId: store.id },
+    select: { id: true },
+  });
+  if (!category) {
+    return {
+      ok: false,
+      error: "categoryRequired",
+      fieldErrors: { categoryId: "categoryRequired" },
+    };
   }
 
   await prisma.product.update({ where: { id }, data: buildData(input) });
@@ -176,9 +223,17 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
-  const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await resolveAdminStore();
+  if (!store) {
     return { ok: false, error: "unauthorized" };
+  }
+
+  const existing = await prisma.product.findFirst({
+    where: { id, storeId: store.id },
+    select: { id: true },
+  });
+  if (!existing) {
+    return { ok: false, error: "productNotFound" };
   }
 
   try {

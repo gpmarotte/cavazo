@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { getCurrentUser } from "./auth";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Purchase-order mutations. Every action re-verifies the caller against the
@@ -44,6 +45,11 @@ export async function createOrder(
     return { ok: false, error: "signInRequired" };
   }
 
+  const store = await getCurrentStore();
+  if (!store || user.storeId !== store.id) {
+    return { ok: false, error: "unauthorized" };
+  }
+
   if (!Array.isArray(items) || items.length === 0) {
     return { ok: false, error: "cartEmpty" };
   }
@@ -63,7 +69,7 @@ export async function createOrder(
 
   const productIds = [...quantities.keys()];
   const products = await prisma.product.findMany({
-    where: { id: { in: productIds }, isPublished: true },
+    where: { id: { in: productIds }, isPublished: true, storeId: store.id },
     select: { id: true, name: true, price: true },
   });
 
@@ -87,6 +93,7 @@ export async function createOrder(
   const order = await prisma.purchaseOrder.create({
     data: {
       userId: user.id,
+      storeId: store.id,
       status: "PENDING",
       items: snapshot as Prisma.InputJsonValue,
       total: (totalCents / 100).toFixed(2),
@@ -107,7 +114,8 @@ export async function updateOrderStatus(
   status: OrderStatus
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -115,8 +123,8 @@ export async function updateOrderStatus(
     return { ok: false, error: "invalidStatus" };
   }
 
-  const existing = await prisma.purchaseOrder.findUnique({
-    where: { id: orderId },
+  const existing = await prisma.purchaseOrder.findFirst({
+    where: { id: orderId, storeId: store.id },
   });
   if (!existing) {
     return { ok: false, error: "orderNotFound" };

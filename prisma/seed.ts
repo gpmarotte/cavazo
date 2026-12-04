@@ -11,19 +11,38 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
-async function seedAdmin() {
+/**
+ * M10 keeps the app single-tenant, so every seeded row belongs to one default
+ * store. The slug must match `DEFAULT_STORE_SLUG` in `src/lib/store.ts`.
+ */
+async function seedStore() {
+  const slug = process.env.DEFAULT_STORE_SLUG?.trim() || "cavazo";
+  const name = process.env.DEFAULT_STORE_NAME?.trim() || "Cavazo";
+
+  const store = await prisma.store.upsert({
+    where: { slug },
+    update: { name },
+    create: { name, slug, status: "ACTIVE", plan: "FREE" },
+  });
+
+  console.log(`Seeded store: ${store.name} (${store.slug})`);
+  return store;
+}
+
+async function seedAdmin(storeId: string) {
   const email = process.env.ADMIN_EMAIL ?? "admin@cavazo.app";
   const password = process.env.ADMIN_PASSWORD ?? "ChangeMe123!";
   const passwordHash = await hash(password, 12);
 
   const admin = await prisma.user.upsert({
-    where: { email },
+    where: { storeId_email: { storeId, email } },
     update: { role: "ADMIN" },
     create: {
       email,
       name: "Administrator",
       passwordHash,
       role: "ADMIN",
+      storeId,
       emailVerifiedAt: new Date(),
     },
   });
@@ -31,19 +50,20 @@ async function seedAdmin() {
   console.log(`Seeded admin user: ${admin.email} (${admin.role})`);
 }
 
-async function seedCustomer() {
+async function seedCustomer(storeId: string) {
   const email = process.env.CUSTOMER_EMAIL ?? "customer@cavazo.app";
   const password = process.env.CUSTOMER_PASSWORD ?? "customerGalo0014";
   const passwordHash = await hash(password, 12);
 
   const customer = await prisma.user.upsert({
-    where: { email },
+    where: { storeId_email: { storeId, email } },
     update: { role: "CUSTOMER" },
     create: {
       email,
       name: "Demo Customer",
       passwordHash,
       role: "CUSTOMER",
+      storeId,
       emailVerifiedAt: new Date(),
     },
   });
@@ -51,12 +71,12 @@ async function seedCustomer() {
   console.log(`Seeded customer user: ${customer.email} (${customer.role})`);
 }
 
-async function seedCategories() {
+async function seedCategories(storeId: string) {
   const upsertCategory = (name: string, slug: string, parentId?: string) =>
     prisma.category.upsert({
-      where: { slug },
+      where: { storeId_slug: { storeId, slug } },
       update: { name, parentId },
-      create: { name, slug, parentId },
+      create: { name, slug, parentId, storeId },
     });
 
   // Top-level categories.
@@ -77,9 +97,11 @@ async function seedCategories() {
   console.log("Seeded categories: Vinos, Espumantes, Gins (+ Tinto, Blanco, Rosado)");
 }
 
-async function seedCategoryAttributes() {
+async function seedCategoryAttributes(storeId: string) {
   const bySlug = async (slug: string) => {
-    const category = await prisma.category.findUnique({ where: { slug } });
+    const category = await prisma.category.findUnique({
+      where: { storeId_slug: { storeId, slug } },
+    });
     if (!category) {
       throw new Error(`Missing category: ${slug}`);
     }
@@ -147,6 +169,7 @@ async function seedCategoryAttributes() {
         },
         create: {
           categoryId: category.id,
+          storeId,
           name: field.name,
           type: field.type,
           options: field.options ?? [],
@@ -161,10 +184,12 @@ async function seedCategoryAttributes() {
   console.log(`Seeded ${count} category attributes`);
 }
 
-async function seedProducts() {
+async function seedProducts(storeId: string) {
   // Resolve categories by slug.
   const bySlug = async (slug: string) => {
-    const category = await prisma.category.findUnique({ where: { slug } });
+    const category = await prisma.category.findUnique({
+      where: { storeId_slug: { storeId, slug } },
+    });
     if (!category) {
       throw new Error(`Missing category: ${slug}`);
     }
@@ -234,10 +259,12 @@ async function seedProducts() {
   let created = 0;
   for (const product of products) {
     const existing = await prisma.product.findFirst({
-      where: { name: product.name },
+      where: { name: product.name, storeId },
     });
     if (!existing) {
-      await prisma.product.create({ data: { ...product, isPublished: true } });
+      await prisma.product.create({
+        data: { ...product, isPublished: true, storeId },
+      });
       created += 1;
     } else if (!existing.isPublished) {
       await prisma.product.update({
@@ -251,11 +278,12 @@ async function seedProducts() {
 }
 
 async function main() {
-  await seedAdmin();
-  await seedCustomer();
-  await seedCategories();
-  await seedCategoryAttributes();
-  await seedProducts();
+  const store = await seedStore();
+  await seedAdmin(store.id);
+  await seedCustomer(store.id);
+  await seedCategories(store.id);
+  await seedCategoryAttributes(store.id);
+  await seedProducts(store.id);
 }
 
 main()

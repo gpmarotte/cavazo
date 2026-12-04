@@ -270,6 +270,44 @@ form:
 - **Seed**: `seedCategoryAttributes()` upserts the vinos, espumantes, and gins
   schemas. Migration: `20261202000000_category_attributes`.
 
+### 13. SaaS tenancy spine (M10)
+
+First milestone of the SaaS conversion (`cavazo-saas-conversion-plan.md`). Adds
+the tenant model and scopes every tenant-owned row, **with no user-visible
+change**: a single default store is seeded and every request resolves to it.
+
+- **Schema**: new `Store` model (`slug` unique, `domain` optional unique,
+  `status` (`StoreStatus`), `plan` (`PlanTier`)).
+
+  `storeId` was added to `User` (nullable — reserved for a future platform
+  super-admin; store accounts always have it), `Category`,
+  `CategoryAttribute`, `Product`, `PurchaseOrder`, and
+  `EmailVerificationToken`.
+- **Uniqueness is now per-store**: `User.email` → `@@unique([storeId, email])`,
+  `Category.slug` → `@@unique([storeId, slug])`. Login/signup look users up by
+  `(storeId, email)`.
+- **Resolution seam**: `src/lib/store.ts` exposes `getCurrentStore()` /
+  `requireStore()`. M10 returns the store with slug `DEFAULT_STORE_SLUG`
+  (default `cavazo`); M11 will replace the function body with Host-based
+  resolution (subdomain / custom domain) from `src/proxy.ts` — the data layer
+  won't need to change.
+- **Scoping**: every read in `catalog.ts`, `orders.ts`, `admin.ts`, `users.ts`
+  and every mutation in `admin-actions.ts`, `order-actions.ts`,
+  `category-actions.ts`, `user-actions.ts`, `actions.ts`, `signup-actions.ts`,
+  `verification.ts` now filters/writes `storeId`. Admin mutations also verify
+  the acting admin's `storeId` matches the request store, and product writes
+  reject a category from another store.
+- **Session**: `SessionPayload` and `AuthUser` carry `storeId: string | null`.
+- **Migration**: `20261204000000_saas_tenancy_spine` creates the enums/`Store`,
+  adds `storeId` as nullable, backfills a default store (`id = store_default`,
+  slug `cavazo`), sets the tenant columns `NOT NULL`, then swaps the unique
+  indexes. Idempotent for a populated DB (the generated diff alone would have
+  failed on existing rows).
+- **Seed**: creates the default store first and attaches admin, customer,
+  categories, attributes, and products to it via compound-key upserts.
+- **Deferred**: role expansion (`PLATFORM_ADMIN`), the `/platform` console,
+  billing, branding, and custom domains remain in later milestones (M11–M15).
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
@@ -303,3 +341,4 @@ form:
 | `RESEND_API_KEY` | Resend API key for verification emails |
 | `EMAIL_FROM` | Verified sender, e.g. `Cavazo <no-reply@cavazo.app>` |
 | `APP_URL` | Absolute base URL for links in emails |
+| `DEFAULT_STORE_SLUG` / `DEFAULT_STORE_NAME` | Store served until domain-based resolution lands (default `cavazo` / `Cavazo`) |

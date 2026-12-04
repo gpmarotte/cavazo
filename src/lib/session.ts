@@ -26,6 +26,8 @@ export type SessionPayload = {
   role: Role;
   email: string;
   name: string | null;
+  /** Owning store. `null` for a platform super-admin (not built yet). */
+  storeId: string | null;
 };
 
 function getSecretKey(): Uint8Array {

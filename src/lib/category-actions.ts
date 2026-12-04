@@ -8,6 +8,7 @@ import type { ActionResult } from "./admin-actions";
 import { getCurrentUser } from "./auth";
 import { getCategorySubtreeIds } from "./categories";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 export type CategoryAttributeInput = {
   /** JSON key stored in `Product.attributes`. */
@@ -134,6 +135,7 @@ function validateInput(input: CategoryInput): ActionResult | null {
 
 async function validateParent(
   db: CategoryStore,
+  storeId: string,
   parentId: string | null,
   categoryId?: string
 ): Promise<ActionResult | null> {
@@ -146,8 +148,8 @@ async function validateParent(
     return { ok: false, error, fieldErrors: { parentId: error } };
   }
 
-  const parent = await db.category.findUnique({
-    where: { id: parentId },
+  const parent = await db.category.findFirst({
+    where: { id: parentId, storeId },
     select: { id: true },
   });
   if (!parent) {
@@ -157,6 +159,7 @@ async function validateParent(
 
   if (categoryId) {
     const categories = await db.category.findMany({
+      where: { storeId },
       select: { id: true, parentId: true },
     });
     if (getCategorySubtreeIds(categories, categoryId).has(parentId)) {
@@ -170,11 +173,12 @@ async function validateParent(
 
 async function validateUniqueSlug(
   db: CategoryStore,
+  storeId: string,
   slug: string,
   excludeId?: string
 ): Promise<ActionResult | null> {
-  const existing = await db.category.findUnique({
-    where: { slug },
+  const existing = await db.category.findFirst({
+    where: { slug, storeId },
     select: { id: true },
   });
   if (existing && existing.id !== excludeId) {
@@ -202,7 +206,8 @@ function revalidateCategories(categoryId?: string) {
 
 export async function createCategory(input: CategoryInput): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -213,8 +218,8 @@ export async function createCategory(input: CategoryInput): Promise<ActionResult
   }
 
   const [parentError, slugError] = await Promise.all([
-    validateParent(prisma, data.parentId),
-    validateUniqueSlug(prisma, data.slug),
+    validateParent(prisma, store.id, data.parentId),
+    validateUniqueSlug(prisma, store.id, data.slug),
   ]);
   if (parentError) {
     return parentError;
@@ -228,7 +233,17 @@ export async function createCategory(input: CategoryInput): Promise<ActionResult
     await prisma.category.create({
       data: {
         ...categoryData,
-        ...(attributes.length > 0 ? { attributes: { create: attributes } } : {}),
+        storeId: store.id,
+        ...(attributes.length > 0
+          ? {
+              attributes: {
+                create: attributes.map((attribute) => ({
+                  ...attribute,
+                  storeId: store.id,
+                })),
+              },
+            }
+          : {}),
       },
     });
   } catch (error) {
@@ -248,7 +263,8 @@ export async function updateCategory(
   input: CategoryInput
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -267,19 +283,19 @@ export async function updateCategory(
         // validate against the old tree and jointly create a cycle.
         await tx.$executeRaw`LOCK TABLE "Category" IN SHARE ROW EXCLUSIVE MODE`;
 
-        const existing = await tx.category.findUnique({
-          where: { id },
+        const existing = await tx.category.findFirst({
+          where: { id, storeId: store.id },
           select: { id: true },
         });
         if (!existing) {
           return { ok: false, error: "categoryNotFound" };
         }
 
-        const parentError = await validateParent(tx, data.parentId, id);
+        const parentError = await validateParent(tx, store.id, data.parentId, id);
         if (parentError) {
           return parentError;
         }
-        const slugError = await validateUniqueSlug(tx, data.slug, id);
+        const slugError = await validateUniqueSlug(tx, store.id, data.slug, id);
         if (slugError) {
           return slugError;
         }
@@ -306,7 +322,7 @@ export async function updateCategory(
               placeholder: attribute.placeholder,
               position: attribute.position,
             },
-            create: { categoryId: id, ...attribute },
+            create: { categoryId: id, storeId: store.id, ...attribute },
           });
         }
 
@@ -330,12 +346,13 @@ export async function updateCategory(
 
 export async function deleteCategory(id: string): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  const store = await getCurrentStore();
+  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
-  const category = await prisma.category.findUnique({
-    where: { id },
+  const category = await prisma.category.findFirst({
+    where: { id, storeId: store.id },
     select: { _count: { select: { products: true } } },
   });
   if (!category) {

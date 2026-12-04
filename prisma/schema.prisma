@@ -24,15 +24,59 @@ enum AttributeFieldType {
   SELECT
 }
 
+/// A store is a white-label tenant. Every tenant-owned row carries a `storeId`
+/// and is only ever read/written through the store resolved for the request
+/// (see `src/lib/store.ts`).
+enum StoreStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+}
+
+enum PlanTier {
+  FREE
+  PRO
+}
+
+model Store {
+  id        String      @id @default(cuid())
+  name      String
+  /// Subdomain label, e.g. "acme" for acme.cavazo.app.
+  slug      String      @unique
+  /// Custom domain, e.g. "acme.com". Nullable until the paid tier provisions
+  /// one (custom-domain support lands in a later milestone).
+  domain    String?     @unique
+  status    StoreStatus @default(TRIAL)
+  plan      PlanTier    @default(FREE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  users              User[]
+  categories         Category[]
+  categoryAttributes CategoryAttribute[]
+  products           Product[]
+  orders             PurchaseOrder[]
+  verificationTokens EmailVerificationToken[]
+}
+
+/// A separate account per store: `email` is unique *within* a store, not
+/// globally. `storeId` is nullable so a future platform super-admin can exist
+/// without belonging to a tenant.
 model User {
   id              String          @id @default(cuid())
-  email           String          @unique
+  storeId         String?
+  store           Store?          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  email           String
   passwordHash    String
   name            String?
   role            Role            @default(CUSTOMER)
   emailVerifiedAt DateTime?
   createdAt       DateTime        @default(now())
   orders          PurchaseOrder[]
+
+  @@unique([storeId, email])
+  @@index([storeId])
 }
 
 /// Single-use, short-lived token emailed to a prospective user. Only the
@@ -41,19 +85,23 @@ model User {
 /// link and chooses a password (no half-created User rows).
 model EmailVerificationToken {
   id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   tokenHash String   @unique
   email     String
   name      String
   expiresAt DateTime
   createdAt DateTime @default(now())
 
-  @@index([email])
+  @@index([storeId, email])
 }
 
 model Category {
   id         String              @id @default(cuid())
+  storeId    String
+  store      Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name       String
-  slug       String              @unique
+  slug       String
   parentId   String?
   parent     Category?           @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children   Category[]          @relation("CategoryTree")
@@ -62,6 +110,8 @@ model Category {
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
 
+  @@unique([storeId, slug])
+  @@index([storeId])
   @@index([parentId])
 }
 
@@ -70,6 +120,8 @@ model Category {
 /// nearest ancestor's schema when they define none of their own.
 model CategoryAttribute {
   id          String             @id @default(cuid())
+  storeId     String
+  store       Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
   categoryId  String
   category    Category           @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   /// JSON key stored in `Product.attributes`, e.g. "vintage".
@@ -84,11 +136,14 @@ model CategoryAttribute {
   updatedAt   DateTime           @updatedAt
 
   @@unique([categoryId, name])
+  @@index([storeId])
   @@index([categoryId])
 }
 
 model Product {
   id           String   @id @default(cuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name         String
   producer     String?
   region       String?
@@ -106,11 +161,13 @@ model Product {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  @@index([categoryId])
+  @@index([storeId, categoryId])
 }
 
 model PurchaseOrder {
   id        String      @id @default(cuid())
+  storeId   String
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
   userId    String
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   status    OrderStatus @default(PENDING)
@@ -119,5 +176,5 @@ model PurchaseOrder {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
-  @@index([userId])
+  @@index([storeId, userId])
 }

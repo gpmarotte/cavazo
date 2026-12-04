@@ -3,6 +3,7 @@ import "server-only";
 import type { Role } from "@/generated/prisma/enums";
 
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Admin-only user reads. Mutations live in `src/lib/user-actions.ts`.
@@ -23,7 +24,13 @@ export type AdminUserListItem = {
  * the list can warn before deleting a customer that has purchase history.
  */
 export async function getAdminUsers(): Promise<AdminUserListItem[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.user.findMany({
+    where: { storeId: store.id },
     select: {
       id: true,
       email: true,
@@ -48,8 +55,13 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
 export async function getAdminUser(
   id: string
 ): Promise<AdminUserListItem | null> {
-  const row = await prisma.user.findUnique({
-    where: { id },
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
+  const row = await prisma.user.findFirst({
+    where: { id, storeId: store.id },
     select: {
       id: true,
       email: true,

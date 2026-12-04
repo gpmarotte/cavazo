@@ -7,6 +7,7 @@ import type {
 } from "./attributes";
 import { getCategorySubtreeIds } from "./categories";
 import { prisma } from "./prisma";
+import { getCurrentStore } from "./store";
 
 /**
  * Admin-only data access. Unlike `src/lib/catalog.ts` (which only exposes
@@ -98,7 +99,13 @@ function toProduct(p: ProductRow): AdminProduct {
  * Returns every category (flat), ordered by name.
  */
 export async function getAdminCategories(): Promise<AdminCategoryOption[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   return prisma.category.findMany({
+    where: { storeId: store.id },
     select: { id: true, name: true, slug: true, parentId: true },
     orderBy: { name: "asc" },
   });
@@ -108,7 +115,13 @@ export async function getAdminCategories(): Promise<AdminCategoryOption[]> {
  * Returns the category master list with assigned product counts.
  */
 export async function getAdminCategoryList(): Promise<AdminCategoryListItem[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.category.findMany({
+    where: { storeId: store.id },
     select: {
       id: true,
       name: true,
@@ -133,8 +146,13 @@ export async function getAdminCategoryList(): Promise<AdminCategoryListItem[]> {
 export async function getAdminCategoryAttributes(
   categoryId?: string
 ): Promise<CategoryAttributeRow[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.categoryAttribute.findMany({
-    where: categoryId ? { categoryId } : undefined,
+    where: { storeId: store.id, ...(categoryId ? { categoryId } : {}) },
     orderBy: [{ position: "asc" }, { name: "asc" }],
   });
 
@@ -168,8 +186,13 @@ export async function getAdminAttributeSchemaMap(): Promise<AttributeSchemaMap> 
 export async function getAdminCategory(
   id: string
 ): Promise<AdminCategoryOption | null> {
-  return prisma.category.findUnique({
-    where: { id },
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
+  return prisma.category.findFirst({
+    where: { id, storeId: store.id },
     select: { id: true, name: true, slug: true, parentId: true },
   });
 }
@@ -182,7 +205,13 @@ export async function getAdminCategory(
 export async function getCategoryAttributeUsage(
   categoryId: string
 ): Promise<Record<string, number>> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return {};
+  }
+
   const categories = await prisma.category.findMany({
+    where: { storeId: store.id },
     select: { id: true, parentId: true },
   });
   const subtree = [...getCategorySubtreeIds(categories, categoryId)];
@@ -192,7 +221,7 @@ export async function getCategoryAttributeUsage(
   }
 
   const products = await prisma.product.findMany({
-    where: { categoryId: { in: subtree } },
+    where: { storeId: store.id, categoryId: { in: subtree } },
     select: { attributes: true },
   });
 
@@ -216,7 +245,13 @@ export async function getCategoryAttributeUsage(
  * Returns every product (published or not), newest first.
  */
 export async function getAdminProducts(): Promise<AdminProduct[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
   const rows = await prisma.product.findMany({
+    where: { storeId: store.id },
     include: { category: { select: { name: true, slug: true } } },
     orderBy: { updatedAt: "desc" },
   });
@@ -247,6 +282,22 @@ export type AdminDashboardSummary = {
  * Counts and targeted reads only — never the full product table.
  */
 export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return {
+      totalProducts: 0,
+      activeProducts: 0,
+      pendingOrders: 0,
+      oldestPendingAt: null,
+      lowStockCount: 0,
+      lowStockProduct: null,
+      draftCount: 0,
+      lastEditedAt: null,
+    };
+  }
+
+  const storeId = store.id;
+
   const [
     totalProducts,
     activeProducts,
@@ -257,25 +308,25 @@ export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary>
     draftCount,
     lastEdited,
   ] = await Promise.all([
-    prisma.product.count(),
-    prisma.product.count({ where: { isPublished: true } }),
-    prisma.purchaseOrder.count({ where: { status: "PENDING" } }),
+    prisma.product.count({ where: { storeId } }),
+    prisma.product.count({ where: { storeId, isPublished: true } }),
+    prisma.purchaseOrder.count({ where: { storeId, status: "PENDING" } }),
     prisma.purchaseOrder.findFirst({
-      where: { status: "PENDING" },
+      where: { storeId, status: "PENDING" },
       orderBy: { createdAt: "asc" },
       select: { createdAt: true },
     }),
     prisma.product.count({
-      where: { isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
+      where: { storeId, isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
     }),
     prisma.product.findFirst({
-      where: { isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
+      where: { storeId, isPublished: true, stock: { lte: LOW_STOCK_THRESHOLD } },
       orderBy: [{ stock: "asc" }, { name: "asc" }],
       select: { name: true, stock: true },
     }),
-    prisma.product.count({ where: { isPublished: false } }),
+    prisma.product.count({ where: { storeId, isPublished: false } }),
     prisma.product.findFirst({
-      where: { isPublished: false },
+      where: { storeId, isPublished: false },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     }),
@@ -297,8 +348,13 @@ export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary>
  * Returns a single product (published or not), or `null` when missing.
  */
 export async function getAdminProduct(id: string): Promise<AdminProduct | null> {
-  const p = await prisma.product.findUnique({
-    where: { id },
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
+  const p = await prisma.product.findFirst({
+    where: { id, storeId: store.id },
     include: { category: { select: { name: true, slug: true } } },
   });
 

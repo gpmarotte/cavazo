@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "./prisma";
 import { createSession, deleteSession } from "./session";
+import { getCurrentStore } from "./store";
 
 export type LoginState = {
   error?: string;
@@ -27,7 +28,14 @@ export async function login(
     return { error: "credentialsRequired" };
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const store = await getCurrentStore();
+  if (!store) {
+    return { error: "invalidCredentials" };
+  }
+
+  const user = await prisma.user.findFirst({
+    where: { email, storeId: store.id },
+  });
 
   // Return the same message for a missing user and a wrong password so the
   // response does not reveal whether an email is registered.
@@ -46,6 +54,7 @@ export async function login(
     role: user.role,
     email: user.email,
     name: user.name,
+    storeId: user.storeId,
   });
 
   redirect(user.role === "ADMIN" ? "/admin" : "/");
