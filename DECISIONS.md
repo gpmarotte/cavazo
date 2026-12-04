@@ -371,6 +371,40 @@ Tenant resolution moved from the hardcoded default store to the request host.
   session cookies are host-scoped, so cross-domain impersonation needs a
   separate magic-link flow. Operators can reset the owner password instead.
 
+### 16. Billing & subscriptions (M13)
+
+- **Model**: `Subscription` (one per store) with provider-neutral fields
+  (`provider`, provider customer/sub ids, `status`, `planTier`,
+  `currentPeriodEnd`, `cancelAtPeriodEnd`) plus a `SubscriptionStatus` enum.
+  `Store.plan`/`Store.status` remain the hot-path values, mirrored from the
+  subscription.
+- **Provider abstraction**: `src/lib/billing/` defines `BillingProvider`
+  (`createCustomer`, `createCheckoutSession`, `createPortalSession`,
+  `parseWebhookEvent`) and selects an implementation via `BILLING_PROVIDER`
+  (`stripe` | `mock`). Stripe uses the HTTPS API directly (no SDK) and verifies
+  webhook HMAC signatures. Development without `STRIPE_SECRET_KEY` uses the mock
+  provider; `ALLOW_MOCK_BILLING=1` is required to use mock billing with a
+  production build (testing only).
+- **Plans / limits**: `PLAN_LIMITS` in `src/lib/billing/plans.ts` (FREE: 25
+  products / 2 staff; PRO: 1000 / 10 + custom domain + branding removal). The
+  product limit is enforced in `createProduct`, the staff-seat limit in the user
+  role actions.
+- **Flow**: the store owner (`/admin/billing`) and the operator
+  (`/platform/stores/[id]/billing`) start checkout through a server action that
+  creates/uses the provider customer and redirects to Checkout. "Manage
+  billing" opens the provider's portal. `/api/billing/mock` simulates
+  activation in development; `/api/billing/webhook` verifies and applies real
+  provider events via `syncSubscription()` (upserts the subscription, mirrors
+  `Store.status`/`Store.plan`, and clears the store-resolution cache).
+- **Enforcement**: the Proxy already redirects `SUSPENDED`/`PAST_DUE` stores to
+  `/subscription`; `isStoreActive()` additionally blocks product and order
+  mutations from inactive stores.
+- **Operator overview**: `/platform/billing` lists subscription statuses across
+  stores (`getBillingOverview`).
+- **Deferred**: proration/plan-change UX, invoices, dunning emails and a true
+  grace period (PAST_DUE blocks immediately for now). Price IDs come from
+  `STRIPE_PRICE_PRO`.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
@@ -407,3 +441,7 @@ Tenant resolution moved from the hardcoded default store to the request host.
 | `DEFAULT_STORE_SLUG` / `DEFAULT_STORE_NAME` | Store served until domain-based resolution lands (default `cavazo` / `Cavazo`) |
 | `ROOT_DOMAIN` | Base domain for subdomain tenancy (default `cavazo.app`) |
 | `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` | Seed platform operator (no store) |
+| `BILLING_PROVIDER` | `stripe` or `mock` (default: Stripe when configured, mock in dev) |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe API + webhook signing secret |
+| `STRIPE_PRICE_PRO` | Stripe price ID for the Pro plan |
+| `ALLOW_MOCK_BILLING` | `1` enables the mock checkout route in a production build (testing only) |

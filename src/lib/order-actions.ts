@@ -7,7 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { getCurrentUser } from "./auth";
 import { prisma } from "./prisma";
-import { getCurrentStore } from "./store";
+import { getCurrentStore, isStoreActive } from "./store";
 
 /**
  * Purchase-order mutations. Every action re-verifies the caller against the
@@ -48,6 +48,9 @@ export async function createOrder(
   const store = await getCurrentStore();
   if (!store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
+  }
+  if (!isStoreActive(store)) {
+    return { ok: false, error: "storeInactive" };
   }
 
   if (!Array.isArray(items) || items.length === 0) {

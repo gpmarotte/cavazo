@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   Badge,
+  Button,
   Group,
   Paper,
   SimpleGrid,
@@ -8,12 +9,15 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { StoreControls } from "@/components/platform/StoreControls";
 import type { StoreStatus } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { getStoreDetail } from "@/lib/platform";
+
+// Reads request-scoped session + store data.
+export const instant = false;
 
 const STATUS_COLORS: Record<StoreStatus, string> = {
   ACTIVE: "green",
@@ -35,6 +39,7 @@ export default async function PlatformStoreDetailPage(
   const t = await getTranslations("Platform.store");
   const tPlatform = await getTranslations("Platform");
   const format = await getFormatter();
+  const locale = await getLocale();
 
   return (
     <Stack gap="lg">
@@ -57,6 +62,15 @@ export default async function PlatformStoreDetailPage(
           <Badge variant="light" tt="none">
             {tPlatform(`plan.${store.plan}`)}
           </Badge>
+          <Button
+            component="a"
+            href={`/${locale}/platform/stores/${store.id}/billing`}
+            variant="default"
+            size="compact-sm"
+            ml="auto"
+          >
+            {t("billingCta")}
+          </Button>
         </Group>
         <Text c="dimmed" size="sm">
           {store.slug}

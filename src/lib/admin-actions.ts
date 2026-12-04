@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 
 import { getCurrentUser } from "./auth";
+import { getPlanLimits } from "./billing/plans";
 import { prisma } from "./prisma";
-import { getCurrentStore } from "./store";
+import { getCurrentStore, isStoreActive } from "./store";
 
 /**
  * Admin product mutations. Every action re-verifies the ADMIN role against the
@@ -102,6 +103,9 @@ export async function createProduct(input: ProductInput): Promise<ActionResult> 
   if (!store) {
     return { ok: false, error: "unauthorized" };
   }
+  if (!isStoreActive(store)) {
+    return { ok: false, error: "storeInactive" };
+  }
 
   if (!input.name.trim()) {
     return {
@@ -144,6 +148,14 @@ export async function createProduct(input: ProductInput): Promise<ActionResult> 
     };
   }
 
+  const limits = getPlanLimits(store.plan);
+  const productCount = await prisma.product.count({
+    where: { storeId: store.id },
+  });
+  if (productCount >= limits.maxProducts) {
+    return { ok: false, error: "planLimitProducts" };
+  }
+
   await prisma.product.create({
     data: { ...buildData(input), storeId: store.id },
   });
@@ -161,6 +173,9 @@ export async function updateProduct(
   const store = await resolveAdminStore();
   if (!store) {
     return { ok: false, error: "unauthorized" };
+  }
+  if (!isStoreActive(store)) {
+    return { ok: false, error: "storeInactive" };
   }
 
   if (!input.name.trim()) {
@@ -226,6 +241,9 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   const store = await resolveAdminStore();
   if (!store) {
     return { ok: false, error: "unauthorized" };
+  }
+  if (!isStoreActive(store)) {
+    return { ok: false, error: "storeInactive" };
   }
 
   const existing = await prisma.product.findFirst({

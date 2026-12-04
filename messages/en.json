@@ -23,7 +23,10 @@
     "adminOrders": "Orders — Cavazo Admin",
     "adminOrder": "Order — Cavazo Admin",
     "adminUsers": "Users — Cavazo Admin",
-    "adminEditUser": "Edit user — Cavazo Admin"
+    "adminEditUser": "Edit user — Cavazo Admin",
+    "adminBilling": "Billing — Cavazo Admin",
+    "platformBilling": "Billing — Cavazo Platform",
+    "platformStoreBilling": "Store billing — Cavazo Platform"
   },
   "Header": {
     "home": "Home",
@@ -209,7 +212,8 @@
     "navProducts": "Products",
     "navCategories": "Categories",
     "navOrders": "Orders",
-    "navUsers": "Users"
+    "navUsers": "Users",
+    "navBilling": "Billing"
   },
   "AdminChrome": {
     "role": "Admin",
@@ -592,7 +596,13 @@
     "ownerNotFound": "This store has no owner account.",
     "storeCreateFailed": "Could not create the store.",
     "storeDeleteFailed": "Could not delete the store.",
-    "cannotDeleteDefaultStore": "The default store can't be deleted."
+    "cannotDeleteDefaultStore": "The default store can't be deleted.",
+    "billingNotConfigured": "Online billing is not configured on this deployment.",
+    "billingFailed": "The billing action could not be completed. Please try again.",
+    "noBillingCustomer": "This store has no billing customer yet.",
+    "planLimitProducts": "You have reached your plan's product limit. Upgrade to add more.",
+    "planLimitSeats": "You have reached your plan's staff account limit. Upgrade to add more.",
+    "storeInactive": "This store is inactive. Update billing to continue."
   },
   "CatalogRow": {
     "add": "Add",
@@ -607,6 +617,7 @@
     "navLabel": "Platform sections",
     "navDashboard": "Dashboard",
     "navStores": "Stores",
+    "navBilling": "Billing",
     "navSettings": "Settings",
     "dashboard": {
       "totalStores": "Stores",
@@ -641,6 +652,7 @@
     },
     "store": {
       "backToStores": "Back to stores",
+      "billingCta": "Billing",
       "owner": "Owner",
       "noOwner": "No owner account",
       "subdomain": "Subdomain",
@@ -722,6 +734,61 @@
       "freeDescription": "Default tier. Subdomain storefront.",
       "proDescription": "Custom domain and higher limits.",
       "plansNote": "Billing and feature limits are enforced in a later milestone."
+    }
+  },
+  "Billing": {
+    "title": "Billing",
+    "subtitle": "Manage your subscription and plan.",
+    "errorTitle": "Billing action failed",
+    "successTitle": "Checkout complete",
+    "checkoutSuccess": "Your subscription is being updated. Refresh if it doesn't appear right away.",
+    "cancelledTitle": "Checkout cancelled",
+    "checkoutCancelled": "No changes were made to your subscription.",
+    "currentPlan": "Current plan",
+    "status": "Status",
+    "periodEnd": "Renews on",
+    "noSubscription": "No subscription",
+    "none": "—",
+    "notConfiguredTitle": "Billing not configured",
+    "notConfigured": "Online billing is not configured on this deployment. Contact support.",
+    "actionsTitle": "Manage subscription",
+    "actionsDescription": "Upgrade to Pro for a custom domain, higher limits and priority support.",
+    "platformActionsDescription": "Start a checkout or open the provider portal for this store.",
+    "upgrade": "Upgrade to Pro",
+    "manage": "Manage billing",
+    "limitsTitle": "Plan limits",
+    "limitProducts": "Up to {count} products",
+    "limitSeats": "Up to {count} staff accounts",
+    "limitCustomDomain": "Custom domain: {value}",
+    "limitBranding": "Remove Cavazo branding: {value}",
+    "included": "included",
+    "notIncluded": "not included",
+    "backToStore": "Back to store",
+    "storeBillingTitle": "Billing — {name}",
+    "storeBillingSubtitle": "Subscription and plan for this store.",
+    "subscriptionStatus": {
+      "INCOMPLETE": "Incomplete",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Past due",
+      "CANCELED": "Canceled",
+      "TRIALING": "Trialing"
+    },
+    "overview": {
+      "title": "Billing",
+      "subtitle": "Subscriptions across every store.",
+      "active": "Active",
+      "pastDue": "Past due",
+      "canceled": "Canceled",
+      "noSubscription": "No subscription",
+      "proStores": "Pro stores",
+      "empty": "No stores yet.",
+      "none": "—",
+      "colStore": "Store",
+      "colPlan": "Plan",
+      "colStoreStatus": "Store status",
+      "colSubscription": "Subscription",
+      "colPeriodEnd": "Period end",
+      "manage": "Manage"
     }
   },
   "Subscription": {

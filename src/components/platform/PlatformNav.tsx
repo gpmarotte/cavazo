@@ -8,6 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 const items = [
   { href: "/platform", label: "navDashboard" },
   { href: "/platform/stores", label: "navStores" },
+  { href: "/platform/billing", label: "navBilling" },
   { href: "/platform/settings", label: "navSettings" },
 ] as const;
 

@@ -23,7 +23,10 @@
     "adminOrders": "Pedidos — Cavazo Admin",
     "adminOrder": "Pedido — Cavazo Admin",
     "adminUsers": "Usuarios — Cavazo Admin",
-    "adminEditUser": "Editar usuario — Cavazo Admin"
+    "adminEditUser": "Editar usuario — Cavazo Admin",
+    "adminBilling": "Facturación — Cavazo Admin",
+    "platformBilling": "Facturación — Cavazo Plataforma",
+    "platformStoreBilling": "Facturación de la tienda — Cavazo Plataforma"
   },
   "Header": {
     "home": "Inicio",
@@ -209,7 +212,8 @@
     "navProducts": "Productos",
     "navCategories": "Categorías",
     "navOrders": "Pedidos",
-    "navUsers": "Usuarios"
+    "navUsers": "Usuarios",
+    "navBilling": "Facturación"
   },
   "AdminChrome": {
     "role": "Admin",
@@ -592,7 +596,13 @@
     "ownerNotFound": "Esta tienda no tiene cuenta de dueño.",
     "storeCreateFailed": "No se pudo crear la tienda.",
     "storeDeleteFailed": "No se pudo eliminar la tienda.",
-    "cannotDeleteDefaultStore": "La tienda por defecto no se puede eliminar."
+    "cannotDeleteDefaultStore": "La tienda por defecto no se puede eliminar.",
+    "billingNotConfigured": "La facturación en línea no está configurada en este despliegue.",
+    "billingFailed": "No se pudo completar la acción de facturación. Inténtalo de nuevo.",
+    "noBillingCustomer": "Esta tienda aún no tiene un cliente de facturación.",
+    "planLimitProducts": "Has alcanzado el límite de productos de tu plan. Mejora el plan para añadir más.",
+    "planLimitSeats": "Has alcanzado el límite de cuentas de personal de tu plan. Mejora el plan para añadir más.",
+    "storeInactive": "Esta tienda está inactiva. Actualiza la facturación para continuar."
   },
   "CatalogRow": {
     "add": "Agregar",
@@ -607,6 +617,7 @@
     "navLabel": "Secciones de la plataforma",
     "navDashboard": "Panel",
     "navStores": "Tiendas",
+    "navBilling": "Facturación",
     "navSettings": "Ajustes",
     "dashboard": {
       "totalStores": "Tiendas",
@@ -641,6 +652,7 @@
     },
     "store": {
       "backToStores": "Volver a tiendas",
+      "billingCta": "Facturación",
       "owner": "Dueño",
       "noOwner": "Sin cuenta de dueño",
       "subdomain": "Subdominio",
@@ -722,6 +734,61 @@
       "freeDescription": "Plan por defecto. Tienda con subdominio.",
       "proDescription": "Dominio personalizado y límites mayores.",
       "plansNote": "La facturación y los límites se aplican en un hito posterior."
+    }
+  },
+  "Billing": {
+    "title": "Facturación",
+    "subtitle": "Gestiona tu suscripción y tu plan.",
+    "errorTitle": "La acción de facturación falló",
+    "successTitle": "Pago completado",
+    "checkoutSuccess": "Tu suscripción se está actualizando. Recarga si no aparece de inmediato.",
+    "cancelledTitle": "Pago cancelado",
+    "checkoutCancelled": "No se hicieron cambios en tu suscripción.",
+    "currentPlan": "Plan actual",
+    "status": "Estado",
+    "periodEnd": "Se renueva el",
+    "noSubscription": "Sin suscripción",
+    "none": "—",
+    "notConfiguredTitle": "Facturación no configurada",
+    "notConfigured": "La facturación en línea no está configurada en este despliegue. Contacta con soporte.",
+    "actionsTitle": "Gestionar suscripción",
+    "actionsDescription": "Mejora a Pro para dominio personalizado, límites mayores y soporte prioritario.",
+    "platformActionsDescription": "Inicia un pago o abre el portal del proveedor para esta tienda.",
+    "upgrade": "Mejorar a Pro",
+    "manage": "Gestionar facturación",
+    "limitsTitle": "Límites del plan",
+    "limitProducts": "Hasta {count} productos",
+    "limitSeats": "Hasta {count} cuentas de personal",
+    "limitCustomDomain": "Dominio personalizado: {value}",
+    "limitBranding": "Quitar la marca Cavazo: {value}",
+    "included": "incluido",
+    "notIncluded": "no incluido",
+    "backToStore": "Volver a la tienda",
+    "storeBillingTitle": "Facturación — {name}",
+    "storeBillingSubtitle": "Suscripción y plan de esta tienda.",
+    "subscriptionStatus": {
+      "INCOMPLETE": "Incompleta",
+      "ACTIVE": "Activa",
+      "PAST_DUE": "Pago vencido",
+      "CANCELED": "Cancelada",
+      "TRIALING": "En prueba"
+    },
+    "overview": {
+      "title": "Facturación",
+      "subtitle": "Suscripciones de todas las tiendas.",
+      "active": "Activas",
+      "pastDue": "Pago vencido",
+      "canceled": "Canceladas",
+      "noSubscription": "Sin suscripción",
+      "proStores": "Tiendas Pro",
+      "empty": "Aún no hay tiendas.",
+      "none": "—",
+      "colStore": "Tienda",
+      "colPlan": "Plan",
+      "colStoreStatus": "Estado de la tienda",
+      "colSubscription": "Suscripción",
+      "colPeriodEnd": "Fin del periodo",
+      "manage": "Gestionar"
     }
   },
   "Subscription": {

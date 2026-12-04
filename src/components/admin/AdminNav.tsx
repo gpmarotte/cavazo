@@ -12,6 +12,7 @@ const items = [
   { href: "/admin/categories", label: "navCategories" },
   { href: "/admin/orders", label: "navOrders" },
   { href: "/admin/users", label: "navUsers" },
+  { href: "/admin/billing", label: "navBilling" },
 ] as const;
 
 function isActive(pathname: string, href: string) {

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { Role } from "@/generated/prisma/enums";
 
 import { getCurrentUser } from "./auth";
+import { getPlanLimits } from "./billing/plans";
 import { prisma } from "./prisma";
 import { getCurrentStore } from "./store";
 
@@ -63,6 +64,16 @@ export async function updateUserRole(
 
   if (target.role === role) {
     return { ok: true };
+  }
+
+  if (role === "STORE_ADMIN" && target.role !== "STORE_ADMIN") {
+    const limits = getPlanLimits(store.plan);
+    const seats = await prisma.user.count({
+      where: { role: "STORE_ADMIN", storeId: store.id },
+    });
+    if (seats >= limits.maxSeats) {
+      return { ok: false, error: "planLimitSeats" };
+    }
   }
 
   if (target.role === "STORE_ADMIN" && role === "CUSTOMER") {
@@ -166,6 +177,16 @@ export async function updateUser(
 
   if (target.id === actor.id && target.role !== input.role) {
     return { ok: false, error: "cannotChangeOwnRole" };
+  }
+
+  if (input.role === "STORE_ADMIN" && target.role !== "STORE_ADMIN") {
+    const limits = getPlanLimits(store.plan);
+    const seats = await prisma.user.count({
+      where: { role: "STORE_ADMIN", storeId: store.id },
+    });
+    if (seats >= limits.maxSeats) {
+      return { ok: false, error: "planLimitSeats" };
+    }
   }
 
   if (target.role === "STORE_ADMIN" && input.role === "CUSTOMER") {

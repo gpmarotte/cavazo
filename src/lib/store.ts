@@ -89,6 +89,11 @@ export async function requireStore(): Promise<Store> {
   return store;
 }
 
+/** A store can transact only while it is active or on trial. */
+export function isStoreActive(store: Pick<Store, "status">): boolean {
+  return store.status === "ACTIVE" || store.status === "TRIAL";
+}
+
 /**
  * Absolute base URL for the current store, used for metadata and email links.
  * A custom domain wins (it is the canonical public URL); otherwise the current

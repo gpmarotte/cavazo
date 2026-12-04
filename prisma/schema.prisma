@@ -40,6 +40,14 @@ enum PlanTier {
   PRO
 }
 
+enum SubscriptionStatus {
+  INCOMPLETE
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  TRIALING
+}
+
 model Store {
   id        String      @id @default(cuid())
   name      String
@@ -59,6 +67,7 @@ model Store {
   products           Product[]
   orders             PurchaseOrder[]
   verificationTokens EmailVerificationToken[]
+  subscription       Subscription?
 }
 
 /// A separate account per store: `email` is unique *within* a store, not
@@ -178,4 +187,21 @@ model PurchaseOrder {
   updatedAt DateTime    @updatedAt
 
   @@index([storeId, userId])
+}
+
+/// Provider-neutral subscription record. The billing adapter (Stripe, mock, …)
+/// fills in the provider ids; the rest of the app reads `status`/`planTier`.
+model Subscription {
+  id                 String             @id @default(cuid())
+  storeId            String             @unique
+  store              Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  provider           String
+  providerCustomerId String?
+  providerSubId      String?            @unique
+  status             SubscriptionStatus
+  planTier           PlanTier
+  currentPeriodEnd   DateTime?
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 }

@@ -1,6 +1,10 @@
 import "server-only";
 
-import type { PlanTier, StoreStatus } from "@/generated/prisma/enums";
+import type {
+  PlanTier,
+  StoreStatus,
+  SubscriptionStatus,
+} from "@/generated/prisma/enums";
 
 import { prisma } from "./prisma";
 
@@ -166,5 +170,66 @@ export async function getStoreDetail(
     productCount: store._count.products,
     orderCount: store._count.orders,
     categoryCount: store._count.categories,
+  };
+}
+
+export type BillingOverviewRow = {
+  id: string;
+  name: string;
+  slug: string;
+  plan: PlanTier;
+  storeStatus: StoreStatus;
+  subscriptionStatus: SubscriptionStatus | null;
+  provider: string | null;
+  currentPeriodEnd: Date | null;
+  cancelAtPeriodEnd: boolean;
+};
+
+export type BillingOverview = {
+  rows: BillingOverviewRow[];
+  active: number;
+  pastDue: number;
+  canceled: number;
+  none: number;
+  proStores: number;
+};
+
+/**
+ * Subscription state across every store, for the platform billing overview.
+ */
+export async function getBillingOverview(): Promise<BillingOverview> {
+  const stores = await prisma.store.findMany({
+    include: {
+      subscription: {
+        select: {
+          status: true,
+          provider: true,
+          currentPeriodEnd: true,
+          cancelAtPeriodEnd: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const rows: BillingOverviewRow[] = stores.map((store) => ({
+    id: store.id,
+    name: store.name,
+    slug: store.slug,
+    plan: store.plan,
+    storeStatus: store.status,
+    subscriptionStatus: store.subscription?.status ?? null,
+    provider: store.subscription?.provider ?? null,
+    currentPeriodEnd: store.subscription?.currentPeriodEnd ?? null,
+    cancelAtPeriodEnd: store.subscription?.cancelAtPeriodEnd ?? false,
+  }));
+
+  return {
+    rows,
+    active: rows.filter((row) => row.subscriptionStatus === "ACTIVE").length,
+    pastDue: rows.filter((row) => row.subscriptionStatus === "PAST_DUE").length,
+    canceled: rows.filter((row) => row.subscriptionStatus === "CANCELED").length,
+    none: rows.filter((row) => row.subscriptionStatus === null).length,
+    proStores: rows.filter((row) => row.plan === "PRO").length,
   };
 }
