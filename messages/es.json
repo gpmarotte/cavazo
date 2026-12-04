@@ -10,6 +10,7 @@
     "login": "Iniciar sesión — Cavazo",
     "signup": "Crear cuenta — Cavazo",
     "verifyEmail": "Verificar correo — Cavazo",
+    "subscription": "Suscripción inactiva — Cavazo",
     "admin": "Admin — Cavazo",
     "adminDashboard": "Panel de control — Cavazo Admin",
     "adminProducts": "Productos — Cavazo Admin",
@@ -590,5 +591,11 @@
     "lowStock": "Quedan {count}",
     "outOfStock": "Sin stock",
     "vintageFallback": "NV"
+  },
+  "Subscription": {
+    "title": "Esta tienda no está disponible por ahora",
+    "body": "La suscripción de esta tienda está inactiva. La tienda volverá a estar en línea cuando se actualice la facturación.",
+    "bodyWithStore": "{store} no está disponible por ahora porque su suscripción está inactiva. La tienda volverá a estar en línea cuando se actualice la facturación.",
+    "contact": "Si eres el dueño de la tienda, actualiza tus datos de facturación para restablecer el acceso."
   }
 }

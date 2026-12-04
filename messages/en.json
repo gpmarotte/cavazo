@@ -10,6 +10,7 @@
     "login": "Sign in — Cavazo",
     "signup": "Create account — Cavazo",
     "verifyEmail": "Verify email — Cavazo",
+    "subscription": "Subscription inactive — Cavazo",
     "admin": "Admin — Cavazo",
     "adminDashboard": "Dashboard — Cavazo Admin",
     "adminProducts": "Products — Cavazo Admin",
@@ -590,5 +591,11 @@
     "lowStock": "Only {count} left",
     "outOfStock": "Out of stock",
     "vintageFallback": "NV"
+  },
+  "Subscription": {
+    "title": "This store is temporarily unavailable",
+    "body": "This store's subscription is inactive. The shop will be back online once billing is updated.",
+    "bodyWithStore": "{store} is temporarily unavailable while its subscription is inactive. The shop will be back online once billing is updated.",
+    "contact": "If you are the store owner, update your billing details to restore access."
   }
 }

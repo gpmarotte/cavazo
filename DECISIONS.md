@@ -306,7 +306,39 @@ change**: a single default store is seeded and every request resolves to it.
 - **Seed**: creates the default store first and attaches admin, customer,
   categories, attributes, and products to it via compound-key upserts.
 - **Deferred**: role expansion (`PLATFORM_ADMIN`), the `/platform` console,
-  billing, branding, and custom domains remain in later milestones (M11–M15).
+  billing, branding, and custom domains remain in later milestones (M12–M15).
+
+### 14. Host-based store resolution (M11)
+
+Tenant resolution moved from the hardcoded default store to the request host.
+
+- **Resolver**: `src/lib/tenancy.ts` maps a host to a store:
+  1. exact custom-domain match (`Store.domain`),
+  2. `<slug>.<ROOT_DOMAIN>` (default `cavazo.app`) subdomain,
+  3. `<slug>.localhost` / `<slug>.lvh.me` for local development,
+  4. loopback or the bare root domain → the default store.
+
+  Results are cached in-memory for 60 s (`performance.now()` TTL, so it is not
+  treated as unstable during prerender). `clearStoreCache()` is available for
+  future store edits.
+- **Server context**: `src/lib/store.ts` `getCurrentStore()` reads
+  `x-forwarded-host` / `host` (plus `x-store-id` / `x-store-slug` overrides in
+  development only) and calls `connection()` so store-dependent output is
+  excluded from the static shell. `getStoreBaseUrl()` returns the store's
+  custom domain, else the request host, for metadata and email links.
+- **Proxy**: `src/proxy.ts` resolves the store from the host, redirects
+  `SUSPENDED` / `PAST_DUE` stores to the localized `/subscription` page, and
+  treats a session minted for another store as unauthenticated. The proxy
+  imports the resolver directly (Node runtime); a resolution failure is logged
+  and does not take down locale routing.
+- **Pages**: new `/[locale]/subscription` page (`instant = false`) with
+  `Subscription` messages in both locales. Root `generateMetadata` uses the
+  store host as `metadataBase` and the store name as `siteName`.
+- **Email**: `signup` builds the verification link with `getStoreBaseUrl()`
+  instead of `APP_URL`.
+- **Env**: optional `ROOT_DOMAIN` (default `cavazo.app`).
+- **Still deferred**: DNS / Vercel custom-domain provisioning (M15); this
+  milestone resolves hosts that already exist in DNS and in the `Store` table.
 
 ## Actual stack vs. plan
 
@@ -342,3 +374,4 @@ change**: a single default store is seeded and every request resolves to it.
 | `EMAIL_FROM` | Verified sender, e.g. `Cavazo <no-reply@cavazo.app>` |
 | `APP_URL` | Absolute base URL for links in emails |
 | `DEFAULT_STORE_SLUG` / `DEFAULT_STORE_NAME` | Store served until domain-based resolution lands (default `cavazo` / `Cavazo`) |
+| `ROOT_DOMAIN` | Base domain for subdomain tenancy (default `cavazo.app`) |

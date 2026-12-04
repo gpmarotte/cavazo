@@ -4,13 +4,12 @@ import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
 
 import {
-  getAppBaseUrl,
   sendExistingAccountEmail,
   sendVerificationEmail,
 } from "./email";
 import { prisma } from "./prisma";
 import { createSession } from "./session";
-import { getCurrentStore } from "./store";
+import { getCurrentStore, getStoreBaseUrl } from "./store";
 import {
   consumeVerificationToken,
   createVerificationToken,
@@ -104,7 +103,7 @@ export async function signup(
     name,
     storeId: store.id,
   });
-  const verificationUrl = `${getAppBaseUrl()}/${locale}/signup/verify?token=${encodeURIComponent(token)}`;
+  const verificationUrl = `${await getStoreBaseUrl()}/${locale}/signup/verify?token=${encodeURIComponent(token)}`;
 
   const result = await sendVerificationEmail({
     to: email,

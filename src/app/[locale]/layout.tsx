@@ -10,21 +10,13 @@ import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/c
 import { Notifications } from "@mantine/notifications";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { routing } from "@/i18n/routing";
+import { getCurrentStore, getStoreBaseUrl } from "@/lib/store";
 import { theme } from "@/theme/mantine";
 
 import classes from "./layout.module.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
-}
-
-function resolveMetadataBase(): URL {
-  const fallback = "http://localhost:3000";
-  try {
-    return new URL(process.env.APP_URL ?? fallback);
-  } catch {
-    return new URL(fallback);
-  }
 }
 
 export async function generateMetadata({
@@ -43,13 +35,25 @@ export async function generateMetadata({
   const title = t("siteTitle");
   const description = t("siteDescription");
 
+  // The store's custom domain (or the current subdomain / host) is the
+  // canonical base for absolute URLs in metadata.
+  const store = await getCurrentStore();
+  const brandName = store?.name ?? "Cavazo";
+
+  let metadataBase: URL;
+  try {
+    metadataBase = new URL(await getStoreBaseUrl());
+  } catch {
+    metadataBase = new URL("http://localhost:3000");
+  }
+
   return {
-    metadataBase: resolveMetadataBase(),
+    metadataBase,
     title,
     description,
     openGraph: {
       type: "website",
-      siteName: "Cavazo",
+      siteName: brandName,
       title,
       description,
       locale: locale === "es" ? "es_ES" : "en_US",

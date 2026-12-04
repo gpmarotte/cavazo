@@ -5,19 +5,23 @@ import type { NextRequest } from "next/server";
 
 import { routing } from "@/i18n/routing";
 import { decrypt, SESSION_COOKIE } from "@/lib/session";
+import { normalizeHost, resolveStoreForHost } from "@/lib/tenancy";
 
 /**
- * Locale negotiation and route protection (optimistic checks).
+ * Locale negotiation, tenant resolution and route protection (optimistic
+ * checks).
  *
  * 1. `next-intl` redirects unprefixed paths (`/catalog`) to a locale-prefixed
  *    one (`/en/catalog`) based on the NEXT_LOCALE cookie or Accept-Language.
- * 2. The auth checks run on the locale-stripped path and only read the signed
+ * 2. The store is resolved from the `Host` header (subdomain or custom domain)
+ *    and a suspended/past-due store is redirected to the subscription page.
+ * 3. The auth checks run on the locale-stripped path and only read the signed
  *    session cookie — they never touch the database.
  *
  * Route layout (route groups are stripped from the URL; `[locale]` is the
  * first segment of every path):
  *   - Public:   `/`, `/login`, `/signup`, `/signup/verify`, `/catalog`,
- *               `/catalog/[id]`
+ *               `/catalog/[id]`, `/subscription`
  *   - Customer: `/cart`, `/orders`, `/orders/[id]`   (role: CUSTOMER)
  *   - Admin:    `/admin`, `/admin/products`, ...     (role: ADMIN)
  */
@@ -26,9 +30,14 @@ const handleI18nRouting = createMiddleware(routing);
 
 const ADMIN_PREFIX = "/admin";
 const CUSTOMER_PREFIXES = ["/cart", "/orders"];
+const SUBSCRIPTION_PATH = "/subscription";
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function isDevelopment(): boolean {
+  return process.env.NODE_ENV !== "production";
 }
 
 export async function proxy(request: NextRequest) {
@@ -46,7 +55,36 @@ export async function proxy(request: NextRequest) {
   const localized = (target: string) =>
     new URL(`/${locale}${target === "/" ? "" : target}`, request.url);
 
+  // Resolve the tenant from the Host header. In development, `x-store-id` /
+  // `x-store-slug` let a single localhost serve any store.
+  let store: Awaited<ReturnType<typeof resolveStoreForHost>> = null;
+  try {
+    const host = normalizeHost(
+      request.headers.get("x-forwarded-host") ?? request.headers.get("host")
+    );
+    store = await resolveStoreForHost(host, {
+      storeId: isDevelopment() ? request.headers.get("x-store-id") : null,
+      storeSlug: isDevelopment() ? request.headers.get("x-store-slug") : null,
+    });
+  } catch (error) {
+    // A database hiccup must not take down locale routing / static assets.
+    console.error("[proxy] Failed to resolve store:", error);
+  }
+
+  // Suspended / past-due stores only see the subscription page.
+  if (
+    store &&
+    (store.status === "SUSPENDED" || store.status === "PAST_DUE") &&
+    !matchesPrefix(path, SUBSCRIPTION_PATH)
+  ) {
+    return NextResponse.redirect(localized(SUBSCRIPTION_PATH));
+  }
+
   const session = await decrypt(request.cookies.get(SESSION_COOKIE)?.value);
+
+  // A session minted for another store must not authenticate this one.
+  const effectiveSession =
+    store && session?.storeId && session.storeId !== store.id ? null : session;
 
   const isAdminRoute = matchesPrefix(path, ADMIN_PREFIX);
   const isCustomerRoute = CUSTOMER_PREFIXES.some((prefix) =>
@@ -55,25 +93,25 @@ export async function proxy(request: NextRequest) {
 
   // Admin area: requires an authenticated ADMIN.
   if (isAdminRoute) {
-    if (!session?.userId) {
+    if (!effectiveSession?.userId) {
       return NextResponse.redirect(localized("/login"));
     }
-    if (session.role !== "ADMIN") {
+    if (effectiveSession.role !== "ADMIN") {
       return NextResponse.redirect(localized("/"));
     }
   }
 
   // Customer area: requires any authenticated user.
-  if (isCustomerRoute && !session?.userId) {
+  if (isCustomerRoute && !effectiveSession?.userId) {
     return NextResponse.redirect(localized("/login"));
   }
 
   // Already-authenticated users don't need the login or signup pages. The
   // verification landing page stays reachable: the link may have been opened
   // on a device that is already signed in.
-  if ((path === "/login" || path === "/signup") && session?.userId) {
+  if ((path === "/login" || path === "/signup") && effectiveSession?.userId) {
     return NextResponse.redirect(
-      localized(session.role === "ADMIN" ? "/admin" : "/")
+      localized(effectiveSession.role === "ADMIN" ? "/admin" : "/")
     );
   }
 
