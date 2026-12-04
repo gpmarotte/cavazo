@@ -2,6 +2,7 @@ import {
   Box,
   Container,
   Group,
+  Image,
   Stack,
   Text,
   ThemeIcon,
@@ -10,6 +11,7 @@ import { IconBottle } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
+import { getBrandName, getStoreSettings } from "@/lib/store";
 
 import classes from "./SiteFooter.module.css";
 
@@ -17,6 +19,8 @@ import classes from "./SiteFooter.module.css";
 export async function SiteFooter() {
   const locale = await getLocale();
   const t = await getTranslations("Home");
+  const brandName = await getBrandName();
+  const settings = await getStoreSettings();
 
   return (
     <Box component="footer" className={classes.footer} py="xl">
@@ -24,10 +28,20 @@ export async function SiteFooter() {
         <Group justify="space-between" align="flex-start" gap="lg">
           <Stack gap={4} maw={460}>
             <Group gap="sm">
-              <ThemeIcon variant="filled" color="wine" size="sm" radius="md">
-                <IconBottle size={14} stroke={1.5} />
-              </ThemeIcon>
-              <Text fw={600}>Cavazo</Text>
+              {settings?.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  alt={brandName}
+                  h={24}
+                  w="auto"
+                  fit="contain"
+                />
+              ) : (
+                <ThemeIcon variant="filled" color="wine" size="sm" radius="md">
+                  <IconBottle size={14} stroke={1.5} />
+                </ThemeIcon>
+              )}
+              <Text fw={600}>{brandName}</Text>
             </Group>
             <Text size="sm" className={classes.muted}>
               {t("footer.demo")}

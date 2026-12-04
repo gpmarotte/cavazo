@@ -28,8 +28,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { Link } from "@/i18n/navigation";
+import { getTextOverride } from "@/i18n/merge-messages";
 import { getFeaturedProducts, type CatalogProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
+import { getBrandName, getStoreSettings } from "@/lib/store";
 
 import classes from "./page.module.css";
 
@@ -38,6 +40,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
+  const brandName = await getBrandName();
 
   return {
     alternates: {
@@ -49,7 +52,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "website",
-      siteName: "Cavazo",
+      siteName: brandName,
       title: t("siteTitle"),
       description: t("siteDescription"),
       url: `/${locale}`,
@@ -61,14 +64,36 @@ export async function generateMetadata({
 export default async function Home() {
   const locale = await getLocale();
   const t = await getTranslations("Home");
+  const settings = await getStoreSettings();
   const contactEmail = process.env.CONTACT_EMAIL?.trim() || "hello@cavazo.app";
+
+  const titleStart =
+    getTextOverride(settings?.textOverrides, locale, "Home", "titleStart") ??
+    t("titleStart");
+  const titleHighlight =
+    getTextOverride(
+      settings?.textOverrides,
+      locale,
+      "Home",
+      "titleHighlight"
+    ) ?? t("titleHighlight");
+  const subtitle =
+    getTextOverride(settings?.textOverrides, locale, "Home", "subtitle") ??
+    t("subtitle");
   const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
     t("shop.mailSubject")
   )}&body=${encodeURIComponent(t("shop.mailBody"))}`;
 
   return (
     <Box>
-      <Box className={classes.hero}>
+      <Box
+        className={classes.hero}
+        style={
+          settings?.heroImageUrl
+            ? { backgroundImage: `url("${settings.heroImageUrl}")` }
+            : undefined
+        }
+      >
         <Container size="lg" pt={{ base: 48, sm: 80 }} pb={{ base: 40, sm: 56 }}>
           <Stack gap={0} maw={920} className={classes.heroContent}>
             <Box w={48} h={2} bg="wine.3" mb="lg" aria-hidden />
@@ -79,17 +104,17 @@ export default async function Home() {
               lh={1.1}
               style={{ textWrap: "balance" }}
             >
-              {t("titleStart")}{" "}
+              {titleStart}{" "}
               <Text
                 component="span"
                 inherit
                 className={classes.heroHighlight}
               >
-                {t("titleHighlight")}
+                {titleHighlight}
               </Text>
             </Title>
             <Text size="lg" mt="lg" maw={640} className={classes.secondary}>
-              {t("subtitle")}
+              {subtitle}
             </Text>
             <Group mt="xl" gap="md">
               <Button

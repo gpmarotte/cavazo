@@ -4,8 +4,9 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 
-import type { Store } from "@/generated/prisma/client";
+import type { Store, StoreSettings } from "@/generated/prisma/client";
 
+import { prisma } from "./prisma";
 import {
   DEFAULT_STORE_SLUG,
   ROOT_DOMAIN,
@@ -38,15 +39,11 @@ function isDevelopment(): boolean {
 }
 
 /**
- * Resolves the store for the current request. Memoized per request so the many
- * data-access calls in a single render share one lookup.
+ * Resolves the store from the request headers only. Shared by
+ * `getCurrentStore` and the i18n request config (which must not call
+ * `connection()`). Memoized per request.
  */
-export const getCurrentStore = cache(async (): Promise<Store | null> => {
-  // Store resolution depends on the request host. Exclude it (and everything
-  // downstream) from the static shell so build-time prerendering never bakes a
-  // default store's data into a tenant's page.
-  await connection();
-
+const resolveRequestStore = cache(async (): Promise<Store | null> => {
   const requestHeaders = await headers();
   const host =
     firstHeader(requestHeaders.get("x-forwarded-host")) ??
@@ -61,6 +58,41 @@ export const getCurrentStore = cache(async (): Promise<Store | null> => {
     : null;
 
   return resolveStoreForHost(host, { storeId, storeSlug });
+});
+
+/**
+ * Resolves the store for the current request. `connection()` excludes store
+ * data from the static shell; the result is memoized per request.
+ */
+export const getCurrentStore = cache(async (): Promise<Store | null> => {
+  await connection();
+  return resolveRequestStore();
+});
+
+/**
+ * Branding/settings for the current store, or `null` when unset. Memoized per
+ * request.
+ */
+export const getStoreSettings = cache(
+  async (): Promise<StoreSettings | null> => {
+    const store = await getCurrentStore();
+    if (!store) {
+      return null;
+    }
+    return prisma.storeSettings.findUnique({ where: { storeId: store.id } });
+  }
+);
+
+/**
+ * The store's display name for chrome/metadata: explicit branding name, else the
+ * store name, else the Cavazo default.
+ */
+export const getBrandName = cache(async (): Promise<string> => {
+  const [store, settings] = await Promise.all([
+    getCurrentStore(),
+    getStoreSettings(),
+  ]);
+  return settings?.brandName?.trim() || store?.name || "Cavazo";
 });
 
 /**

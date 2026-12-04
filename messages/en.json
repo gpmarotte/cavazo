@@ -25,6 +25,7 @@
     "adminUsers": "Users — Cavazo Admin",
     "adminEditUser": "Edit user — Cavazo Admin",
     "adminBilling": "Billing — Cavazo Admin",
+    "adminSettings": "Branding — Cavazo Admin",
     "platformBilling": "Billing — Cavazo Platform",
     "platformStoreBilling": "Store billing — Cavazo Platform"
   },
@@ -213,7 +214,8 @@
     "navCategories": "Categories",
     "navOrders": "Orders",
     "navUsers": "Users",
-    "navBilling": "Billing"
+    "navBilling": "Billing",
+    "navSettings": "Settings"
   },
   "AdminChrome": {
     "role": "Admin",
@@ -602,7 +604,8 @@
     "noBillingCustomer": "This store has no billing customer yet.",
     "planLimitProducts": "You have reached your plan's product limit. Upgrade to add more.",
     "planLimitSeats": "You have reached your plan's staff account limit. Upgrade to add more.",
-    "storeInactive": "This store is inactive. Update billing to continue."
+    "storeInactive": "This store is inactive. Update billing to continue.",
+    "invalidColor": "Enter a valid hex color."
   },
   "CatalogRow": {
     "add": "Add",
@@ -735,6 +738,35 @@
       "proDescription": "Custom domain and higher limits.",
       "plansNote": "Billing and feature limits are enforced in a later milestone."
     }
+  },
+  "Branding": {
+    "title": "Branding",
+    "subtitle": "Customize how your store looks and reads.",
+    "sectionBrand": "Store identity",
+    "sectionBrandDescription": "Name, color and imagery shown across the storefront and admin.",
+    "brandName": "Brand name",
+    "brandNameDescription": "Shown in the header, footer and share previews.",
+    "brandNamePlaceholder": "Acme Wines",
+    "primaryColor": "Primary color",
+    "primaryColorDescription": "Used for buttons, links and accents across the store.",
+    "logo": "Logo",
+    "logoHelp": "Square or wide logo. Shown in the header and footer.",
+    "favicon": "Favicon",
+    "faviconHelp": "Small square icon for browser tabs.",
+    "hero": "Homepage hero image",
+    "heroHelp": "Background image on the home page. Wide, high-resolution.",
+    "sectionText": "Homepage copy",
+    "sectionTextDescription": "Override the demo copy for each language. Leave a field blank to keep the default.",
+    "languageEn": "English",
+    "languageEs": "Spanish",
+    "heroTitleStart": "Headline (first part)",
+    "heroTitleHighlight": "Headline (highlighted part)",
+    "heroSubtitle": "Subtitle",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "savedTitle": "Branding saved",
+    "savedMessage": "Your storefront has been updated.",
+    "saveFailedTitle": "Could not save branding"
   },
   "Billing": {
     "title": "Billing",

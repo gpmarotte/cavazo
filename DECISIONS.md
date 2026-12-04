@@ -405,6 +405,38 @@ Tenant resolution moved from the hardcoded default store to the request host.
   grace period (PAST_DUE blocks immediately for now). Price IDs come from
   `STRIPE_PRICE_PRO`.
 
+### 17. Per-store branding & customization (M14)
+
+- **Model**: `StoreSettings` (one per store) with `brandName`, `logoUrl`,
+  `faviconUrl`, `heroImageUrl`, `primaryColor`, `secondaryColor`, `fontFamily`
+  and `textOverrides` (per-locale nested JSON).
+- **Theme**: `getStoreTheme(settings)` generates a 10-shade Mantine palette from
+  the store's `primaryColor` and replaces the `wine` palette, so the existing
+  `color="wine"` / `var(--mantine-color-wine-*)` usages become branded. The root
+  layout also emits `--brand-primary` / `--brand-secondary` CSS variables.
+- **Dynamic shell**: `src/app/[locale]/layout.tsx` now exports
+  `instant = false` because the theme, brand name and messages depend on the
+  request store.
+- **Text overrides**: the root layout loads the base catalogue with
+  `getMessages()` and deep-merges `textOverrides[locale]` before passing them to
+  `NextIntlClientProvider` (client components); the curated homepage copy and
+  `Metadata` title/description are read directly in server components via
+  `getTextOverride()`. Keeping the store lookup **out of
+  `src/i18n/request.ts`** avoids an uncached DB query in the i18n path (which
+  triggered Next's instant-navigation validation).
+- **Brand surfaces**: the header, footer and admin header use `brandName` + logo;
+  metadata uses the brand name, favicon and the store host as `metadataBase`;
+  the home hero uses `heroImageUrl`.
+- **Uploads**: `requestStoreAssetUpload(kind, contentType)` presigns
+  `store-<id>/<logo|favicon|hero>/...` keys, guarded by STORE_ADMIN + store
+  match.
+- **Admin UI**: `/admin/settings` branding form (name, primary color,
+  logo/favicon/hero uploads, curated EN/ES homepage copy) plus a Settings link
+  in the admin nav. Store creation now seeds an empty `StoreSettings`.
+- **Deferred**: arbitrary message-key editing (the UI exposes the homepage copy;
+  the JSON accepts any key), font selection, a secondary-color UI and a live
+  theme preview.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |

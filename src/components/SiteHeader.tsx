@@ -5,6 +5,7 @@ import {
   Container,
   Divider,
   Group,
+  Image,
   Stack,
   Text,
   ThemeIcon,
@@ -13,6 +14,7 @@ import { IconBottle } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
+import { getBrandName, getStoreSettings } from "@/lib/store";
 
 import { AdminNavLink } from "./AdminNavLink";
 import { HeaderNavLink } from "./HeaderNavLink";
@@ -31,6 +33,8 @@ import { CartButton } from "./cart/CartButton";
 export async function SiteHeader() {
   const locale = await getLocale();
   const t = await getTranslations("Header");
+  const brandName = await getBrandName();
+  const settings = await getStoreSettings();
 
   const navFallback = (
     <>
@@ -53,15 +57,25 @@ export async function SiteHeader() {
         <div className={classes.header}>
           <Link
             href="/"
-            aria-label="Cavazo"
+            aria-label={brandName}
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <Group gap="sm" wrap="nowrap">
-              <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
-                <IconBottle size={18} />
-              </ThemeIcon>
+              {settings?.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  alt={brandName}
+                  h={32}
+                  w="auto"
+                  fit="contain"
+                />
+              ) : (
+                <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
+                  <IconBottle size={18} />
+                </ThemeIcon>
+              )}
               <Text component="span" fw={700} fz={22} className={classes.brandText}>
-                Cavazo
+                {brandName}
               </Text>
             </Group>
           </Link>

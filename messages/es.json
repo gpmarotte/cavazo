@@ -25,6 +25,7 @@
     "adminUsers": "Usuarios — Cavazo Admin",
     "adminEditUser": "Editar usuario — Cavazo Admin",
     "adminBilling": "Facturación — Cavazo Admin",
+    "adminSettings": "Marca — Cavazo Admin",
     "platformBilling": "Facturación — Cavazo Plataforma",
     "platformStoreBilling": "Facturación de la tienda — Cavazo Plataforma"
   },
@@ -213,7 +214,8 @@
     "navCategories": "Categorías",
     "navOrders": "Pedidos",
     "navUsers": "Usuarios",
-    "navBilling": "Facturación"
+    "navBilling": "Facturación",
+    "navSettings": "Ajustes"
   },
   "AdminChrome": {
     "role": "Admin",
@@ -602,7 +604,8 @@
     "noBillingCustomer": "Esta tienda aún no tiene un cliente de facturación.",
     "planLimitProducts": "Has alcanzado el límite de productos de tu plan. Mejora el plan para añadir más.",
     "planLimitSeats": "Has alcanzado el límite de cuentas de personal de tu plan. Mejora el plan para añadir más.",
-    "storeInactive": "Esta tienda está inactiva. Actualiza la facturación para continuar."
+    "storeInactive": "Esta tienda está inactiva. Actualiza la facturación para continuar.",
+    "invalidColor": "Introduce un color hex válido."
   },
   "CatalogRow": {
     "add": "Agregar",
@@ -735,6 +738,35 @@
       "proDescription": "Dominio personalizado y límites mayores.",
       "plansNote": "La facturación y los límites se aplican en un hito posterior."
     }
+  },
+  "Branding": {
+    "title": "Marca",
+    "subtitle": "Personaliza el aspecto y los textos de tu tienda.",
+    "sectionBrand": "Identidad de la tienda",
+    "sectionBrandDescription": "Nombre, color e imágenes que se muestran en la tienda y el panel.",
+    "brandName": "Nombre de la marca",
+    "brandNameDescription": "Se muestra en la cabecera, el pie y las vistas previas.",
+    "brandNamePlaceholder": "Vinos Acme",
+    "primaryColor": "Color principal",
+    "primaryColorDescription": "Se usa en botones, enlaces y acentos de la tienda.",
+    "logo": "Logotipo",
+    "logoHelp": "Logotipo cuadrado u horizontal. Se muestra en la cabecera y el pie.",
+    "favicon": "Favicon",
+    "faviconHelp": "Icono cuadrado pequeño para las pestañas del navegador.",
+    "hero": "Imagen principal de la portada",
+    "heroHelp": "Imagen de fondo de la portada. Ancha y de alta resolución.",
+    "sectionText": "Textos de la portada",
+    "sectionTextDescription": "Sustituye los textos de demostración de cada idioma. Deja un campo vacío para mantener el valor por defecto.",
+    "languageEn": "Inglés",
+    "languageEs": "Español",
+    "heroTitleStart": "Titular (primera parte)",
+    "heroTitleHighlight": "Titular (parte destacada)",
+    "heroSubtitle": "Subtítulo",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "savedTitle": "Marca guardada",
+    "savedMessage": "Tu tienda se ha actualizado.",
+    "saveFailedTitle": "No se pudo guardar la marca"
   },
   "Billing": {
     "title": "Facturación",

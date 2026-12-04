@@ -68,6 +68,7 @@ model Store {
   orders             PurchaseOrder[]
   verificationTokens EmailVerificationToken[]
   subscription       Subscription?
+  settings           StoreSettings?
 }
 
 /// A separate account per store: `email` is unique *within* a store, not
@@ -187,6 +188,25 @@ model PurchaseOrder {
   updatedAt DateTime    @updatedAt
 
   @@index([storeId, userId])
+}
+
+/// Per-store branding and customization. A missing row means "use defaults".
+model StoreSettings {
+  id             String   @id @default(cuid())
+  storeId        String   @unique
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  brandName      String?
+  logoUrl        String?
+  faviconUrl     String?
+  heroImageUrl   String?
+  primaryColor   String?
+  secondaryColor String?
+  fontFamily     String?
+  /// Per-locale deep overrides for the message catalog, e.g.
+  /// { "en": { "Home": { "titleStart": "..." } } }.
+  textOverrides  Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 /// Provider-neutral subscription record. The billing adapter (Stripe, mock, …)

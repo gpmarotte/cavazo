@@ -1,5 +1,13 @@
 import { Suspense } from "react";
-import { Box, Button, Container, Group, Text, ThemeIcon } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Container,
+  Group,
+  Image,
+  Text,
+  ThemeIcon,
+} from "@mantine/core";
 import { IconBottle, IconExternalLink } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -7,6 +15,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { Link } from "@/i18n/navigation";
+import { getBrandName, getStoreSettings } from "@/lib/store";
 
 import classes from "./AdminHeader.module.css";
 
@@ -18,6 +27,8 @@ import classes from "./AdminHeader.module.css";
 export async function AdminHeader() {
   const locale = await getLocale();
   const t = await getTranslations("AdminChrome");
+  const brandName = await getBrandName();
+  const settings = await getStoreSettings();
 
   return (
     <header className={classes.root}>
@@ -25,11 +36,21 @@ export async function AdminHeader() {
         <div className={classes.inner}>
           <Group gap="sm" wrap="nowrap">
             <Link href="/admin" aria-label={t("homeLabel")} className={classes.brand}>
-              <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
-                <IconBottle size={18} />
-              </ThemeIcon>
+              {settings?.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  alt={brandName}
+                  h={32}
+                  w="auto"
+                  fit="contain"
+                />
+              ) : (
+                <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
+                  <IconBottle size={18} />
+                </ThemeIcon>
+              )}
               <Text component="span" fw={700} fz={22} className={classes.brandText}>
-                Cavazo
+                {brandName}
               </Text>
             </Link>
             <Text component="span" size="xs" fw={600} className={classes.role}>

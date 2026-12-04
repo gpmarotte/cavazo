@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
@@ -9,11 +9,23 @@ import "../globals.css";
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { applyTextOverrides, getTextOverride } from "@/i18n/merge-messages";
 import { routing } from "@/i18n/routing";
-import { getCurrentStore, getStoreBaseUrl } from "@/lib/store";
-import { theme } from "@/theme/mantine";
+import {
+  getCurrentStore,
+  getStoreBaseUrl,
+  getStoreSettings,
+} from "@/lib/store";
+import {
+  DEFAULT_PRIMARY_COLOR,
+  getStoreTheme,
+  normalizeHexColor,
+} from "@/theme/mantine";
 
 import classes from "./layout.module.css";
+
+// Branding is request-scoped, so the shared shell cannot be prerendered.
+export const instant = false;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -32,13 +44,22 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  const title = t("siteTitle");
-  const description = t("siteDescription");
+  const [store, settings] = await Promise.all([
+    getCurrentStore(),
+    getStoreSettings(),
+  ]);
+  const brandName = settings?.brandName?.trim() || store?.name || "Cavazo";
 
-  // The store's custom domain (or the current subdomain / host) is the
-  // canonical base for absolute URLs in metadata.
-  const store = await getCurrentStore();
-  const brandName = store?.name ?? "Cavazo";
+  const title =
+    getTextOverride(settings?.textOverrides, locale, "Metadata", "siteTitle") ??
+    t("siteTitle");
+  const description =
+    getTextOverride(
+      settings?.textOverrides,
+      locale,
+      "Metadata",
+      "siteDescription"
+    ) ?? t("siteDescription");
 
   let metadataBase: URL;
   try {
@@ -51,6 +72,7 @@ export async function generateMetadata({
     metadataBase,
     title,
     description,
+    icons: settings?.faviconUrl ? { icon: settings.faviconUrl } : undefined,
     openGraph: {
       type: "website",
       siteName: brandName,
@@ -73,15 +95,27 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   }
 
   const tHeader = await getTranslations({ locale, namespace: "Header" });
+  const settings = await getStoreSettings();
+  const storeTheme = getStoreTheme(settings);
+
+  const baseMessages = await getMessages();
+  const messages = settings?.textOverrides
+    ? applyTextOverrides(baseMessages, settings.textOverrides, locale)
+    : baseMessages;
+
+  const primary =
+    normalizeHexColor(settings?.primaryColor) ?? DEFAULT_PRIMARY_COLOR;
+  const secondary = normalizeHexColor(settings?.secondaryColor) ?? primary;
 
   return (
     <html lang={locale} {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript defaultColorScheme="light" />
+        <style>{`:root{--brand-primary:${primary};--brand-secondary:${secondary};}`}</style>
       </head>
       <body>
-        <NextIntlClientProvider>
-          <MantineProvider theme={theme} defaultColorScheme="light">
+        <NextIntlClientProvider messages={messages}>
+          <MantineProvider theme={storeTheme} defaultColorScheme="light">
             <Notifications />
             <CartProvider>
               <a href="#main" className={classes.skipLink}>

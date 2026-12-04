@@ -196,6 +196,7 @@ export async function createStore(
             emailVerifiedAt: new Date(),
           },
         },
+        settings: { create: {} },
       },
       select: { id: true },
     });
