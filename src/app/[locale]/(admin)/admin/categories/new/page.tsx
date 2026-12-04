@@ -19,7 +19,7 @@ export async function generateMetadata({
 export const instant = false;
 
 export default async function NewCategoryPage() {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const categories = await getAdminCategories();
   const parentOptions = buildCategorySelectOptions(categories);
   const t = await getTranslations("AdminCategoryPage");

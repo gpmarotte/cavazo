@@ -115,7 +115,7 @@ export async function updateOrderStatus(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await getCurrentUser();
   const store = await getCurrentStore();
-  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 

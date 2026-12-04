@@ -42,7 +42,7 @@ export async function generateMetadata({
 export const instant = false;
 
 export default async function AdminCategoriesPage() {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const [categories, attributeSchemas] = await Promise.all([
     getAdminCategoryList(),
     getAdminAttributeSchemaMap(),

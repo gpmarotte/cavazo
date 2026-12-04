@@ -40,11 +40,11 @@ export async function updateUserRole(
 ): Promise<UserActionResult> {
   const actor = await getCurrentUser();
   const store = await getCurrentStore();
-  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
+  if (actor?.role !== "STORE_ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
-  if (role !== "ADMIN" && role !== "CUSTOMER") {
+  if (role !== "STORE_ADMIN" && role !== "CUSTOMER") {
     return { ok: false, error: "invalidRole" };
   }
 
@@ -65,9 +65,9 @@ export async function updateUserRole(
     return { ok: true };
   }
 
-  if (target.role === "ADMIN" && role === "CUSTOMER") {
+  if (target.role === "STORE_ADMIN" && role === "CUSTOMER") {
     const adminCount = await prisma.user.count({
-      where: { role: "ADMIN", storeId: store.id },
+      where: { role: "STORE_ADMIN", storeId: store.id },
     });
     if (adminCount <= 1) {
       return { ok: false, error: "lastAdmin" };
@@ -84,7 +84,7 @@ export async function updateUserRole(
 export async function deleteUser(userId: string): Promise<UserActionResult> {
   const actor = await getCurrentUser();
   const store = await getCurrentStore();
-  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
+  if (actor?.role !== "STORE_ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -118,7 +118,7 @@ export async function updateUser(
 ): Promise<UserActionResult> {
   const actor = await getCurrentUser();
   const store = await getCurrentStore();
-  if (actor?.role !== "ADMIN" || !store || actor.storeId !== store.id) {
+  if (actor?.role !== "STORE_ADMIN" || !store || actor.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -146,7 +146,7 @@ export async function updateUser(
       fieldErrors: { email: "invalidEmail" },
     };
   }
-  if (input.role !== "ADMIN" && input.role !== "CUSTOMER") {
+  if (input.role !== "STORE_ADMIN" && input.role !== "CUSTOMER") {
     return { ok: false, error: "invalidRole" };
   }
 
@@ -168,9 +168,9 @@ export async function updateUser(
     return { ok: false, error: "cannotChangeOwnRole" };
   }
 
-  if (target.role === "ADMIN" && input.role === "CUSTOMER") {
+  if (target.role === "STORE_ADMIN" && input.role === "CUSTOMER") {
     const adminCount = await prisma.user.count({
-      where: { role: "ADMIN", storeId: store.id },
+      where: { role: "STORE_ADMIN", storeId: store.id },
     });
     if (adminCount <= 1) {
       return { ok: false, error: "lastAdmin" };

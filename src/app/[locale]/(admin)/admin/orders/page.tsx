@@ -48,7 +48,7 @@ function first(value: string | string[] | undefined) {
 export default async function AdminOrdersPage(
   props: PageProps<"/[locale]/admin/orders">
 ) {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const locale = await getLocale();
   const t = await getTranslations("AdminOrders");
   const tOrders = await getTranslations("Orders");

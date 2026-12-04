@@ -50,6 +50,16 @@ function isLoopback(hostname: string): boolean {
 }
 
 /**
+ * True for hosts that serve the platform itself (the bare root domain or
+ * localhost), where the SaaS operator signs in. Store subdomains and custom
+ * domains are not platform hosts.
+ */
+export function isPlatformHostName(host: string | null | undefined): boolean {
+  const hostname = normalizeHost(host);
+  return !hostname || hostname === ROOT_DOMAIN || isLoopback(hostname);
+}
+
+/**
  * Returns the tenant slug encoded in the host, or `null` when the host is the
  * bare root domain / not a known subdomain convention. Supports the configured
  * root domain plus `.localhost` and `.lvh.me` for local development.

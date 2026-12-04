@@ -3,13 +3,25 @@
 import { compare } from "bcryptjs";
 import { redirect } from "next/navigation";
 
+import type { Role } from "@/generated/prisma/enums";
+
 import { prisma } from "./prisma";
 import { createSession, deleteSession } from "./session";
-import { getCurrentStore } from "./store";
+import { getCurrentStore, isPlatformRequest } from "./store";
 
 export type LoginState = {
   error?: string;
 };
+
+function homeForRole(role: Role): string {
+  if (role === "PLATFORM_ADMIN") {
+    return "/platform";
+  }
+  if (role === "STORE_ADMIN") {
+    return "/admin";
+  }
+  return "/";
+}
 
 /**
  * Credentials login. Verifies email + password against the database and, on
@@ -33,9 +45,17 @@ export async function login(
     return { error: "invalidCredentials" };
   }
 
-  const user = await prisma.user.findFirst({
-    where: { email, storeId: store.id },
-  });
+  // On the platform host (root domain / localhost), prefer the operator account
+  // (no store); otherwise fall back to the store-scoped account.
+  const platformHost = await isPlatformRequest();
+  let user = platformHost
+    ? await prisma.user.findFirst({ where: { email, storeId: null } })
+    : null;
+  if (!user) {
+    user = await prisma.user.findFirst({
+      where: { email, storeId: store.id },
+    });
+  }
 
   // Return the same message for a missing user and a wrong password so the
   // response does not reveal whether an email is registered.
@@ -57,7 +77,7 @@ export async function login(
     storeId: user.storeId,
   });
 
-  redirect(user.role === "ADMIN" ? "/admin" : "/");
+  redirect(homeForRole(user.role));
 }
 
 /**

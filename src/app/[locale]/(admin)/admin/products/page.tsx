@@ -42,7 +42,7 @@ function first(value: string | string[] | undefined) {
 export default async function AdminProductsPage(
   props: PageProps<"/[locale]/admin/products">
 ) {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const locale = await getLocale();
   const t = await getTranslations("AdminProducts");
   const products = await getAdminProducts();

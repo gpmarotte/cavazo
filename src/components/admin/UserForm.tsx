@@ -24,7 +24,7 @@ import { updateUser, type UserInput } from "@/lib/user-actions";
 
 import adminClasses from "./admin.module.css";
 
-const ROLES: Role[] = ["CUSTOMER", "ADMIN"];
+const ROLES: Role[] = ["CUSTOMER", "STORE_ADMIN"];
 const MAX_NAME_LENGTH = 100;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -149,7 +149,7 @@ export function UserForm({
             description={isSelf ? t("selfRoleNotice") : t("roleDescription")}
             data={ROLES.map((role) => ({
               value: role,
-              label: t(role === "ADMIN" ? "roleAdmin" : "roleCustomer"),
+              label: t(role === "STORE_ADMIN" ? "roleAdmin" : "roleCustomer"),
             }))}
             allowDeselect={false}
             disabled={isSelf}

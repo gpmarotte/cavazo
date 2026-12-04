@@ -340,6 +340,37 @@ Tenant resolution moved from the hardcoded default store to the request host.
 - **Still deferred**: DNS / Vercel custom-domain provisioning (M15); this
   milestone resolves hosts that already exist in DNS and in the `Store` table.
 
+### 15. Platform admin + store onboarding (M12)
+
+- **Roles**: the `Role` enum is now `PLATFORM_ADMIN | STORE_ADMIN | CUSTOMER`.
+  A migration rewrites the enum (`ADMIN` → `STORE_ADMIN`) transactionally.
+  Platform admins have `storeId = null`; store admins and customers always
+  belong to a store.
+- **Login**: on a platform host (root domain or localhost) `login` tries the
+  operator account (`storeId: null`) first, then falls back to the store-scoped
+  account; otherwise it only matches the current store. Redirects by role:
+  platform → `/platform`, store admin → `/admin`, customer → `/`.
+- **Guards**: new `requirePlatformAdmin()`. The Proxy now protects `/platform/*`
+  (PLATFORM_ADMIN) in addition to `/admin/*` (STORE_ADMIN). The inactive-store
+  subscription gate exempts `/platform` so an operator can manage a suspended
+  store.
+- **Console** at `/[locale]/(platform)/platform`:
+  - dashboard KPIs (`getPlatformStats`),
+  - store list with search / status filter (`getStoresList`),
+  - store detail (`getStoreDetail`) with rename, plan, status, reset-owner-
+    password, and delete controls,
+  - create-store onboarding (store + subdomain + `STORE_ADMIN` owner in one
+    transaction; status `TRIAL`), plus a plans settings page.
+
+  Reads live in `src/lib/platform.ts` (intentionally spans tenants); mutations in
+  `src/lib/platform-actions.ts`. Every action re-verifies PLATFORM_ADMIN and
+  calls `clearStoreCache()` when the host mapping could change.
+- **Seed**: adds `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` (defaults
+  `owner@cavazo.app` / `platformGalo0014`); the store admin is now `STORE_ADMIN`.
+- **Deferred**: impersonation ("log in as store admin") is not implemented —
+  session cookies are host-scoped, so cross-domain impersonation needs a
+  separate magic-link flow. Operators can reset the owner password instead.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
@@ -375,3 +406,4 @@ Tenant resolution moved from the hardcoded default store to the request host.
 | `APP_URL` | Absolute base URL for links in emails |
 | `DEFAULT_STORE_SLUG` / `DEFAULT_STORE_NAME` | Store served until domain-based resolution lands (default `cavazo` / `Cavazo`) |
 | `ROOT_DOMAIN` | Base domain for subdomain tenancy (default `cavazo.app`) |
+| `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` | Seed platform operator (no store) |

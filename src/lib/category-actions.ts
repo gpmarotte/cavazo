@@ -207,7 +207,7 @@ function revalidateCategories(categoryId?: string) {
 export async function createCategory(input: CategoryInput): Promise<ActionResult> {
   const user = await getCurrentUser();
   const store = await getCurrentStore();
-  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -264,7 +264,7 @@ export async function updateCategory(
 ): Promise<ActionResult> {
   const user = await getCurrentUser();
   const store = await getCurrentStore();
-  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 
@@ -347,7 +347,7 @@ export async function updateCategory(
 export async function deleteCategory(id: string): Promise<ActionResult> {
   const user = await getCurrentUser();
   const store = await getCurrentStore();
-  if (user?.role !== "ADMIN" || !store || user.storeId !== store.id) {
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
     return { ok: false, error: "unauthorized" };
   }
 

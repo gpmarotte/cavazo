@@ -23,7 +23,7 @@ export const instant = false;
 export default async function EditUserPage(
   props: PageProps<"/[locale]/admin/users/[id]">
 ) {
-  const me = await requireRole("ADMIN");
+  const me = await requireRole("STORE_ADMIN");
   const { id } = await props.params;
   const user = await getAdminUser(id);
 

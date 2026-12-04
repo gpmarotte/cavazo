@@ -31,7 +31,7 @@ export const instant = false;
 export default async function AdminOrderDetailPage(
   props: PageProps<"/[locale]/admin/orders/[id]">
 ) {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const { id } = await props.params;
   const order = await getAdminOrder(id);
 

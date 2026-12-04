@@ -30,7 +30,7 @@ export const instant = false;
 export default async function EditCategoryPage(
   props: PageProps<"/[locale]/admin/categories/[id]">
 ) {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const { id } = await props.params;
 
   const [category, categories, attributes, attributeUsage] = await Promise.all([

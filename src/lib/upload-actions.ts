@@ -21,7 +21,7 @@ export async function requestImageUpload(
   contentType: string
 ): Promise<ImageUploadRequest> {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  if (user?.role !== "STORE_ADMIN") {
     return { ok: false, error: "unauthorized" };
   }
 

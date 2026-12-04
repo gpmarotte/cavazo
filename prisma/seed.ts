@@ -36,18 +36,51 @@ async function seedAdmin(storeId: string) {
 
   const admin = await prisma.user.upsert({
     where: { storeId_email: { storeId, email } },
-    update: { role: "ADMIN" },
+    update: { role: "STORE_ADMIN" },
     create: {
       email,
       name: "Administrator",
       passwordHash,
-      role: "ADMIN",
+      role: "STORE_ADMIN",
       storeId,
       emailVerifiedAt: new Date(),
     },
   });
 
-  console.log(`Seeded admin user: ${admin.email} (${admin.role})`);
+  console.log(`Seeded store admin user: ${admin.email} (${admin.role})`);
+}
+
+/**
+ * The SaaS operator. Lives outside any tenant (`storeId: null`) and signs in on
+ * the platform host to manage stores.
+ */
+async function seedPlatformAdmin() {
+  const email = process.env.PLATFORM_ADMIN_EMAIL ?? "owner@cavazo.app";
+  const password = process.env.PLATFORM_ADMIN_PASSWORD ?? "platformGalo0014";
+  const passwordHash = await hash(password, 12);
+
+  const existing = await prisma.user.findFirst({
+    where: { email, storeId: null },
+    select: { id: true },
+  });
+
+  const admin = existing
+    ? await prisma.user.update({
+        where: { id: existing.id },
+        data: { role: "PLATFORM_ADMIN", passwordHash },
+      })
+    : await prisma.user.create({
+        data: {
+          email,
+          name: "Platform Owner",
+          passwordHash,
+          role: "PLATFORM_ADMIN",
+          storeId: null,
+          emailVerifiedAt: new Date(),
+        },
+      });
+
+  console.log(`Seeded platform admin user: ${admin.email} (${admin.role})`);
 }
 
 async function seedCustomer(storeId: string) {
@@ -279,6 +312,7 @@ async function seedProducts(storeId: string) {
 
 async function main() {
   const store = await seedStore();
+  await seedPlatformAdmin();
   await seedAdmin(store.id);
   await seedCustomer(store.id);
   await seedCategories(store.id);

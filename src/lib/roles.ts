@@ -41,3 +41,15 @@ export async function requireRole(role: Role) {
   }
   return user;
 }
+
+/**
+ * Requires the SaaS operator (a user with no store). Redirects to `/login` when
+ * unauthenticated and to `/` when signed in as a store user.
+ */
+export async function requirePlatformAdmin() {
+  const user = await requireAuth();
+  if (user.role !== "PLATFORM_ADMIN") {
+    redirect("/");
+  }
+  return user;
+}

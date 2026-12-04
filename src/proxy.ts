@@ -23,12 +23,14 @@ import { normalizeHost, resolveStoreForHost } from "@/lib/tenancy";
  *   - Public:   `/`, `/login`, `/signup`, `/signup/verify`, `/catalog`,
  *               `/catalog/[id]`, `/subscription`
  *   - Customer: `/cart`, `/orders`, `/orders/[id]`   (role: CUSTOMER)
- *   - Admin:    `/admin`, `/admin/products`, ...     (role: ADMIN)
+ *   - Admin:    `/admin`, `/admin/products`, ...     (role: STORE_ADMIN)
+ *   - Platform: `/platform`, `/platform/stores`, ... (role: PLATFORM_ADMIN)
  */
 
 const handleI18nRouting = createMiddleware(routing);
 
 const ADMIN_PREFIX = "/admin";
+const PLATFORM_PREFIX = "/platform";
 const CUSTOMER_PREFIXES = ["/cart", "/orders"];
 const SUBSCRIPTION_PATH = "/subscription";
 
@@ -71,11 +73,13 @@ export async function proxy(request: NextRequest) {
     console.error("[proxy] Failed to resolve store:", error);
   }
 
-  // Suspended / past-due stores only see the subscription page.
+  // Suspended / past-due stores only see the subscription page. The platform
+  // console stays reachable so the operator can manage an inactive store.
   if (
     store &&
     (store.status === "SUSPENDED" || store.status === "PAST_DUE") &&
-    !matchesPrefix(path, SUBSCRIPTION_PATH)
+    !matchesPrefix(path, SUBSCRIPTION_PATH) &&
+    !matchesPrefix(path, PLATFORM_PREFIX)
   ) {
     return NextResponse.redirect(localized(SUBSCRIPTION_PATH));
   }
@@ -87,16 +91,27 @@ export async function proxy(request: NextRequest) {
     store && session?.storeId && session.storeId !== store.id ? null : session;
 
   const isAdminRoute = matchesPrefix(path, ADMIN_PREFIX);
+  const isPlatformRoute = matchesPrefix(path, PLATFORM_PREFIX);
   const isCustomerRoute = CUSTOMER_PREFIXES.some((prefix) =>
     matchesPrefix(path, prefix)
   );
 
-  // Admin area: requires an authenticated ADMIN.
+  // Admin area: requires an authenticated store admin.
   if (isAdminRoute) {
     if (!effectiveSession?.userId) {
       return NextResponse.redirect(localized("/login"));
     }
-    if (effectiveSession.role !== "ADMIN") {
+    if (effectiveSession.role !== "STORE_ADMIN") {
+      return NextResponse.redirect(localized("/"));
+    }
+  }
+
+  // Platform console: requires the SaaS operator (a user with no store).
+  if (isPlatformRoute) {
+    if (!effectiveSession?.userId) {
+      return NextResponse.redirect(localized("/login"));
+    }
+    if (effectiveSession.role !== "PLATFORM_ADMIN") {
       return NextResponse.redirect(localized("/"));
     }
   }
@@ -110,9 +125,13 @@ export async function proxy(request: NextRequest) {
   // verification landing page stays reachable: the link may have been opened
   // on a device that is already signed in.
   if ((path === "/login" || path === "/signup") && effectiveSession?.userId) {
-    return NextResponse.redirect(
-      localized(effectiveSession.role === "ADMIN" ? "/admin" : "/")
-    );
+    const home =
+      effectiveSession.role === "PLATFORM_ADMIN"
+        ? "/platform"
+        : effectiveSession.role === "STORE_ADMIN"
+          ? "/admin"
+          : "/";
+    return NextResponse.redirect(localized(home));
   }
 
   return i18nResponse;

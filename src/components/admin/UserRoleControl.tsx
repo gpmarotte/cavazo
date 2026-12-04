@@ -9,7 +9,7 @@ import type { Role } from "@/generated/prisma/enums";
 import { useRouter } from "@/i18n/navigation";
 import { updateUserRole } from "@/lib/user-actions";
 
-const ROLES: Role[] = ["CUSTOMER", "ADMIN"];
+const ROLES: Role[] = ["CUSTOMER", "STORE_ADMIN"];
 
 /**
  * Role switcher for a single account. Changing the value persists it
@@ -48,7 +48,7 @@ export function UserRoleControl({
         title: t("roleUpdatedTitle"),
         message: t("roleUpdatedMessage", {
           email,
-          role: t(role === "ADMIN" ? "roleAdmin" : "roleCustomer"),
+          role: t(role === "STORE_ADMIN" ? "roleAdmin" : "roleCustomer"),
         }),
       });
       router.refresh();
@@ -67,7 +67,7 @@ export function UserRoleControl({
       aria-label={t("changeRole", { email })}
       data={ROLES.map((role) => ({
         value: role,
-        label: t(role === "ADMIN" ? "roleAdmin" : "roleCustomer"),
+        label: t(role === "STORE_ADMIN" ? "roleAdmin" : "roleCustomer"),
       }))}
       value={value}
       onChange={handle}

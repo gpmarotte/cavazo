@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin"
 
 /**
  * Admin area shell: its own back-office header and secondary navigation below
- * it. Individual pages perform their own `requireRole("ADMIN")` guard close to
+ * it. Individual pages perform their own `requireRole("STORE_ADMIN")` guard close to
  * the data; this layout stays presentational so it can remain part of the
  * static shell.
  */

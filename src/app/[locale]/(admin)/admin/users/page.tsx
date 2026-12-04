@@ -38,15 +38,15 @@ export async function generateMetadata({
 export const instant = false;
 
 export default async function AdminUsersPage() {
-  const me = await requireRole("ADMIN");
+  const me = await requireRole("STORE_ADMIN");
   const locale = await getLocale();
   const t = await getTranslations("AdminUsers");
   const format = await getFormatter();
   const users = await getAdminUsers();
 
-  const adminCount = users.filter((user) => user.role === "ADMIN").length;
+  const adminCount = users.filter((user) => user.role === "STORE_ADMIN").length;
   const roleLabel = (role: Role) =>
-    t(role === "ADMIN" ? "roleAdmin" : "roleCustomer");
+    t(role === "STORE_ADMIN" ? "roleAdmin" : "roleCustomer");
 
   return (
     <Stack gap="lg" py="lg">

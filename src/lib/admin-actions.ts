@@ -87,7 +87,7 @@ function buildData(input: ProductInput) {
  */
 async function resolveAdminStore() {
   const user = await getCurrentUser();
-  if (user?.role !== "ADMIN") {
+  if (user?.role !== "STORE_ADMIN") {
     return null;
   }
   const store = await getCurrentStore();

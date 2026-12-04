@@ -30,7 +30,7 @@ export const instant = false;
 export default async function EditProductPage(
   props: PageProps<"/[locale]/admin/products/[id]">
 ) {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const { id } = await props.params;
 
   const [product, categories, attributeSchemas] = await Promise.all([

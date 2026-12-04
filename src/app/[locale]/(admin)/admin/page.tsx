@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
 export const instant = false;
 
 export default async function AdminDashboardPage() {
-  await requireRole("ADMIN");
+  await requireRole("STORE_ADMIN");
   const locale = await getLocale();
   const t = await getTranslations("AdminDashboard");
   const format = await getFormatter();

@@ -9,6 +9,7 @@ import type { Store } from "@/generated/prisma/client";
 import {
   DEFAULT_STORE_SLUG,
   ROOT_DOMAIN,
+  isPlatformHostName,
   resolveStoreForHost,
 } from "./tenancy";
 
@@ -61,6 +62,18 @@ export const getCurrentStore = cache(async (): Promise<Store | null> => {
 
   return resolveStoreForHost(host, { storeId, storeSlug });
 });
+
+/**
+ * True when the current request is on a platform host (root domain or
+ * localhost). Used by login to allow the platform operator to sign in.
+ */
+export async function isPlatformRequest(): Promise<boolean> {
+  const requestHeaders = await headers();
+  const host =
+    firstHeader(requestHeaders.get("x-forwarded-host")) ??
+    firstHeader(requestHeaders.get("host"));
+  return isPlatformHostName(host);
+}
 
 /**
  * Like `getCurrentStore`, but throws when no store is configured. Intended for

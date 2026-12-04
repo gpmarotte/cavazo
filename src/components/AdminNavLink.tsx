@@ -17,7 +17,7 @@ interface AdminNavLinkProps {
 export async function AdminNavLink({ mobile = false }: AdminNavLinkProps) {
   const session = await getSession();
 
-  if (session?.role !== "ADMIN") {
+  if (session?.role !== "STORE_ADMIN") {
     return null;
   }
 
