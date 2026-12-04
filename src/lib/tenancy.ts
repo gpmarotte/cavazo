@@ -19,7 +19,16 @@ export const DEFAULT_STORE_SLUG =
   process.env.DEFAULT_STORE_SLUG?.trim() || "cavazo";
 
 const CACHE_TTL_MS = 60_000;
-const cache = new Map<string, { store: Store | null; expiresAt: number }>();
+
+// Kept on the global object so every Next.js server bundle (pages, route
+// handlers, server actions) shares one cache instance — otherwise
+// `clearStoreCache()` in an action would not invalidate a page bundle's copy.
+const globalStoreCache = globalThis as unknown as {
+  __cavazoStoreCache?: Map<string, { store: Store | null; expiresAt: number }>;
+};
+const cache =
+  globalStoreCache.__cavazoStoreCache ??
+  (globalStoreCache.__cavazoStoreCache = new Map());
 
 export type StoreOverrides = {
   storeId?: string | null;
@@ -95,8 +104,12 @@ async function queryStore(
     return null;
   }
 
-  // Custom domain wins over subdomain interpretation.
-  const byDomain = await prisma.store.findUnique({ where: { domain: hostname } });
+  // Custom domain wins over subdomain interpretation, but only once the
+  // provider has verified DNS/SSL (a pending mapping must not take over the
+  // host yet).
+  const byDomain = await prisma.store.findFirst({
+    where: { domain: hostname, domainStatus: "VERIFIED" },
+  });
   if (byDomain) {
     return byDomain;
   }

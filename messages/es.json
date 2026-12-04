@@ -25,6 +25,7 @@
     "adminUsers": "Usuarios — Cavazo Admin",
     "adminEditUser": "Editar usuario — Cavazo Admin",
     "adminBilling": "Facturación — Cavazo Admin",
+    "adminDomains": "Dominio — Cavazo Admin",
     "adminSettings": "Marca — Cavazo Admin",
     "platformBilling": "Facturación — Cavazo Plataforma",
     "platformStoreBilling": "Facturación de la tienda — Cavazo Plataforma"
@@ -216,6 +217,7 @@
     "navOrders": "Pedidos",
     "navUsers": "Usuarios",
     "navBilling": "Facturación",
+    "navDomains": "Dominio",
     "navSettings": "Ajustes"
   },
   "AdminChrome": {
@@ -612,7 +614,13 @@
     "planLimitProducts": "Has alcanzado el límite de productos de tu plan. Mejora el plan para añadir más.",
     "planLimitSeats": "Has alcanzado el límite de cuentas de personal de tu plan. Mejora el plan para añadir más.",
     "storeInactive": "Esta tienda está inactiva. Actualiza la facturación para continuar.",
-    "invalidColor": "Introduce un color hex válido."
+    "invalidColor": "Introduce un color hex válido.",
+    "invalidDomain": "Introduce un dominio válido, como tienda.ejemplo.com.",
+    "domainTaken": "Ese dominio ya está conectado a otra tienda.",
+    "domainNotConfigured": "El aprovisionamiento de dominios no está configurado en este despliegue.",
+    "customDomainRequiresPro": "Los dominios propios están disponibles en el plan Pro.",
+    "domainFailed": "El proveedor de dominios no pudo completar la solicitud. Inténtalo de nuevo.",
+    "noDomain": "Esta tienda no tiene un dominio propio."
   },
   "CatalogRow": {
     "add": "Agregar",
@@ -667,6 +675,7 @@
       "noOwner": "Sin cuenta de dueño",
       "subdomain": "Subdominio",
       "customDomain": "Dominio personalizado",
+      "domainStatus": "Estado del dominio",
       "none": "Ninguno",
       "plan": "Plan",
       "status": "Estado",
@@ -733,6 +742,12 @@
       "PAST_DUE": "Pago vencido",
       "SUSPENDED": "Suspendida"
     },
+    "domainStatus": {
+      "NONE": "Sin conectar",
+      "PENDING": "Pendiente de verificación",
+      "VERIFIED": "Verificado",
+      "ERROR": "Error"
+    },
     "plan": {
       "FREE": "Gratis",
       "PRO": "Pro"
@@ -775,6 +790,50 @@
     "savedMessage": "Tu tienda se ha actualizado.",
     "saveFailedTitle": "No se pudo guardar la marca"
   },
+  "Domain": {
+    "title": "Dominio",
+    "subtitle": "Sirve esta tienda desde tu propio dominio.",
+    "currentTitle": "Dominio actual",
+    "currentDescription": "La tienda siempre está disponible en su dirección por defecto. Un dominio propio la sustituye una vez verificado.",
+    "defaultTitle": "Dirección por defecto",
+    "customDomain": "Dominio propio",
+    "connectTitle": "Conectar un dominio",
+    "connectHelp": "Introduce un dominio que poseas, como tienda.ejemplo.com. Mostramos los registros DNS que debes añadir y después lo verificas.",
+    "domainLabel": "Dominio propio",
+    "domainPlaceholder": "tienda.ejemplo.com",
+    "connect": "Conectar dominio",
+    "verify": "Verificar DNS",
+    "remove": "Quitar dominio",
+    "removeConfirmTitle": "Quitar dominio",
+    "removeConfirm": "¿Quitar {domain} de esta tienda? Los visitantes volverán a usar la dirección por defecto.",
+    "cancel": "Cancelar",
+    "dnsTitle": "Registros DNS",
+    "dnsHelp": "Añade estos registros en tu proveedor de dominio y luego pulsa verificar.",
+    "dnsType": "Tipo",
+    "dnsName": "Nombre",
+    "dnsValue": "Valor",
+    "pendingTitle": "Esperando DNS y SSL",
+    "pendingBody": "Hemos reservado el dominio. Añade los registros de abajo; el SSL se activa tras la verificación.",
+    "proTitle": "Los dominios propios son una función Pro",
+    "proBody": "Mejora tu plan para servir la tienda desde tu propio dominio.",
+    "upgrade": "Ver planes",
+    "notConfigured": "El aprovisionamiento de dominios no está configurado en este despliegue. Contacta con soporte.",
+    "connectedTitle": "Dominio conectado",
+    "connectedMessage": "Añade los registros DNS mostrados y verifica para activar el SSL.",
+    "verifiedTitle": "Dominio verificado",
+    "verifiedMessage": "{domain} ya sirve tu tienda.",
+    "stillPendingTitle": "Aún pendiente",
+    "stillPendingMessage": "El DNS todavía no se ha propagado. Espera unos minutos y vuelve a verificar.",
+    "removeTitle": "Dominio quitado",
+    "removeMessage": "La dirección por defecto vuelve a estar activa.",
+    "failedTitle": "La acción de dominio falló",
+    "status": {
+      "NONE": "Sin conectar",
+      "PENDING": "Pendiente de verificación",
+      "VERIFIED": "Verificado",
+      "ERROR": "Error"
+    }
+  },
   "Billing": {
     "title": "Facturación",
     "subtitle": "Gestiona tu suscripción y tu plan.",
@@ -788,6 +847,10 @@
     "periodEnd": "Se renueva el",
     "noSubscription": "Sin suscripción",
     "none": "—",
+    "trialEnds": "La prueba termina",
+    "trialDaysLeft": "{count, plural, one {queda # día} other {quedan # días}}",
+    "graceTitle": "Pago vencido",
+    "graceBody": "Actualiza la facturación antes del {date} para mantener la tienda en línea.",
     "notConfiguredTitle": "Facturación no configurada",
     "notConfigured": "La facturación en línea no está configurada en este despliegue. Contacta con soporte.",
     "actionsTitle": "Gestionar suscripción",

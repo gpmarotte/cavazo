@@ -63,7 +63,7 @@ export async function GET(request: Request) {
 
   await prisma.store.update({
     where: { id: storeId },
-    data: { status: "ACTIVE", plan },
+    data: { status: "ACTIVE", plan, graceEndsAt: null },
   });
 
   clearStoreCache();

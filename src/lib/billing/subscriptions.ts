@@ -4,6 +4,7 @@ import type { StoreStatus, SubscriptionStatus } from "@/generated/prisma/enums";
 
 import { prisma } from "../prisma";
 import { clearStoreCache } from "../tenancy";
+import { addDays, GRACE_DAYS } from "./plans";
 import type { BillingEvent } from "./types";
 
 /**
@@ -90,11 +91,25 @@ export async function syncSubscription(event: BillingEvent): Promise<void> {
     },
   });
 
+  const nextStatus = storeStatusForSubscription(status);
+
+  // Keep a running grace window instead of extending it on every retry event;
+  // entering PAST_DUE starts the clock, returning to a paid state clears it.
+  const existing = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: { graceEndsAt: true },
+  });
+  const graceEndsAt =
+    nextStatus === "PAST_DUE"
+      ? (existing?.graceEndsAt ?? addDays(new Date(), GRACE_DAYS))
+      : null;
+
   await prisma.store.update({
     where: { id: storeId },
     data: {
-      status: storeStatusForSubscription(status),
+      status: nextStatus,
       plan: planTier,
+      graceEndsAt,
     },
   });
 

@@ -120,6 +120,10 @@ export default async function PlatformStoreDetailPage(
             value={store.domain ?? t("none")}
           />
           <Field
+            label={t("domainStatus")}
+            value={tPlatform(`domainStatus.${store.domainStatus}`)}
+          />
+          <Field
             label={t("created")}
             value={format.dateTime(store.createdAt, { dateStyle: "medium" })}
           />

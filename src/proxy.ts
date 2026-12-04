@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 
 import { routing } from "@/i18n/routing";
 import { decrypt, SESSION_COOKIE } from "@/lib/session";
+import { isStoreBlocked } from "@/lib/store-status";
 import { normalizeHost, resolveStoreForHost } from "@/lib/tenancy";
 
 /**
@@ -73,11 +74,13 @@ export async function proxy(request: NextRequest) {
     console.error("[proxy] Failed to resolve store:", error);
   }
 
-  // Suspended / past-due stores only see the subscription page. The platform
-  // console stays reachable so the operator can manage an inactive store.
+  // Suspended / past-due stores only see the subscription page. A PAST_DUE
+  // store stays available inside its billing grace window; an expired trial is
+  // treated as inactive. The platform console stays reachable so the operator
+  // can manage an inactive store.
   if (
     store &&
-    (store.status === "SUSPENDED" || store.status === "PAST_DUE") &&
+    isStoreBlocked(store) &&
     !matchesPrefix(path, SUBSCRIPTION_PATH) &&
     !matchesPrefix(path, PLATFORM_PREFIX)
   ) {

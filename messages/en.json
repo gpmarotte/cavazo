@@ -25,6 +25,7 @@
     "adminUsers": "Users — Cavazo Admin",
     "adminEditUser": "Edit user — Cavazo Admin",
     "adminBilling": "Billing — Cavazo Admin",
+    "adminDomains": "Domain — Cavazo Admin",
     "adminSettings": "Branding — Cavazo Admin",
     "platformBilling": "Billing — Cavazo Platform",
     "platformStoreBilling": "Store billing — Cavazo Platform"
@@ -216,6 +217,7 @@
     "navOrders": "Orders",
     "navUsers": "Users",
     "navBilling": "Billing",
+    "navDomains": "Domain",
     "navSettings": "Settings"
   },
   "AdminChrome": {
@@ -612,7 +614,13 @@
     "planLimitProducts": "You have reached your plan's product limit. Upgrade to add more.",
     "planLimitSeats": "You have reached your plan's staff account limit. Upgrade to add more.",
     "storeInactive": "This store is inactive. Update billing to continue.",
-    "invalidColor": "Enter a valid hex color."
+    "invalidColor": "Enter a valid hex color.",
+    "invalidDomain": "Enter a valid domain, like shop.example.com.",
+    "domainTaken": "That domain is already connected to another store.",
+    "domainNotConfigured": "Domain provisioning is not configured on this deployment.",
+    "customDomainRequiresPro": "Custom domains are available on the Pro plan.",
+    "domainFailed": "The domain provider could not complete that request. Please try again.",
+    "noDomain": "This store has no custom domain."
   },
   "CatalogRow": {
     "add": "Add",
@@ -667,6 +675,7 @@
       "noOwner": "No owner account",
       "subdomain": "Subdomain",
       "customDomain": "Custom domain",
+      "domainStatus": "Domain status",
       "none": "None",
       "plan": "Plan",
       "status": "Status",
@@ -733,6 +742,12 @@
       "PAST_DUE": "Past due",
       "SUSPENDED": "Suspended"
     },
+    "domainStatus": {
+      "NONE": "Not connected",
+      "PENDING": "Pending verification",
+      "VERIFIED": "Verified",
+      "ERROR": "Error"
+    },
     "plan": {
       "FREE": "Free",
       "PRO": "Pro"
@@ -775,6 +790,50 @@
     "savedMessage": "Your storefront has been updated.",
     "saveFailedTitle": "Could not save branding"
   },
+  "Domain": {
+    "title": "Domain",
+    "subtitle": "Serve this store from your own domain.",
+    "currentTitle": "Current domain",
+    "currentDescription": "Your store is always available at its default address. A custom domain replaces it once verified.",
+    "defaultTitle": "Default address",
+    "customDomain": "Custom domain",
+    "connectTitle": "Connect a domain",
+    "connectHelp": "Enter a domain you own, such as shop.example.com. We show the DNS records to add, then you verify.",
+    "domainLabel": "Custom domain",
+    "domainPlaceholder": "shop.example.com",
+    "connect": "Connect domain",
+    "verify": "Verify DNS",
+    "remove": "Remove domain",
+    "removeConfirmTitle": "Remove domain",
+    "removeConfirm": "Remove {domain} from this store? Visitors will use the default address again.",
+    "cancel": "Cancel",
+    "dnsTitle": "DNS records",
+    "dnsHelp": "Add these records at your domain provider, then click verify.",
+    "dnsType": "Type",
+    "dnsName": "Name",
+    "dnsValue": "Value",
+    "pendingTitle": "Waiting for DNS and SSL",
+    "pendingBody": "We have reserved the domain. Add the records below; SSL activates after verification.",
+    "proTitle": "Custom domains are a Pro feature",
+    "proBody": "Upgrade your plan to serve the store from your own domain.",
+    "upgrade": "View plans",
+    "notConfigured": "Domain provisioning is not configured on this deployment. Contact support.",
+    "connectedTitle": "Domain connected",
+    "connectedMessage": "Add the DNS records shown, then verify to activate SSL.",
+    "verifiedTitle": "Domain verified",
+    "verifiedMessage": "{domain} is now serving your store.",
+    "stillPendingTitle": "Still pending",
+    "stillPendingMessage": "DNS has not propagated yet. Wait a few minutes and verify again.",
+    "removeTitle": "Domain removed",
+    "removeMessage": "The default address is active again.",
+    "failedTitle": "Domain action failed",
+    "status": {
+      "NONE": "Not connected",
+      "PENDING": "Pending verification",
+      "VERIFIED": "Verified",
+      "ERROR": "Error"
+    }
+  },
   "Billing": {
     "title": "Billing",
     "subtitle": "Manage your subscription and plan.",
@@ -788,6 +847,10 @@
     "periodEnd": "Renews on",
     "noSubscription": "No subscription",
     "none": "—",
+    "trialEnds": "Trial ends",
+    "trialDaysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "graceTitle": "Payment past due",
+    "graceBody": "Update billing before {date} to keep the store online.",
     "notConfiguredTitle": "Billing not configured",
     "notConfigured": "Online billing is not configured on this deployment. Contact support.",
     "actionsTitle": "Manage subscription",

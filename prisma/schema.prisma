@@ -40,6 +40,16 @@ enum PlanTier {
   PRO
 }
 
+/// Custom-domain lifecycle. `NONE` = no domain, `PENDING` = added at the host
+/// but DNS/SSL not confirmed, `VERIFIED` = serving that host, `ERROR` = the
+/// provider rejected the mapping.
+enum DomainStatus {
+  NONE
+  PENDING
+  VERIFIED
+  ERROR
+}
+
 enum SubscriptionStatus {
   INCOMPLETE
   ACTIVE
@@ -53,11 +63,20 @@ model Store {
   name      String
   /// Subdomain label, e.g. "acme" for acme.cavazo.app.
   slug      String      @unique
-  /// Custom domain, e.g. "acme.com". Nullable until the paid tier provisions
-  /// one (custom-domain support lands in a later milestone).
+  /// Custom domain, e.g. "acme.com". Only PRO stores may connect one; resolved
+  /// by the Host header once `domainStatus` is VERIFIED.
   domain    String?     @unique
+  /// Custom-domain lifecycle state (see `DomainStatus`).
+  domainStatus DomainStatus @default(NONE)
+  /// Provider DNS verification challenges, e.g. Vercel's TXT record list.
+  domainVerification Json?
+  domainAddedAt DateTime?
   status    StoreStatus @default(TRIAL)
   plan      PlanTier    @default(FREE)
+  /// Trial end for status = TRIAL (null disables trial expiry).
+  trialEndsAt DateTime?
+  /// Grace deadline when status = PAST_DUE; access continues until this passes.
+  graceEndsAt DateTime?
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 

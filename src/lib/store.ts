@@ -121,20 +121,22 @@ export async function requireStore(): Promise<Store> {
   return store;
 }
 
-/** A store can transact only while it is active or on trial. */
-export function isStoreActive(store: Pick<Store, "status">): boolean {
-  return store.status === "ACTIVE" || store.status === "TRIAL";
-}
+/**
+ * Store availability: re-exported from `./store-status` so guards and the proxy
+ * share one rule set.
+ */
+export { isStoreActive, isStoreBlocked } from "./store-status";
 
 /**
  * Absolute base URL for the current store, used for metadata and email links.
- * A custom domain wins (it is the canonical public URL); otherwise the current
- * request host is used (subdomain or localhost), falling back to `APP_URL`.
+ * A verified custom domain wins (it is the canonical public URL); otherwise the
+ * current request host is used (subdomain or localhost), falling back to
+ * `APP_URL`.
  */
 export async function getStoreBaseUrl(): Promise<string> {
   const store = await getCurrentStore();
 
-  if (store?.domain) {
+  if (store?.domain && store.domainStatus === "VERIFIED") {
     return `https://${store.domain}`;
   }
 

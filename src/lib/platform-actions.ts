@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import type { PlanTier } from "@/generated/prisma/enums";
 
 import { getCurrentUser } from "./auth";
+import { addDays, TRIAL_DAYS } from "./billing/plans";
 import { prisma } from "./prisma";
 import { clearStoreCache, DEFAULT_STORE_SLUG } from "./tenancy";
 
@@ -186,6 +187,7 @@ export async function createStore(
         name,
         slug,
         status: "TRIAL",
+        trialEndsAt: addDays(new Date(), TRIAL_DAYS),
         plan,
         users: {
           create: {

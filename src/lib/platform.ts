@@ -1,6 +1,7 @@
 import "server-only";
 
 import type {
+  DomainStatus,
   PlanTier,
   StoreStatus,
   SubscriptionStatus,
@@ -45,6 +46,9 @@ export type PlatformStats = {
 
 export type PlatformStoreDetail = PlatformStoreListItem & {
   categoryCount: number;
+  domainStatus: DomainStatus;
+  trialEndsAt: Date | null;
+  graceEndsAt: Date | null;
 };
 
 const ownerSelect = {
@@ -162,6 +166,9 @@ export async function getStoreDetail(
     name: store.name,
     slug: store.slug,
     domain: store.domain,
+    domainStatus: store.domainStatus,
+    trialEndsAt: store.trialEndsAt,
+    graceEndsAt: store.graceEndsAt,
     status: store.status,
     plan: store.plan,
     createdAt: store.createdAt,

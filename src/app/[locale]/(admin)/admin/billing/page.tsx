@@ -12,7 +12,11 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { getBillingProvider } from "@/lib/billing";
-import { getPlanLimits } from "@/lib/billing/plans";
+import {
+  daysUntil,
+  getPlanLimits,
+  isInGracePeriod,
+} from "@/lib/billing/plans";
 import { getStoreSubscription } from "@/lib/billing/subscriptions";
 import { openPortal, startCheckout } from "@/lib/billing-actions";
 import { requireRole } from "@/lib/roles";
@@ -49,6 +53,9 @@ export default async function AdminBillingPage({
   const checkout = typeof params.checkout === "string" ? params.checkout : null;
   const active =
     subscription?.status === "ACTIVE" || subscription?.status === "TRIALING";
+  const trialDaysLeft =
+    store.status === "TRIAL" ? daysUntil(store.trialEndsAt) : null;
+  const graceActive = isInGracePeriod(store.status, store.graceEndsAt);
 
   return (
     <Stack gap="lg" py="lg">
@@ -75,6 +82,22 @@ export default async function AdminBillingPage({
       {checkout === "cancelled" ? (
         <Alert color="yellow" title={t("cancelledTitle")}>
           {t("checkoutCancelled")}
+        </Alert>
+      ) : null}
+
+      {trialDaysLeft !== null && store.trialEndsAt ? (
+        <Alert color="blue" variant="light" title={t("trialEnds")}>
+          {t("trialDaysLeft", { count: trialDaysLeft })}
+          {" · "}
+          {format.dateTime(store.trialEndsAt, { dateStyle: "medium" })}
+        </Alert>
+      ) : null}
+
+      {graceActive && store.graceEndsAt ? (
+        <Alert color="yellow" variant="light" title={t("graceTitle")}>
+          {t("graceBody", {
+            date: format.dateTime(store.graceEndsAt, { dateStyle: "medium" }),
+          })}
         </Alert>
       ) : null}
 

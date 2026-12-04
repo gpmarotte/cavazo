@@ -444,6 +444,41 @@ Tenant resolution moved from the hardcoded default store to the request host.
   the JSON accepts any key), font selection, a secondary-color UI and a live
   theme preview.
 
+### 18. Custom domains (PRO) + trial/grace (M15)
+
+- **Model**: `Store` gains `domainStatus` (`DomainStatus`), `domainVerification`
+  (provider DNS challenges), `domainAddedAt`, `trialEndsAt` and `graceEndsAt`.
+  A migration marks any pre-existing `domain` as `VERIFIED` so old tenants keep
+  resolving.
+- **Provider abstraction**: `src/lib/domains/` defines the `DomainProvider`
+  contract (`addDomain` / `verifyDomain` / `removeDomain`) with a Vercel REST
+  adapter (`VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID`, optional `VERCEL_TEAM_ID`)
+  and a development mock. `DOMAIN_PROVIDER=vercel|mock` selects; without Vercel
+  credentials development uses the mock (connect → verify succeeds) and
+  production reports “not configured”.
+- **Resolution**: `src/lib/tenancy.ts` only matches a custom domain when
+  `domainStatus = VERIFIED`, so a pending mapping cannot take over a host.
+  `getStoreBaseUrl()` likewise prefers the custom domain only once verified.
+- **Store UI**: new `/admin/domains` (+ nav item) with plan-gated connect form,
+  status badge, DNS challenge table, verify and remove actions;
+  `src/lib/domain-actions.ts` re-validates STORE_ADMIN + store, normalizes input,
+  rejects platform hosts, enforces the PRO `customDomain` limit, handles
+  provider/uniqueness errors, detaches replaced domains and calls
+  `clearStoreCache()`.
+- **Platform console**: store detail shows the domain status and trial/grace
+  deadlines.
+- **Trial/grace**: new stores get `trialEndsAt = now + TRIAL_DAYS` (14);
+  `syncSubscription` sets `graceEndsAt = now + GRACE_DAYS` (7) when entering
+  `PAST_DUE` (preserved across retries, cleared on activation). `isStoreActive`
+  / `isStoreBlocked` (`src/lib/store-status.ts`) are shared by the proxy and
+  server guards: expired trials and grace windows park the store on
+  `/subscription`; billing shows a countdown/grace notice.
+- **Cache**: the host→store cache lives on `globalThis` so `clearStoreCache()`
+  (called from actions) invalidates every server bundle, not just the caller’s.
+- **Deferred**: automatic trial expiry writes (the proxy treats an expired trial
+  as blocked without flipping `status`), grace-period emails, and multi-domain
+  per store.
+
 ## Actual stack vs. plan
 
 | Layer | Plan | Actual |
