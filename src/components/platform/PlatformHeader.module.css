@@ -1,0 +1,54 @@
+.root {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.role {
+  color: var(--mantine-color-wine-7);
+  border: 1px solid var(--mantine-color-wine-2);
+  border-radius: var(--mantine-radius-sm);
+  padding: 1px 6px;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+:global([data-mantine-color-scheme="dark"]) .role {
+  color: var(--mantine-color-wine-3);
+  border-color: var(--mantine-color-wine-8);
+}
+
+@media (max-width: 47.99em) {
+  .viewSiteLabel {
+    display: none;
+  }
+}
+
+/* Keep brand + primary actions on one line: drop the role chip and brand
+   wordmark before the language pair, which is the least-used control. */
+@media (max-width: 29.99em) {
+  .role {
+    display: none;
+  }
+}
+
+@media (max-width: 22.5em) {
+  .brandText {
+    display: none;
+  }
+}

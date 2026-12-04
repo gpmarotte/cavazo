@@ -367,6 +367,13 @@ Tenant resolution moved from the hardcoded default store to the request host.
   calls `clearStoreCache()` when the host mapping could change.
 - **Seed**: adds `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` (defaults
   `owner@cavazo.app` / `platformGalo0014`); the store admin is now `STORE_ADMIN`.
+- **Navigation**: `PlatformNavLink` mirrors `AdminNavLink` — `PLATFORM_ADMIN`
+  sessions get a "Platform" item (desktop nav + mobile drawer) linking to
+  `/platform`; store admins still get "Admin" only.
+- **Chrome**: the platform console renders its own `PlatformHeader` (app name +
+  icon, "Platform" role chip, language/theme toggles, account menu with
+  sign-out, and a "View site" link) inside the platform layout, so every
+  operator page has a logout action.
 - **Deferred**: impersonation ("log in as store admin") is not implemented —
   session cookies are host-scoped, so cross-domain impersonation needs a
   separate magic-link flow. Operators can reset the owner password instead.

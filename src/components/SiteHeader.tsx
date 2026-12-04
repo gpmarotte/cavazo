@@ -21,6 +21,7 @@ import { HeaderNavLink } from "./HeaderNavLink";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileAccountLink } from "./MobileAccountLink";
 import { MobileNav } from "./MobileNav";
+import { PlatformNavLink } from "./PlatformNavLink";
 import classes from "./SiteHeader.module.css";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
@@ -93,6 +94,9 @@ export async function SiteHeader() {
             <Suspense fallback={null}>
               <AdminNavLink />
             </Suspense>
+            <Suspense fallback={null}>
+              <PlatformNavLink />
+            </Suspense>
           </Group>
 
           <Group gap="sm" justify="flex-end" wrap="nowrap">
@@ -147,6 +151,9 @@ export async function SiteHeader() {
               </Button>
               <Suspense fallback={null}>
                 <AdminNavLink mobile />
+              </Suspense>
+              <Suspense fallback={null}>
+                <PlatformNavLink mobile />
               </Suspense>
               <Suspense fallback={null}>
                 <MobileAccountLink />

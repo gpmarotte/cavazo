@@ -33,6 +33,7 @@
     "home": "Home",
     "catalog": "Catalog",
     "admin": "Admin",
+    "platform": "Platform",
     "signIn": "Sign in",
     "signUp": "Sign up",
     "signOut": "Sign out",
@@ -221,6 +222,12 @@
     "role": "Admin",
     "homeLabel": "Cavazo admin home",
     "viewStorefront": "View storefront"
+  },
+  "PlatformChrome": {
+    "appName": "Cavazo",
+    "role": "Platform",
+    "homeLabel": "Cavazo platform home",
+    "viewSite": "View site"
   },
   "AdminDashboard": {
     "title": "Dashboard",

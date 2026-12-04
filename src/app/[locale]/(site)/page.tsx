@@ -35,6 +35,9 @@ import { getBrandName, getStoreSettings } from "@/lib/store";
 
 import classes from "./page.module.css";
 
+// Branding and settings are request-scoped, so the page cannot be prerendered.
+export const instant = false;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]">): Promise<Metadata> {

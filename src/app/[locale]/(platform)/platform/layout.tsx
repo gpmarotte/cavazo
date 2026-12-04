@@ -1,6 +1,7 @@
 import { Container, Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
+import { PlatformHeader } from "@/components/platform/PlatformHeader";
 import { PlatformNav } from "@/components/platform/PlatformNav";
 import { requirePlatformAdmin } from "@/lib/roles";
 
@@ -22,13 +23,16 @@ export default async function PlatformLayout({
   const t = await getTranslations("Platform");
 
   return (
-    <Container size="lg" py="md">
-      <Stack gap="xs" mb="md">
-        <Title order={1}>{t("title")}</Title>
-        <Text c="dimmed">{t("subtitle")}</Text>
-      </Stack>
-      <PlatformNav />
-      {children}
-    </Container>
+    <>
+      <PlatformHeader />
+      <Container size="lg" py="md">
+        <Stack gap="xs" mb="md">
+          <Title order={1}>{t("title")}</Title>
+          <Text c="dimmed">{t("subtitle")}</Text>
+        </Stack>
+        <PlatformNav />
+        {children}
+      </Container>
+    </>
   );
 }
