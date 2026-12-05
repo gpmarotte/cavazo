@@ -14,7 +14,7 @@ import { IconBottle } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
-import { getBrandName, getStoreSettings } from "@/lib/store";
+import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 
 import { AdminNavLink } from "./AdminNavLink";
 import { HeaderNavLink } from "./HeaderNavLink";
@@ -36,6 +36,7 @@ export async function SiteHeader() {
   const t = await getTranslations("Header");
   const brandName = await getBrandName();
   const settings = await getStoreSettings();
+  const showForShops = await isDefaultStore();
 
   const navFallback = (
     <>
@@ -86,11 +87,13 @@ export async function SiteHeader() {
               <HeaderNavLink href="/" label={t("home")} />
               <HeaderNavLink href="/catalog" label={t("catalog")} />
             </Suspense>
-            <a href={`/${locale}#for-shops`} style={{ textDecoration: "none" }}>
-              <Text component="span" size="sm" className={classes.navLink}>
-                {t("forShops")}
-              </Text>
-            </a>
+            {showForShops ? (
+              <a href={`/${locale}#for-shops`} style={{ textDecoration: "none" }}>
+                <Text component="span" size="sm" className={classes.navLink}>
+                  {t("forShops")}
+                </Text>
+              </a>
+            ) : null}
             <Suspense fallback={null}>
               <AdminNavLink />
             </Suspense>
@@ -139,16 +142,18 @@ export async function SiteHeader() {
               >
                 {t("catalog")}
               </Button>
-              <Button
-                component="a"
-                href={`/${locale}#for-shops`}
-                variant="subtle"
-                radius="md"
-                fullWidth
-                justify="flex-start"
-              >
-                {t("forShops")}
-              </Button>
+              {showForShops ? (
+                <Button
+                  component="a"
+                  href={`/${locale}#for-shops`}
+                  variant="subtle"
+                  radius="md"
+                  fullWidth
+                  justify="flex-start"
+                >
+                  {t("forShops")}
+                </Button>
+              ) : null}
               <Suspense fallback={null}>
                 <AdminNavLink mobile />
               </Suspense>

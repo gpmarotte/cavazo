@@ -84,6 +84,15 @@ export const getStoreSettings = cache(
 );
 
 /**
+ * True when the current request resolves to the platform's default store
+ * (`DEFAULT_STORE_SLUG`), as opposed to a customer store.
+ */
+export async function isDefaultStore(): Promise<boolean> {
+  const store = await getCurrentStore();
+  return store?.slug === DEFAULT_STORE_SLUG;
+}
+
+/**
  * The store's display name for chrome/metadata: explicit branding name, else the
  * store name, else the Cavazo default.
  */

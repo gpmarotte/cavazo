@@ -1,5 +1,7 @@
 import { createTheme, type MantineColorsTuple } from "@mantine/core";
 
+import { normalizeStoreFont, storeFontFamily } from "./store-fonts";
+
 /**
  * Cavazo theme.
  *
@@ -140,19 +142,23 @@ export function buildPalette(hex: string): MantineColorsTuple {
 }
 
 /**
- * Returns the theme for a store. Without a custom color it returns the shared
- * default theme (no extra work).
+ * Returns the theme for a store. Without a custom color or font it returns the
+ * shared default theme (no extra work).
  */
 export function getStoreTheme(
-  settings: { primaryColor?: string | null } | null
+  settings: { primaryColor?: string | null; fontFamily?: string | null } | null
 ) {
   const primary = normalizeHexColor(settings?.primaryColor);
-  if (!primary) {
+  const font = normalizeStoreFont(settings?.fontFamily);
+  if (!primary && !font) {
     return theme;
   }
 
+  const fontFamily = font ? storeFontFamily(font) : undefined;
+
   return createTheme({
     ...BASE,
-    colors: { wine: buildPalette(primary) },
+    ...(fontFamily ? { fontFamily, headings: { fontFamily } } : {}),
+    colors: { wine: primary ? buildPalette(primary) : DEFAULT_WINE },
   });
 }

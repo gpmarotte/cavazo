@@ -1,4 +1,5 @@
 .hero {
+  --hero-image: url("/images/landing/hero1.jpg");
   background-color: #1a0d12;
   background-image:
     linear-gradient(
@@ -7,7 +8,7 @@
       rgba(20, 8, 12, 0.74) 48%,
       rgba(20, 8, 12, 0.48) 100%
     ),
-    url("/images/landing/hero1.jpg");
+    var(--hero-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -35,7 +36,7 @@
   .hero {
     background-image:
       linear-gradient(rgba(20, 8, 12, 0.82), rgba(20, 8, 12, 0.82)),
-      url("/images/landing/hero1.jpg");
+      var(--hero-image);
   }
 }
 

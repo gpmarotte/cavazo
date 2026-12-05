@@ -4,10 +4,10 @@ import { useState } from "react";
 import {
   Alert,
   Button,
-  ColorInput,
   Divider,
   Group,
   Paper,
+  Select,
   SimpleGrid,
   Stack,
   Text,
@@ -21,13 +21,20 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
 import { updateStoreSettings } from "@/lib/branding-actions";
+import {
+  STORE_FONT_KEYS,
+  STORE_FONT_LABELS,
+  SYSTEM_FONT,
+} from "@/theme/store-fonts";
 
+import { ColorSwatchPicker } from "./ColorSwatchPicker";
 import { StoreAssetUpload } from "./StoreAssetUpload";
 import adminClasses from "./admin.module.css";
 
 export type BrandingFormValues = {
   brandName: string;
   primaryColor: string;
+  fontFamily: string;
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
@@ -62,6 +69,7 @@ export function BrandingForm({
       brandName: values.brandName,
       primaryColor: values.primaryColor,
       secondaryColor: "",
+      fontFamily: values.fontFamily,
       logoUrl: values.logoUrl,
       faviconUrl: values.faviconUrl,
       heroImageUrl: values.heroImageUrl,
@@ -139,14 +147,6 @@ export function BrandingForm({
             {...form.getInputProps("brandName")}
           />
 
-          <ColorInput
-            label={t("primaryColor")}
-            description={t("primaryColorDescription")}
-            format="hex"
-            key={form.key("primaryColor")}
-            {...form.getInputProps("primaryColor")}
-          />
-
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
             <StoreAssetUpload
               kind="logo"
@@ -170,6 +170,48 @@ export function BrandingForm({
               value={form.values.heroImageUrl}
               onChange={(url) => form.setFieldValue("heroImageUrl", url)}
               previewHeight={90}
+            />
+          </SimpleGrid>
+
+          <Divider />
+
+          <div>
+            <Title order={2} size="h4">
+              {t("sectionTheme")}
+            </Title>
+            <Text className={adminClasses.muted} size="sm">
+              {t("sectionThemeDescription")}
+            </Text>
+          </div>
+
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl" verticalSpacing="lg">
+            <div>
+              <Text fw={600} mb="xs">
+                {t("primaryColor")}
+              </Text>
+              <ColorSwatchPicker
+                value={form.values.primaryColor}
+                onChange={(color) => form.setFieldValue("primaryColor", color)}
+                customLabel={t("customColor")}
+              />
+              <Text className={adminClasses.muted} size="xs" mt="xs">
+                {t("primaryColorDescription")}
+              </Text>
+            </div>
+
+            <Select
+              label={t("font")}
+              description={t("fontDescription")}
+              allowDeselect={false}
+              data={[
+                { value: SYSTEM_FONT, label: t("fontSystem") },
+                ...STORE_FONT_KEYS.map((key) => ({
+                  value: key,
+                  label: STORE_FONT_LABELS[key],
+                })),
+              ]}
+              key={form.key("fontFamily")}
+              {...form.getInputProps("fontFamily")}
             />
           </SimpleGrid>
 

@@ -7,6 +7,7 @@ import {
 } from "@/components/admin/BrandingForm";
 import { requireRole } from "@/lib/roles";
 import { getStoreSettings } from "@/lib/store";
+import { SYSTEM_FONT } from "@/theme/store-fonts";
 
 export const instant = false;
 
@@ -42,6 +43,7 @@ export default async function AdminSettingsPage() {
   const initialValues: BrandingFormValues = {
     brandName: settings?.brandName ?? "",
     primaryColor: settings?.primaryColor ?? "",
+    fontFamily: settings?.fontFamily ?? SYSTEM_FONT,
     logoUrl: settings?.logoUrl ?? "",
     faviconUrl: settings?.faviconUrl ?? "",
     heroImageUrl: settings?.heroImageUrl ?? "",

@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 
 import { Prisma } from "@/generated/prisma/client";
+import {
+  SYSTEM_FONT,
+  isStoreFontKey,
+  normalizeStoreFont,
+} from "@/theme/store-fonts";
 
 import { getCurrentUser } from "./auth";
 import { prisma } from "./prisma";
@@ -22,6 +27,7 @@ export type BrandingInput = {
   brandName: string;
   primaryColor: string;
   secondaryColor: string;
+  fontFamily: string;
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
@@ -109,10 +115,20 @@ export async function updateStoreSettings(
     };
   }
 
+  const fontFamily = input.fontFamily?.trim() ?? "";
+  if (fontFamily && fontFamily !== SYSTEM_FONT && !isStoreFontKey(fontFamily)) {
+    return {
+      ok: false,
+      error: "invalidFont",
+      fieldErrors: { fontFamily: "invalidFont" },
+    };
+  }
+
   const data = {
     brandName: brandName || null,
     primaryColor: primaryColor || null,
     secondaryColor: secondaryColor || null,
+    fontFamily: normalizeStoreFont(fontFamily),
     logoUrl: input.logoUrl?.trim() || null,
     faviconUrl: input.faviconUrl?.trim() || null,
     heroImageUrl: input.heroImageUrl?.trim() || null,

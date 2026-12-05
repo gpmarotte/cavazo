@@ -21,6 +21,7 @@ import {
   getStoreTheme,
   normalizeHexColor,
 } from "@/theme/mantine";
+import { storeFontClassNames } from "@/theme/store-font-files";
 
 import classes from "./layout.module.css";
 
@@ -108,7 +109,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const secondary = normalizeHexColor(settings?.secondaryColor) ?? primary;
 
   return (
-    <html lang={locale} {...mantineHtmlProps}>
+    <html lang={locale} {...mantineHtmlProps} className={storeFontClassNames}>
       <head>
         <ColorSchemeScript defaultColorScheme="light" />
         <style>{`:root{--brand-primary:${primary};--brand-secondary:${secondary};}`}</style>

@@ -31,7 +31,7 @@ import { Link } from "@/i18n/navigation";
 import { getTextOverride } from "@/i18n/merge-messages";
 import { getFeaturedProducts, type CatalogProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
-import { getBrandName, getStoreSettings } from "@/lib/store";
+import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 
 import classes from "./page.module.css";
 
@@ -68,6 +68,7 @@ export default async function Home() {
   const locale = await getLocale();
   const t = await getTranslations("Home");
   const settings = await getStoreSettings();
+  const showForShops = await isDefaultStore();
   const contactEmail = process.env.CONTACT_EMAIL?.trim() || "hello@cavazo.app";
 
   const titleStart =
@@ -93,7 +94,9 @@ export default async function Home() {
         className={classes.hero}
         style={
           settings?.heroImageUrl
-            ? { backgroundImage: `url("${settings.heroImageUrl}")` }
+            ? ({
+                "--hero-image": `url("${settings.heroImageUrl}")`,
+              } as React.CSSProperties)
             : undefined
         }
       >
@@ -129,16 +132,18 @@ export default async function Home() {
               >
                 {t("browse")}
               </Button>
-              <Button
-                component="a"
-                href="#for-shops"
-                size="md"
-                radius="md"
-                variant="white"
-                rightSection={<IconArrowDown size={16} />}
-              >
-                {t("forShops")}
-              </Button>
+              {showForShops ? (
+                <Button
+                  component="a"
+                  href="#for-shops"
+                  size="md"
+                  radius="md"
+                  variant="white"
+                  rightSection={<IconArrowDown size={16} />}
+                >
+                  {t("forShops")}
+                </Button>
+              ) : null}
             </Group>
             <Text size="sm" mt="md" className={classes.muted}>
               {t("browseNoAccount")}
@@ -153,7 +158,9 @@ export default async function Home() {
         </Suspense>
       </Container>
 
-      <ShopBand locale={locale} mailtoHref={mailtoHref} />
+      {showForShops ? (
+        <ShopBand locale={locale} mailtoHref={mailtoHref} />
+      ) : null}
       <SiteFooter />
     </Box>
   );

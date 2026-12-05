@@ -11,7 +11,7 @@ import { IconBottle } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
-import { getBrandName, getStoreSettings } from "@/lib/store";
+import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 
 import classes from "./SiteFooter.module.css";
 
@@ -21,6 +21,7 @@ export async function SiteFooter() {
   const t = await getTranslations("Home");
   const brandName = await getBrandName();
   const settings = await getStoreSettings();
+  const showForShops = await isDefaultStore();
 
   return (
     <Box component="footer" className={classes.footer} py="xl">
@@ -59,14 +60,16 @@ export async function SiteFooter() {
                 {t("footer.catalog")}
               </Text>
             </Link>
-            <a
-              href={`/${locale}#for-shops`}
-              style={{ textDecoration: "none" }}
-            >
-              <Text component="span" size="sm" className={classes.footerLink}>
-                {t("footer.forShops")}
-              </Text>
-            </a>
+            {showForShops ? (
+              <a
+                href={`/${locale}#for-shops`}
+                style={{ textDecoration: "none" }}
+              >
+                <Text component="span" size="sm" className={classes.footerLink}>
+                  {t("footer.forShops")}
+                </Text>
+              </a>
+            ) : null}
             <Link href="/login" style={{ textDecoration: "none" }}>
               <Text component="span" size="sm" className={classes.footerLink}>
                 {t("footer.signIn")}
