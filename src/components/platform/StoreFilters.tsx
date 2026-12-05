@@ -35,34 +35,38 @@ export function StoreFilters({
   };
 
   return (
-    <Group align="flex-end" gap="sm" wrap="wrap">
-      <TextInput
-        label={t("search")}
-        placeholder={t("searchPlaceholder")}
-        value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            apply();
-          }
-        }}
-        style={{ minWidth: 240 }}
-      />
-      <Select
-        label={t("status")}
-        data={[
-          { value: "ALL", label: t("filterAll") },
-          ...STATUSES.map((value) => ({
-            value,
-            label: tPlatform(`status.${value}`),
-          })),
-        ]}
-        value={status}
-        onChange={(value) => setStatus(value ?? "ALL")}
-        allowDeselect={false}
-        style={{ minWidth: 180 }}
-      />
-      <Button onClick={apply}>{t("apply")}</Button>
-    </Group>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        apply();
+      }}
+    >
+      <Group align="flex-end" gap="sm" wrap="wrap">
+        <TextInput
+          label={t("search")}
+          placeholder={t("searchPlaceholder")}
+          value={search}
+          onChange={(event) => setSearch(event.currentTarget.value)}
+          style={{ minWidth: 240 }}
+        />
+        <Select
+          label={t("status")}
+          data={[
+            { value: "ALL", label: t("filterAll") },
+            ...STATUSES.map((value) => ({
+              value,
+              label: tPlatform(`status.${value}`),
+            })),
+          ]}
+          value={status}
+          onChange={(value) => setStatus(value ?? "ALL")}
+          allowDeselect={false}
+          style={{ minWidth: 180 }}
+        />
+        <Button type="submit" variant="default">
+          {t("apply")}
+        </Button>
+      </Group>
+    </form>
   );
 }

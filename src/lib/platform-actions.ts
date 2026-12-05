@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import type { PlanTier } from "@/generated/prisma/enums";
 
 import { getCurrentUser } from "./auth";
-import { addDays, TRIAL_DAYS } from "./billing/plans";
+import { addDays, GRACE_DAYS, TRIAL_DAYS } from "./billing/plans";
 import { prisma } from "./prisma";
 import { clearStoreCache, DEFAULT_STORE_SLUG } from "./tenancy";
 
@@ -283,10 +283,122 @@ export async function setStorePlan(
 
 export async function setStoreStatus(
   storeId: string,
-  status: "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED"
+  status: "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED",
+  reason = ""
+): Promise<PlatformActionResult> {
+  const user = await getCurrentUser();
+  if (user?.role !== "PLATFORM_ADMIN") {
+    return { ok: false, error: "unauthorized" };
+  }
+
+  const store = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: { id: true, graceEndsAt: true },
+  });
+  if (!store) {
+    return { ok: false, error: "storeNotFound" };
+  }
+
+  // Keep lifecycle timestamps consistent with the status the operator chose:
+  // a manual trial starts a fresh trial window, a manual past-due starts the
+  // grace clock, and returning to active clears any running grace.
+  const now = new Date();
+  const data: {
+    status: typeof status;
+    trialEndsAt?: Date;
+    graceEndsAt?: Date | null;
+    statusReason: string | null;
+    statusChangedAt: Date;
+    statusChangedBy: string;
+  } = {
+    status,
+    statusReason:
+      status === "ACTIVE" ? null : reason.trim().slice(0, 280) || null,
+    statusChangedAt: now,
+    statusChangedBy: user.email,
+  };
+
+  if (status === "TRIAL") {
+    data.trialEndsAt = addDays(now, TRIAL_DAYS);
+  }
+  if (status === "ACTIVE") {
+    data.graceEndsAt = null;
+  }
+  if (status === "PAST_DUE") {
+    data.graceEndsAt =
+      store.graceEndsAt && store.graceEndsAt.getTime() > now.getTime()
+        ? store.graceEndsAt
+        : addDays(now, GRACE_DAYS);
+  }
+
+  await prisma.store.update({ where: { id: storeId }, data });
+  clearStoreCache();
+  revalidatePlatform(storeId);
+  return { ok: true, storeId };
+}
+
+export async function createStoreOwner(
+  storeId: string,
+  name: string,
+  email: string,
+  password: string
 ): Promise<PlatformActionResult> {
   if (!(await isOperator())) {
     return { ok: false, error: "unauthorized" };
+  }
+
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    return {
+      ok: false,
+      error: "nameRequired",
+      fieldErrors: { name: "nameRequired" },
+    };
+  }
+  if (trimmedName.length > MAX_NAME_LENGTH) {
+    return {
+      ok: false,
+      error: "nameTooLong",
+      fieldErrors: { name: "nameTooLong" },
+    };
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) {
+    return {
+      ok: false,
+      error: "emailRequired",
+      fieldErrors: { email: "emailRequired" },
+    };
+  }
+  if (!EMAIL_PATTERN.test(normalizedEmail) || normalizedEmail.length > 254) {
+    return {
+      ok: false,
+      error: "invalidEmail",
+      fieldErrors: { email: "invalidEmail" },
+    };
+  }
+
+  if (!password) {
+    return {
+      ok: false,
+      error: "passwordRequired",
+      fieldErrors: { password: "passwordRequired" },
+    };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooShort",
+      fieldErrors: { password: "passwordTooShort" },
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooLong",
+      fieldErrors: { password: "passwordTooLong" },
+    };
   }
 
   const store = await prisma.store.findUnique({
@@ -297,8 +409,139 @@ export async function setStoreStatus(
     return { ok: false, error: "storeNotFound" };
   }
 
-  await prisma.store.update({ where: { id: storeId }, data: { status } });
-  clearStoreCache();
+  const existing = await prisma.user.findFirst({
+    where: { storeId, role: "STORE_ADMIN" },
+    select: { id: true },
+  });
+  if (existing) {
+    return { ok: false, error: "ownerExists" };
+  }
+
+  const taken = await prisma.user.findFirst({
+    where: { storeId, email: normalizedEmail },
+    select: { id: true },
+  });
+  if (taken) {
+    return {
+      ok: false,
+      error: "emailTaken",
+      fieldErrors: { email: "emailTaken" },
+    };
+  }
+
+  const passwordHash = await hash(password, 12);
+
+  try {
+    await prisma.user.create({
+      data: {
+        storeId,
+        name: trimmedName,
+        email: normalizedEmail,
+        passwordHash,
+        role: "STORE_ADMIN",
+        emailVerifiedAt: new Date(),
+      },
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return {
+        ok: false,
+        error: "emailTaken",
+        fieldErrors: { email: "emailTaken" },
+      };
+    }
+    console.error("[platform] Failed to create store owner:", error);
+    return { ok: false, error: "unknown" };
+  }
+
+  revalidatePlatform(storeId);
+  return { ok: true, storeId };
+}
+
+export async function updateStoreOwner(
+  storeId: string,
+  name: string,
+  email: string
+): Promise<PlatformActionResult> {
+  if (!(await isOperator())) {
+    return { ok: false, error: "unauthorized" };
+  }
+
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    return {
+      ok: false,
+      error: "nameRequired",
+      fieldErrors: { name: "nameRequired" },
+    };
+  }
+  if (trimmedName.length > MAX_NAME_LENGTH) {
+    return {
+      ok: false,
+      error: "nameTooLong",
+      fieldErrors: { name: "nameTooLong" },
+    };
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) {
+    return {
+      ok: false,
+      error: "emailRequired",
+      fieldErrors: { email: "emailRequired" },
+    };
+  }
+  if (!EMAIL_PATTERN.test(normalizedEmail) || normalizedEmail.length > 254) {
+    return {
+      ok: false,
+      error: "invalidEmail",
+      fieldErrors: { email: "invalidEmail" },
+    };
+  }
+
+  const owner = await prisma.user.findFirst({
+    where: { storeId, role: "STORE_ADMIN" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+  if (!owner) {
+    return { ok: false, error: "ownerNotFound" };
+  }
+
+  // Emails are unique per store; reject a clash before the database does.
+  const taken = await prisma.user.findFirst({
+    where: {
+      storeId,
+      email: normalizedEmail,
+      NOT: { id: owner.id },
+    },
+    select: { id: true },
+  });
+  if (taken) {
+    return {
+      ok: false,
+      error: "emailTaken",
+      fieldErrors: { email: "emailTaken" },
+    };
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: owner.id },
+      data: { name: trimmedName, email: normalizedEmail },
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return {
+        ok: false,
+        error: "emailTaken",
+        fieldErrors: { email: "emailTaken" },
+      };
+    }
+    console.error("[platform] Failed to update owner:", error);
+    return { ok: false, error: "unknown" };
+  }
+
   revalidatePlatform(storeId);
   return { ok: true, storeId };
 }
@@ -352,7 +595,8 @@ export async function resetOwnerPassword(
 }
 
 export async function deleteStore(
-  storeId: string
+  storeId: string,
+  confirmation: string
 ): Promise<PlatformActionResult> {
   if (!(await isOperator())) {
     return { ok: false, error: "unauthorized" };
@@ -367,6 +611,9 @@ export async function deleteStore(
   }
   if (store.slug === DEFAULT_STORE_SLUG) {
     return { ok: false, error: "cannotDeleteDefaultStore" };
+  }
+  if (confirmation.trim().toLowerCase() !== store.slug) {
+    return { ok: false, error: "confirmationMismatch" };
   }
 
   try {

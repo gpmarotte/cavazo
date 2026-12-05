@@ -62,10 +62,10 @@ export async function PlatformHeader() {
                 {t("viewSite")}
               </Text>
             </Button>
-            <Box visibleFrom="sm">
+            <Box>
               <LanguageSwitcher />
             </Box>
-            <Box visibleFrom="sm">
+            <Box>
               <ThemeToggle />
             </Box>
             <Suspense fallback={null}>

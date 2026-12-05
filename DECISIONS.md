@@ -374,6 +374,16 @@ Tenant resolution moved from the hardcoded default store to the request host.
   icon, "Platform" role chip, language/theme toggles, account menu with
   sign-out, and a "View site" link) inside the platform layout, so every
   operator page has a logout action.
+- **Store detail**: the page is a tenant profile with an identity panel, a
+  ledger of counts, and separate settings/owner/danger surfaces. It now shows
+  subscription state and period end, a health alert for `PAST_DUE`/`SUSPENDED`
+  with the recorded reason, actor and timestamp, and a `/users` roster linked
+  from the Users count. New `Store` audit fields (`statusReason`,
+  `statusChangedAt`, `statusChangedBy`) are written by `setStoreStatus`.
+  Owner email changes go through an old → new typed confirmation; password and
+  delete dialogs are real forms with explicit button types. Stores without an
+  owner get an inline first-owner form (name, email, generated initial
+  password) that creates a verified `STORE_ADMIN` and shows the password once.
 - **Deferred**: impersonation ("log in as store admin") is not implemented —
   session cookies are host-scoped, so cross-domain impersonation needs a
   separate magic-link flow. Operators can reset the owner password instead.

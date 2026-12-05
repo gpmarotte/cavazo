@@ -37,6 +37,7 @@ export function PlatformNav() {
               size="sm"
               radius="md"
               tt="none"
+              px={12}
               h={{ base: 44, sm: 36 }}
               aria-current={active ? "page" : undefined}
             >

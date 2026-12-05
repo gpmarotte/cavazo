@@ -77,6 +77,11 @@ model Store {
   trialEndsAt DateTime?
   /// Grace deadline when status = PAST_DUE; access continues until this passes.
   graceEndsAt DateTime?
+  /// Operator-provided reason for the latest manual status change.
+  statusReason String?
+  statusChangedAt DateTime?
+  /// Operator email snapshot for the latest manual status change.
+  statusChangedBy String?
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 

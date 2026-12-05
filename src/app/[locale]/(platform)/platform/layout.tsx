@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PlatformHeader } from "@/components/platform/PlatformHeader";
 import { PlatformNav } from "@/components/platform/PlatformNav";
+import platformClasses from "@/components/platform/platform.module.css";
 import { requirePlatformAdmin } from "@/lib/roles";
 
 // Reads the session at render time, so it cannot be prerendered.
@@ -26,9 +27,13 @@ export default async function PlatformLayout({
     <>
       <PlatformHeader />
       <Container size="lg" py="md">
-        <Stack gap="xs" mb="md">
-          <Title order={1}>{t("title")}</Title>
-          <Text c="dimmed">{t("subtitle")}</Text>
+        <Stack gap={2} mb="sm">
+          <Title order={1} size="h4" fw={700}>
+            {t("title")}
+          </Title>
+          <Text size="sm" className={platformClasses.muted}>
+            {t("subtitle")}
+          </Text>
         </Stack>
         <PlatformNav />
         {children}

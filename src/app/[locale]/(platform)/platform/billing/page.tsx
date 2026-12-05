@@ -22,7 +22,7 @@ import { getBillingOverview } from "@/lib/platform";
 
 const STORE_STATUS_COLORS: Record<StoreStatus, string> = {
   ACTIVE: "green",
-  TRIAL: "blue",
+  TRIAL: "yellow",
   PAST_DUE: "orange",
   SUSPENDED: "red",
 };

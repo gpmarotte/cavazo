@@ -3,6 +3,7 @@ import "server-only";
 import type {
   DomainStatus,
   PlanTier,
+  Role,
   StoreStatus,
   SubscriptionStatus,
 } from "@/generated/prisma/enums";
@@ -49,6 +50,25 @@ export type PlatformStoreDetail = PlatformStoreListItem & {
   domainStatus: DomainStatus;
   trialEndsAt: Date | null;
   graceEndsAt: Date | null;
+  updatedAt: Date;
+  subscriptionStatus: SubscriptionStatus | null;
+  currentPeriodEnd: Date | null;
+  statusReason: string | null;
+  statusChangedAt: Date | null;
+  statusChangedBy: string | null;
+};
+
+export type PlatformStoreUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: Role;
+  createdAt: Date;
+};
+
+export type PlatformStoreUsers = {
+  store: { id: string; name: string; slug: string };
+  users: PlatformStoreUser[];
 };
 
 const ownerSelect = {
@@ -148,6 +168,9 @@ export async function getStoreDetail(
       _count: {
         select: { users: true, products: true, orders: true, categories: true },
       },
+      subscription: {
+        select: { status: true, currentPeriodEnd: true },
+      },
       users: {
         where: { role: "STORE_ADMIN" },
         select: ownerSelect,
@@ -169,6 +192,12 @@ export async function getStoreDetail(
     domainStatus: store.domainStatus,
     trialEndsAt: store.trialEndsAt,
     graceEndsAt: store.graceEndsAt,
+    updatedAt: store.updatedAt,
+    subscriptionStatus: store.subscription?.status ?? null,
+    currentPeriodEnd: store.subscription?.currentPeriodEnd ?? null,
+    statusReason: store.statusReason,
+    statusChangedAt: store.statusChangedAt,
+    statusChangedBy: store.statusChangedBy,
     status: store.status,
     plan: store.plan,
     createdAt: store.createdAt,
@@ -177,6 +206,41 @@ export async function getStoreDetail(
     productCount: store._count.products,
     orderCount: store._count.orders,
     categoryCount: store._count.categories,
+  };
+}
+
+/**
+ * Every account that belongs to a tenant, for the operator roster.
+ */
+export async function getStoreUsers(
+  id: string
+): Promise<PlatformStoreUsers | null> {
+  const store = await prisma.store.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      users: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          role: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  if (!store) {
+    return null;
+  }
+
+  return {
+    store: { id: store.id, name: store.name, slug: store.slug },
+    users: store.users,
   };
 }
 
