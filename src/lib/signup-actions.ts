@@ -39,7 +39,7 @@ function normalizeEmail(value: FormDataEntryValue | null): string {
 }
 
 function readLocale(value: FormDataEntryValue | null): "en" | "es" {
-  return value === "es" ? "es" : "en";
+  return value === "en" ? "en" : "es";
 }
 
 /**

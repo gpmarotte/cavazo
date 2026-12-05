@@ -4,10 +4,17 @@ import { revalidatePath } from "next/cache";
 
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
+import { routing } from "@/i18n/routing";
 
 import { getCurrentUser } from "./auth";
+import { sendOrderConfirmationEmail, sendOrderStatusEmail } from "./email";
 import { prisma } from "./prisma";
-import { getCurrentStore, isStoreActive } from "./store";
+import {
+  getBrandName,
+  getCurrentStore,
+  getStoreBaseUrl,
+  isStoreActive,
+} from "./store";
 
 /**
  * Purchase-order mutations. Every action re-verifies the caller against the
@@ -38,7 +45,8 @@ const VALID_STATUSES: OrderStatus[] = [
  * even if a product later changes. Only published products can be ordered.
  */
 export async function createOrder(
-  items: CartLineInput[]
+  items: CartLineInput[],
+  locale: string
 ): Promise<OrderActionResult> {
   const user = await getCurrentUser();
   if (!user) {
@@ -103,6 +111,19 @@ export async function createOrder(
     },
   });
 
+  await notifyCustomer(
+    async (base) =>
+      sendOrderConfirmationEmail({
+        ...base,
+        to: user.email,
+        name: user.name ?? user.email,
+        items: snapshot.map((line) => ({ name: line.name, qty: line.qty })),
+        total: (totalCents / 100).toFixed(2),
+      }),
+    order.id,
+    locale
+  );
+
   revalidatePath("/orders");
   revalidatePath("/admin/orders");
 
@@ -110,11 +131,45 @@ export async function createOrder(
 }
 
 /**
+ * Builds the shared email fields for an order and sends one message. Email is
+ * best-effort: a delivery failure is logged and never fails the order action.
+ */
+async function notifyCustomer(
+  send: (base: {
+    locale: string;
+    brandName: string;
+    orderNumber: string;
+    orderUrl: string;
+  }) => Promise<unknown>,
+  orderId: string,
+  requestedLocale: string
+): Promise<void> {
+  try {
+    const locale = routing.locales.includes(requestedLocale as "en")
+      ? requestedLocale
+      : routing.defaultLocale;
+    const [brandName, baseUrl] = await Promise.all([
+      getBrandName(),
+      getStoreBaseUrl(),
+    ]);
+    await send({
+      locale,
+      brandName,
+      orderNumber: orderId.slice(-8).toUpperCase(),
+      orderUrl: `${baseUrl}/${locale}/orders/${orderId}`,
+    });
+  } catch (error) {
+    console.error("[orders] Failed to send order email:", error);
+  }
+}
+
+/**
  * Updates an order's status (admin only).
  */
 export async function updateOrderStatus(
   orderId: string,
-  status: OrderStatus
+  status: OrderStatus,
+  locale: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await getCurrentUser();
   const store = await getCurrentStore();
@@ -128,6 +183,7 @@ export async function updateOrderStatus(
 
   const existing = await prisma.purchaseOrder.findFirst({
     where: { id: orderId, storeId: store.id },
+    include: { user: { select: { email: true, name: true } } },
   });
   if (!existing) {
     return { ok: false, error: "orderNotFound" };
@@ -138,10 +194,52 @@ export async function updateOrderStatus(
     data: { status },
   });
 
+  if (existing.status !== status) {
+    await notifyCustomer(async (base) =>
+      sendOrderStatusEmail({
+        ...base,
+        to: existing.user.email,
+        name: existing.user.name ?? existing.user.email,
+        status,
+      }),
+      orderId,
+      locale
+    );
+  }
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/orders");
   revalidatePath(`/orders/${orderId}`);
+
+  return { ok: true };
+}
+
+/**
+ * Permanently deletes an order (admin only). Orders are not tied to stock, so
+ * nothing else needs to be reverted.
+ */
+export async function deleteOrder(
+  orderId: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = await getCurrentUser();
+  const store = await getCurrentStore();
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
+    return { ok: false, error: "unauthorized" };
+  }
+
+  const existing = await prisma.purchaseOrder.findFirst({
+    where: { id: orderId, storeId: store.id },
+    select: { id: true },
+  });
+  if (!existing) {
+    return { ok: false, error: "orderNotFound" };
+  }
+
+  await prisma.purchaseOrder.delete({ where: { id: orderId } });
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/orders");
 
   return { ok: true };
 }

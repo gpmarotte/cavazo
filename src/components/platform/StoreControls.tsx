@@ -398,6 +398,7 @@ export function StoreControls({
 
   return (
     <Stack gap="lg">
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg" verticalSpacing="lg">
       <Paper className={classes.card} radius="md" p="lg">
         <form onSubmit={handleSubmit} className={classes.form}>
           <Stack gap="lg">
@@ -410,7 +411,7 @@ export function StoreControls({
               </Text>
             </div>
 
-            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+            <Stack gap="md">
               <TextInput
                 label={t("renameLabel")}
                 value={name}
@@ -455,7 +456,7 @@ export function StoreControls({
                 allowDeselect={false}
                 description={t(`statusHelp.${status}`)}
               />
-            </SimpleGrid>
+            </Stack>
 
             {dirtyStatus && status !== "ACTIVE" ? (
               <TextInput
@@ -531,7 +532,7 @@ export function StoreControls({
                 </Text>
               </div>
 
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+              <Stack gap="md">
                 <TextInput
                   label={t("ownerNameLabel")}
                   value={ownerName}
@@ -568,7 +569,7 @@ export function StoreControls({
                   description={t("ownerEmailHelp")}
                   autoComplete="off"
                 />
-              </SimpleGrid>
+              </Stack>
 
               <Group justify="space-between" align="center" wrap="wrap" gap="sm">
                 <Group gap="sm" align="center" wrap="wrap">
@@ -612,7 +613,7 @@ export function StoreControls({
                 </Text>
               </div>
 
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+              <Stack gap="md">
                 <TextInput
                   label={t("ownerNameLabel")}
                   value={ownerName}
@@ -649,7 +650,7 @@ export function StoreControls({
                   description={t("initialOwnerEmailHelp")}
                   autoComplete="off"
                 />
-              </SimpleGrid>
+              </Stack>
 
               <Group align="flex-end" gap="xs" wrap="wrap">
                 <PasswordInput
@@ -705,6 +706,7 @@ export function StoreControls({
           </form>
         )}
       </Paper>
+      </SimpleGrid>
 
       <Paper
         shadow={store.canDelete ? "md" : undefined}

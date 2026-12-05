@@ -20,7 +20,7 @@ import { getCurrentStore } from "./store";
 type TargetStore = { storeId: string; returnPath: string };
 
 function readLocale(formData: FormData): "en" | "es" {
-  return formData.get("locale") === "es" ? "es" : "en";
+  return formData.get("locale") === "en" ? "en" : "es";
 }
 
 function fallbackPath(user: AuthUser | null): string {

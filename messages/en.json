@@ -162,6 +162,24 @@
     "placed": "Placed {date}",
     "total": "Total"
   },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or you do not have access to it.",
+    "backHome": "Back to home"
+  },
+  "OrderEmail": {
+    "confirmationSubject": "Order {number} received — {brand}",
+    "confirmationTitle": "Thanks for your order",
+    "confirmationIntro": "Hi {name}, we received your order {number}. We will email you again when its status changes.",
+    "statusSubject": "Order {number} is now {status} — {brand}",
+    "statusTitle": "Your order was updated",
+    "statusIntro": "Hi {name}, the status of your order {number} is now {status}.",
+    "itemsHeading": "Items",
+    "item": "{qty} × {name}",
+    "total": "Total",
+    "cta": "View order",
+    "footer": "You are receiving this email because you placed an order at {brand}."
+  },
   "OrderStatus": {
     "PENDING": "Pending",
     "CONFIRMED": "Confirmed",
@@ -310,7 +328,16 @@
   "AdminOrder": {
     "backToOrders": "← Back to orders",
     "customer": "{email} · Placed {date}",
-    "updateStatus": "Update status"
+    "updateStatus": "Update status",
+    "dangerTitle": "Danger zone",
+    "dangerDescription": "Permanently delete this order. This cannot be undone.",
+    "deleteButton": "Delete order",
+    "deleteTitle": "Delete order",
+    "deleteConfirm": "Are you sure you want to delete order <strong>{number}</strong>? This cannot be undone.",
+    "deleteCancel": "Cancel",
+    "deletedTitle": "Order deleted",
+    "deletedMessage": "Order {number} was deleted.",
+    "deleteFailedTitle": "Delete failed"
   },
   "AdminUsers": {
     "title": "Users",

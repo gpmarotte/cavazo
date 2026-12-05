@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
+import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
 import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
 import adminClasses from "@/components/admin/admin.module.css";
 import { Link } from "@/i18n/navigation";
@@ -105,6 +106,23 @@ export default async function AdminOrderDetailPage(
         </Text>
         <OrderStatusControl orderId={order.id} currentStatus={order.status} />
       </div>
+
+      <Paper withBorder p="md" radius="md" style={{ borderColor: "var(--mantine-color-red-6)" }}>
+        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+          <div>
+            <Title order={2} size="h5" c="red">
+              {t("dangerTitle")}
+            </Title>
+            <Text size="sm" className={adminClasses.muted}>
+              {t("dangerDescription")}
+            </Text>
+          </div>
+          <DeleteOrderButton
+            orderId={order.id}
+            orderNumber={order.id.slice(-6).toUpperCase()}
+          />
+        </Group>
+      </Paper>
     </Stack>
   );
 }

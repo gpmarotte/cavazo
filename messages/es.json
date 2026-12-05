@@ -162,6 +162,24 @@
     "placed": "Realizado el {date}",
     "total": "Total"
   },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "text": "La página que buscas no existe o no tienes acceso a ella.",
+    "backHome": "Volver al inicio"
+  },
+  "OrderEmail": {
+    "confirmationSubject": "Pedido {number} recibido — {brand}",
+    "confirmationTitle": "Gracias por tu pedido",
+    "confirmationIntro": "Hola {name}, recibimos tu pedido {number}. Te escribiremos de nuevo cuando cambie su estado.",
+    "statusSubject": "El pedido {number} ahora está {status} — {brand}",
+    "statusTitle": "Tu pedido se ha actualizado",
+    "statusIntro": "Hola {name}, el estado de tu pedido {number} ahora es {status}.",
+    "itemsHeading": "Artículos",
+    "item": "{qty} × {name}",
+    "total": "Total",
+    "cta": "Ver pedido",
+    "footer": "Recibes este correo porque hiciste un pedido en {brand}."
+  },
   "OrderStatus": {
     "PENDING": "Pendiente",
     "CONFIRMED": "Confirmado",
@@ -310,7 +328,16 @@
   "AdminOrder": {
     "backToOrders": "← Volver a pedidos",
     "customer": "{email} · Realizado el {date}",
-    "updateStatus": "Actualizar estado"
+    "updateStatus": "Actualizar estado",
+    "dangerTitle": "Zona de peligro",
+    "dangerDescription": "Elimina este pedido de forma permanente. No se puede deshacer.",
+    "deleteButton": "Eliminar pedido",
+    "deleteTitle": "Eliminar pedido",
+    "deleteConfirm": "¿Seguro que quieres eliminar el pedido <strong>{number}</strong>? No se puede deshacer.",
+    "deleteCancel": "Cancelar",
+    "deletedTitle": "Pedido eliminado",
+    "deletedMessage": "El pedido {number} se eliminó.",
+    "deleteFailedTitle": "No se pudo eliminar"
   },
   "AdminUsers": {
     "title": "Usuarios",

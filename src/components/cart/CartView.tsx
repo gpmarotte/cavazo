@@ -37,7 +37,8 @@ export function CartView() {
   const handleCheckout = async () => {
     setSubmitting(true);
     const result = await createOrder(
-      items.map((item) => ({ productId: item.productId, qty: item.qty }))
+      items.map((item) => ({ productId: item.productId, qty: item.qty })),
+      locale
     );
     setSubmitting(false);
 

@@ -1,5 +1,9 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
+import { formatPrice } from "./format";
+
 /**
  * Transactional email delivery.
  *
@@ -201,4 +205,158 @@ export async function sendExistingAccountEmail({
     text,
     html: `<p style="font-family:system-ui,sans-serif;line-height:1.55;">${text}</p>`,
   });
+}
+
+type OrderEmailBase = {
+  to: string;
+  name: string;
+  locale: string;
+  brandName: string;
+  orderNumber: string;
+  orderUrl: string;
+};
+
+type OrderItemLine = {
+  name: string;
+  qty: number;
+};
+
+function renderOrderEmail({
+  locale,
+  brandName,
+  title,
+  intro,
+  itemsHtml,
+  orderUrl,
+  footer,
+  ctaLabel,
+}: {
+  locale: string;
+  brandName: string;
+  title: string;
+  intro: string;
+  itemsHtml: string;
+  orderUrl: string;
+  footer: string;
+  ctaLabel: string;
+}): string {
+  return `<!doctype html>
+<html lang="${escapeHtml(locale)}">
+  <body style="margin:0;padding:24px;background:#f6f4f5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#2b2b2b;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+      <tr><td>
+        <h1 style="margin:0 0 8px;font-size:22px;">${escapeHtml(brandName)}</h1>
+        <h2 style="margin:0 0 16px;font-size:18px;">${escapeHtml(title)}</h2>
+        <p style="margin:0 0 24px;line-height:1.55;">${intro}</p>
+        ${itemsHtml}
+        <p style="margin:0 0 24px;">
+          <a href="${escapeHtml(orderUrl)}" style="display:inline-block;background:#7b1e3a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">${escapeHtml(ctaLabel)}</a>
+        </p>
+        <p style="margin:0 0 24px;font-size:13px;color:#666;line-height:1.5;">${footer}</p>
+        <p style="margin:0;font-size:12px;color:#999;word-break:break-all;">${escapeHtml(orderUrl)}</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/** Sent to the customer right after an order is placed. */
+export async function sendOrderConfirmationEmail({
+  to,
+  name,
+  locale,
+  brandName,
+  orderNumber,
+  orderUrl,
+  items,
+  total,
+}: OrderEmailBase & {
+  items: OrderItemLine[];
+  total: string;
+}): Promise<SendEmailResult> {
+  const t = await getTranslations({ locale, namespace: "OrderEmail" });
+  const subject = t("confirmationSubject", { number: orderNumber, brand: brandName });
+  const intro = t("confirmationIntro", { name, number: orderNumber });
+  const footer = t("footer", { brand: brandName });
+  const cta = t("cta");
+
+  const itemLines = items.map((item) =>
+    t("item", { qty: item.qty, name: item.name })
+  );
+  const itemsHtml = `<p style="margin:0 0 8px;font-weight:600;">${escapeHtml(t("itemsHeading"))}</p>
+        <ul style="margin:0 0 16px;padding-left:20px;line-height:1.6;">${itemLines
+          .map((line) => `<li>${escapeHtml(line)}</li>`)
+          .join("")}</ul>
+        <p style="margin:0 0 24px;font-weight:600;">${escapeHtml(t("total"))}: ${escapeHtml(formatPrice(total, locale))}</p>`;
+
+  const html = renderOrderEmail({
+    locale,
+    brandName,
+    title: t("confirmationTitle"),
+    intro: escapeHtml(intro),
+    itemsHtml,
+    ctaLabel: cta,
+    orderUrl,
+    footer: escapeHtml(footer),
+  });
+
+  const text = [
+    intro,
+    "",
+    t("itemsHeading"),
+    ...itemLines,
+    "",
+    `${t("total")}: ${formatPrice(total, locale)}`,
+    "",
+    `${cta}: ${orderUrl}`,
+    "",
+    footer,
+  ].join("\n");
+
+  return sendEmail({ to, subject, html, text });
+}
+
+/** Sent to the customer when an admin changes the order's status. */
+export async function sendOrderStatusEmail({
+  to,
+  name,
+  locale,
+  brandName,
+  orderNumber,
+  orderUrl,
+  status,
+}: OrderEmailBase & {
+  status: string;
+}): Promise<SendEmailResult> {
+  const t = await getTranslations({ locale, namespace: "OrderEmail" });
+  const tStatus = await getTranslations({ locale, namespace: "OrderStatus" });
+  const statusLabel = tStatus(status as "PENDING");
+
+  const subject = t("statusSubject", {
+    number: orderNumber,
+    status: statusLabel,
+    brand: brandName,
+  });
+  const intro = t("statusIntro", {
+    name,
+    number: orderNumber,
+    status: statusLabel,
+  });
+  const footer = t("footer", { brand: brandName });
+  const cta = t("cta");
+
+  const html = renderOrderEmail({
+    locale,
+    brandName,
+    title: t("statusTitle"),
+    intro: escapeHtml(intro),
+    itemsHtml: "",
+    ctaLabel: cta,
+    orderUrl,
+    footer: escapeHtml(footer),
+  });
+
+  const text = [intro, "", `${cta}: ${orderUrl}`, "", footer].join("\n");
+
+  return sendEmail({ to, subject, html, text });
 }

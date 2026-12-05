@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { useRouter } from "@/i18n/navigation";
@@ -23,6 +23,7 @@ export function OrderStatusControl({
   currentStatus: OrderStatus;
 }) {
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations("OrderStatusControl");
   const tErrors = useTranslations("Errors");
   const tStatus = useTranslations("OrderStatus");
@@ -30,7 +31,7 @@ export function OrderStatusControl({
 
   const handle = async (status: OrderStatus) => {
     setPending(status);
-    const result = await updateOrderStatus(orderId, status);
+    const result = await updateOrderStatus(orderId, status, locale);
     setPending(null);
 
     if (result.ok) {
