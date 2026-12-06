@@ -31,6 +31,10 @@ export type BrandingInput = {
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
+  contactEmail: string;
+  whatsappUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
   textOverrides: {
     en?: BrandingLocaleOverrides;
     es?: BrandingLocaleOverrides;
@@ -42,8 +46,44 @@ export type BrandingActionResult =
   | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
 const HEX_PATTERN = /^#?[0-9a-fA-F]{6}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
+const MAX_URL_LENGTH = 500;
+const MAX_EMAIL_LENGTH = 254;
 const LOCALES = ["en", "es"] as const;
+
+/**
+ * Normalizes an optional social link: empty becomes `null`, bare domains get
+ * an `https://` prefix, and anything that is not an absolute http(s) URL
+ * returns `undefined` so the caller can report a field error.
+ */
+function normalizeSocialUrl(
+  value: string | undefined
+): string | null | undefined {
+  const raw = value?.trim() ?? "";
+  if (!raw) {
+    return null;
+  }
+  if (raw.length > MAX_URL_LENGTH) {
+    return undefined;
+  }
+
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw)
+    ? raw
+    : `https://${raw}`;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return undefined;
+    }
+    if (!url.hostname.includes(".")) {
+      return undefined;
+    }
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
 
 function cleanOverrides(
   input: BrandingInput["textOverrides"]
@@ -124,6 +164,35 @@ export async function updateStoreSettings(
     };
   }
 
+  const contactEmail = input.contactEmail?.trim() ?? "";
+  if (
+    contactEmail &&
+    (contactEmail.length > MAX_EMAIL_LENGTH ||
+      !EMAIL_PATTERN.test(contactEmail))
+  ) {
+    return {
+      ok: false,
+      error: "invalidEmail",
+      fieldErrors: { contactEmail: "invalidEmail" },
+    };
+  }
+
+  const socialUrls = {
+    whatsappUrl: normalizeSocialUrl(input.whatsappUrl),
+    instagramUrl: normalizeSocialUrl(input.instagramUrl),
+    facebookUrl: normalizeSocialUrl(input.facebookUrl),
+  };
+  const invalidSocialField = Object.keys(socialUrls).find(
+    (field) => socialUrls[field as keyof typeof socialUrls] === undefined
+  );
+  if (invalidSocialField) {
+    return {
+      ok: false,
+      error: "invalidUrl",
+      fieldErrors: { [invalidSocialField]: "invalidUrl" },
+    };
+  }
+
   const data = {
     brandName: brandName || null,
     primaryColor: primaryColor || null,
@@ -132,6 +201,10 @@ export async function updateStoreSettings(
     logoUrl: input.logoUrl?.trim() || null,
     faviconUrl: input.faviconUrl?.trim() || null,
     heroImageUrl: input.heroImageUrl?.trim() || null,
+    contactEmail: contactEmail || null,
+    whatsappUrl: socialUrls.whatsappUrl ?? null,
+    instagramUrl: socialUrls.instagramUrl ?? null,
+    facebookUrl: socialUrls.facebookUrl ?? null,
     textOverrides: cleanOverrides(input.textOverrides) ?? Prisma.JsonNull,
   };
 

@@ -226,6 +226,11 @@ model StoreSettings {
   primaryColor   String?
   secondaryColor String?
   fontFamily     String?
+  /// Public storefront contact details, rendered in the footer when present.
+  contactEmail   String?
+  whatsappUrl    String?
+  instagramUrl   String?
+  facebookUrl    String?
   /// Per-locale deep overrides for the message catalog, e.g.
   /// { "en": { "Home": { "titleStart": "..." } } }.
   textOverrides  Json?

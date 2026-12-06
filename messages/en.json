@@ -84,7 +84,10 @@
       "home": "Home",
       "catalog": "Catalog",
       "forShops": "For shops",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook"
     }
   },
   "Catalog": {
@@ -653,6 +656,7 @@
     "storeInactive": "This store is inactive. Update billing to continue.",
     "invalidColor": "Enter a valid hex color.",
     "invalidFont": "Choose a font from the list.",
+    "invalidUrl": "Enter a valid link (for example, https://instagram.com/your-shop).",
     "confirmationMismatch": "The confirmation text does not match. Nothing was changed.",
     "invalidDomain": "Enter a valid domain, like shop.example.com.",
     "domainTaken": "That domain is already connected to another store.",
@@ -917,6 +921,16 @@
     "faviconHelp": "Small square icon for browser tabs.",
     "hero": "Homepage hero image",
     "heroHelp": "Background image on the home page. Wide, high-resolution.",
+    "sectionContact": "Contact",
+    "sectionContactDescription": "Shown in the storefront footer. Leave a field blank to hide it.",
+    "contactEmail": "Contact email",
+    "contactEmailPlaceholder": "hello@your-shop.com",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "whatsappPlaceholder": "https://wa.me/5491123456789",
+    "instagramPlaceholder": "https://instagram.com/your-shop",
+    "facebookPlaceholder": "https://facebook.com/your-shop",
     "sectionText": "Homepage copy",
     "sectionTextDescription": "Override the demo copy for each language. Leave a field blank to keep the default.",
     "languageEn": "English",

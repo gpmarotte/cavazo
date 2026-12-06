@@ -16,7 +16,13 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
-import { IconAlertCircle } from "@tabler/icons-react";
+import {
+  IconAlertCircle,
+  IconBrandFacebook,
+  IconBrandInstagram,
+  IconBrandWhatsapp,
+  IconMail,
+} from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
@@ -38,6 +44,10 @@ export type BrandingFormValues = {
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
+  contactEmail: string;
+  whatsappUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
   textStartEn: string;
   textHighlightEn: string;
   textSubtitleEn: string;
@@ -73,6 +83,10 @@ export function BrandingForm({
       logoUrl: values.logoUrl,
       faviconUrl: values.faviconUrl,
       heroImageUrl: values.heroImageUrl,
+      contactEmail: values.contactEmail,
+      whatsappUrl: values.whatsappUrl,
+      instagramUrl: values.instagramUrl,
+      facebookUrl: values.facebookUrl,
       textOverrides: {
         en: {
           Home: {
@@ -170,6 +184,50 @@ export function BrandingForm({
               value={form.values.heroImageUrl}
               onChange={(url) => form.setFieldValue("heroImageUrl", url)}
               previewHeight={90}
+            />
+          </SimpleGrid>
+
+          <Divider />
+
+          <div>
+            <Title order={2} size="h4">
+              {t("sectionContact")}
+            </Title>
+            <Text className={adminClasses.muted} size="sm">
+              {t("sectionContactDescription")}
+            </Text>
+          </div>
+
+          <TextInput
+            label={t("contactEmail")}
+            placeholder={t("contactEmailPlaceholder")}
+            leftSection={<IconMail size={16} />}
+            maw={420}
+            key={form.key("contactEmail")}
+            {...form.getInputProps("contactEmail")}
+          />
+
+          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+            <TextInput
+              label={t("whatsapp")}
+              placeholder={t("whatsappPlaceholder")}
+              leftSection={<IconBrandWhatsapp size={16} />}
+              key={form.key("whatsappUrl")}
+              {...form.getInputProps("whatsappUrl")}
+            />
+            <TextInput
+              label={t("instagram")}
+              placeholder={t("instagramPlaceholder")}
+              leftSection={<IconBrandInstagram size={16} />}
+              key={form.key("instagramUrl")}
+              {...form.getInputProps("instagramUrl")}
+            />
+            <TextInput
+              label={t("facebook")}
+              placeholder={t("facebookPlaceholder")}
+              leftSection={<IconBrandFacebook size={16} />}
+              key={form.key("facebookUrl")}
+              {...form.getInputProps("facebookUrl")}
             />
           </SimpleGrid>
 

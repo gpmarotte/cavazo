@@ -47,6 +47,10 @@ export default async function AdminSettingsPage() {
     logoUrl: settings?.logoUrl ?? "",
     faviconUrl: settings?.faviconUrl ?? "",
     heroImageUrl: settings?.heroImageUrl ?? "",
+    contactEmail: settings?.contactEmail ?? "",
+    whatsappUrl: settings?.whatsappUrl ?? "",
+    instagramUrl: settings?.instagramUrl ?? "",
+    facebookUrl: settings?.facebookUrl ?? "",
     textStartEn: readOverride(settings?.textOverrides, "en", "titleStart"),
     textHighlightEn: readOverride(
       settings?.textOverrides,

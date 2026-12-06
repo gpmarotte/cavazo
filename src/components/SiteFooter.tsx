@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Box,
   Container,
   Group,
@@ -7,7 +8,13 @@ import {
   Text,
   ThemeIcon,
 } from "@mantine/core";
-import { IconBottle } from "@tabler/icons-react";
+import {
+  IconBottle,
+  IconBrandFacebook,
+  IconBrandInstagram,
+  IconBrandWhatsapp,
+  IconMail,
+} from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
@@ -23,6 +30,34 @@ export async function SiteFooter() {
   const settings = await getStoreSettings();
   const showForShops = await isDefaultStore();
   const year = new Date().getFullYear();
+  const contactEmail = settings?.contactEmail?.trim();
+
+  const socialLinks: {
+    href: string;
+    label: string;
+    Icon: typeof IconBrandWhatsapp;
+  }[] = [];
+  if (settings?.whatsappUrl) {
+    socialLinks.push({
+      href: settings.whatsappUrl,
+      label: t("footer.whatsapp"),
+      Icon: IconBrandWhatsapp,
+    });
+  }
+  if (settings?.instagramUrl) {
+    socialLinks.push({
+      href: settings.instagramUrl,
+      label: t("footer.instagram"),
+      Icon: IconBrandInstagram,
+    });
+  }
+  if (settings?.facebookUrl) {
+    socialLinks.push({
+      href: settings.facebookUrl,
+      label: t("footer.facebook"),
+      Icon: IconBrandFacebook,
+    });
+  }
 
   return (
     <Box component="footer" className={classes.footer} py="xl">
@@ -45,9 +80,45 @@ export async function SiteFooter() {
               )}
               <Text fw={600}>{brandName}</Text>
             </Group>
-            <Text size="sm" className={classes.muted}>
-              {t("footer.copyright", { year, brand: brandName })}
-            </Text>
+            {contactEmail || socialLinks.length > 0 ? (
+              <Group gap="md" mt={4} align="center" wrap="wrap">
+                {contactEmail ? (
+                  <Text
+                    component="a"
+                    href={`mailto:${contactEmail}`}
+                    size="sm"
+                    className={classes.footerLink}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <IconMail size={16} stroke={1.5} aria-hidden />
+                    {contactEmail}
+                  </Text>
+                ) : null}
+                {socialLinks.length > 0 ? (
+                  <Group gap={2}>
+                    {socialLinks.map(({ href, label, Icon }) => (
+                      <ActionIcon
+                        key={label}
+                        component="a"
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={label}
+                        variant="subtle"
+                        color="gray"
+                        size="lg"
+                      >
+                        <Icon size={22} stroke={1.5} />
+                      </ActionIcon>
+                    ))}
+                  </Group>
+                ) : null}
+              </Group>
+            ) : null}
           </Stack>
 
           <Group gap="lg" align="center">
@@ -78,6 +149,10 @@ export async function SiteFooter() {
             </Link>
           </Group>
         </Group>
+
+        <Text size="sm" className={classes.muted} mt="lg">
+          {t("footer.copyright", { year, brand: brandName })}
+        </Text>
       </Container>
     </Box>
   );

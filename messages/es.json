@@ -84,7 +84,10 @@
       "home": "Inicio",
       "catalog": "Catálogo",
       "forShops": "Para tiendas",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook"
     }
   },
   "Catalog": {
@@ -653,6 +656,7 @@
     "storeInactive": "Esta tienda está inactiva. Actualiza la facturación para continuar.",
     "invalidColor": "Introduce un color hex válido.",
     "invalidFont": "Elige una tipografía de la lista.",
+    "invalidUrl": "Introduce un enlace válido (por ejemplo, https://instagram.com/tu-tienda).",
     "confirmationMismatch": "El texto de confirmación no coincide. No se cambió nada.",
     "invalidDomain": "Introduce un dominio válido, como tienda.ejemplo.com.",
     "domainTaken": "Ese dominio ya está conectado a otra tienda.",
@@ -917,6 +921,16 @@
     "faviconHelp": "Icono cuadrado pequeño para las pestañas del navegador.",
     "hero": "Imagen principal de la portada",
     "heroHelp": "Imagen de fondo de la portada. Ancha y de alta resolución.",
+    "sectionContact": "Contacto",
+    "sectionContactDescription": "Se muestran en el pie de la tienda. Deja un campo vacío para ocultarlo.",
+    "contactEmail": "Correo de contacto",
+    "contactEmailPlaceholder": "hola@tu-tienda.com",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "whatsappPlaceholder": "https://wa.me/5491123456789",
+    "instagramPlaceholder": "https://instagram.com/your-shop",
+    "facebookPlaceholder": "https://facebook.com/your-shop",
     "sectionText": "Textos de la portada",
     "sectionTextDescription": "Sustituye los textos de demostración de cada idioma. Deja un campo vacío para mantener el valor por defecto.",
     "languageEn": "Inglés",
