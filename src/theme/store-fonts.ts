@@ -11,6 +11,11 @@ export const STORE_FONT_KEYS = [
   "montserrat",
   "merriweather",
   "noto-serif",
+  "marcellus",
+  "cinzel",
+  "literata",
+  "arvo",
+  "bree-serif",
 ] as const;
 
 export type StoreFontKey = (typeof STORE_FONT_KEYS)[number];
@@ -25,6 +30,11 @@ export const STORE_FONT_LABELS: Record<StoreFontKey, string> = {
   montserrat: "Montserrat",
   merriweather: "Merriweather",
   "noto-serif": "Noto Serif",
+  marcellus: "Marcellus",
+  cinzel: "Cinzel",
+  literata: "Literata",
+  arvo: "Arvo",
+  "bree-serif": "Bree Serif",
 };
 
 /** CSS variable set by `store-font-files.ts` for each font. */
@@ -35,6 +45,11 @@ export const STORE_FONT_VARIABLES = {
   montserrat: "--font-montserrat",
   merriweather: "--font-merriweather",
   "noto-serif": "--font-noto-serif",
+  marcellus: "--font-marcellus",
+  cinzel: "--font-cinzel",
+  literata: "--font-literata",
+  arvo: "--font-arvo",
+  "bree-serif": "--font-bree-serif",
 } as const;
 
 export function isStoreFontKey(value: string): value is StoreFontKey {

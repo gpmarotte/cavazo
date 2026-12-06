@@ -1,5 +1,10 @@
 import {
+  Arvo,
+  Bree_Serif,
+  Cinzel,
   Inter,
+  Literata,
+  Marcellus,
   Merriweather,
   Montserrat,
   Noto_Serif,
@@ -62,6 +67,46 @@ const notoSerif = Noto_Serif({
   preload: false,
 });
 
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-marcellus",
+  display: "swap",
+  preload: false,
+});
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-cinzel",
+  display: "swap",
+  preload: false,
+});
+
+const literata = Literata({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-literata",
+  display: "swap",
+  preload: false,
+});
+
+const arvo = Arvo({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-arvo",
+  display: "swap",
+  preload: false,
+});
+
+const breeSerif = Bree_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bree-serif",
+  display: "swap",
+  preload: false,
+});
+
 /** Class names that define every store font variable; apply to `<html>`. */
 export const storeFontClassNames = [
   inter,
@@ -70,6 +115,11 @@ export const storeFontClassNames = [
   montserrat,
   merriweather,
   notoSerif,
+  marcellus,
+  cinzel,
+  literata,
+  arvo,
+  breeSerif,
 ]
   .map((font) => font.variable)
   .join(" ");
