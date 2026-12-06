@@ -22,6 +22,7 @@ export async function SiteFooter() {
   const brandName = await getBrandName();
   const settings = await getStoreSettings();
   const showForShops = await isDefaultStore();
+  const year = new Date().getFullYear();
 
   return (
     <Box component="footer" className={classes.footer} py="xl">
@@ -45,7 +46,7 @@ export async function SiteFooter() {
               <Text fw={600}>{brandName}</Text>
             </Group>
             <Text size="sm" className={classes.muted}>
-              {t("footer.demo")}
+              {t("footer.copyright", { year, brand: brandName })}
             </Text>
           </Stack>
 

@@ -38,7 +38,7 @@ export async function PlatformHeader() {
               <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
                 <IconBottle size={18} />
               </ThemeIcon>
-              <Text component="span" fw={700} fz={22} className={classes.brandText}>
+              <Text component="span" fw={700} fz={22}>
                 {t("appName")}
               </Text>
             </Link>

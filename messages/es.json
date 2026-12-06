@@ -2,14 +2,14 @@
   "Metadata": {
     "siteTitle": "Cavazo — Software para tiendas de vino",
     "siteDescription": "Recorre una bodega de demostración y descubre el software que hace funcionar la tienda.",
-    "catalog": "La bodega — Cavazo",
-    "product": "Producto — Cavazo",
-    "cart": "Carrito — Cavazo",
-    "orders": "Pedidos — Cavazo",
-    "order": "Pedido — Cavazo",
-    "login": "Iniciar sesión — Cavazo",
-    "signup": "Crear cuenta — Cavazo",
-    "verifyEmail": "Verificar correo — Cavazo",
+    "catalog": "La bodega",
+    "product": "Producto",
+    "cart": "Carrito",
+    "orders": "Pedidos",
+    "order": "Pedido",
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "verifyEmail": "Verificar correo",
     "subscription": "Suscripción inactiva — Cavazo",
     "platform": "Plataforma — Cavazo",
     "admin": "Admin — Cavazo",
@@ -80,7 +80,7 @@
       "sampleNote": "Pedido ilustrativo, no es una compra real."
     },
     "footer": {
-      "demo": "Catálogo de demostración: productos de ejemplo, no es una tienda real.",
+      "copyright": "© {year} {brand}. Todos los derechos reservados.",
       "home": "Inicio",
       "catalog": "Catálogo",
       "forShops": "Para tiendas",
@@ -294,6 +294,7 @@
     "subtitle": "Administra la lista jerárquica de categorías del catálogo.",
     "newCategory": "Nueva categoría",
     "empty": "Todavía no hay categorías. Crea tu primera categoría para comenzar.",
+    "emptyCopyHint": "O copia categorías de ejemplo desde la tienda Demo.",
     "colName": "Nombre",
     "colSlug": "Slug",
     "colProducts": "Productos",
@@ -577,6 +578,12 @@
     "deletedMessage": "“{name}” fue eliminada. Sus subcategorías ahora son principales.",
     "failedTitle": "No se pudo eliminar"
   },
+  "CopyDemoCategories": {
+    "button": "Copiar categorías demo",
+    "copiedTitle": "Categorías demo copiadas",
+    "copiedMessage": "{categories, plural, one {# categoría} other {# categorías}} y {attributes, plural, one {# atributo} other {# atributos}} añadidos.",
+    "failedTitle": "No se pudo copiar"
+  },
   "Errors": {
     "unknown": "Algo salió mal. Inténtalo de nuevo.",
     "unauthorized": "No tienes autorización para realizar esta acción.",
@@ -608,6 +615,9 @@
     "categoryNotFound": "Categoría no encontrada.",
     "categoryHasProducts": "Reasigna los productos de esta categoría antes de eliminarla.",
     "categoryDeleteFailed": "No se pudo eliminar la categoría. Reasigna sus productos e inténtalo de nuevo.",
+    "demoCategoriesUnavailable": "La tienda demo no tiene categorías para copiar.",
+    "categoriesNotEmpty": "Ya hay categorías en esta tienda.",
+    "categoryCopyFailed": "No se pudieron copiar las categorías de ejemplo. Inténtalo de nuevo.",
     "attributeNameRequired": "La clave del atributo es obligatoria.",
     "invalidAttributeName": "Usa solo minúsculas, números y guiones bajos.",
     "attributeNameTaken": "Esta clave ya se usa en esta categoría.",

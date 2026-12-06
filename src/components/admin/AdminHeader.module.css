@@ -33,22 +33,9 @@
   border-color: var(--mantine-color-wine-8);
 }
 
-@media (max-width: 47.99em) {
-  .storefrontLabel {
-    display: none;
-  }
-}
-
-/* Keep brand + primary actions on one line: drop the role chip and brand
-   wordmark before the language pair, which is the least-used control. */
+/* Keep the brand and the hamburger on one line on the narrowest phones. */
 @media (max-width: 29.99em) {
   .role {
-    display: none;
-  }
-}
-
-@media (max-width: 22.5em) {
-  .brandText {
     display: none;
   }
 }

@@ -9,7 +9,8 @@ import classes from "./SiteHeader.module.css";
 /**
  * Session-aware header menu. Reads the signed session cookie (no database
  * lookup) and shows a sign-in button or the signed-in user with a sign-out
- * action. Must be rendered inside a `<Suspense>` boundary.
+ * action. Desktop only — on phones the same actions live in the nav drawer
+ * (see `MobileAccountSection`). Must be rendered inside a `<Suspense>` boundary.
  */
 export async function UserMenu() {
   const session = await getSession();

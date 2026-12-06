@@ -2,14 +2,14 @@
   "Metadata": {
     "siteTitle": "Cavazo — Wine-first shop software",
     "siteDescription": "Browse a demo wine cellar and see the software that runs the shop.",
-    "catalog": "The cellar — Cavazo",
-    "product": "Product — Cavazo",
-    "cart": "Cart — Cavazo",
-    "orders": "Orders — Cavazo",
-    "order": "Order — Cavazo",
-    "login": "Sign in — Cavazo",
-    "signup": "Create account — Cavazo",
-    "verifyEmail": "Verify email — Cavazo",
+    "catalog": "The cellar",
+    "product": "Product",
+    "cart": "Cart",
+    "orders": "Orders",
+    "order": "Order",
+    "login": "Sign in",
+    "signup": "Create account",
+    "verifyEmail": "Verify email",
     "subscription": "Subscription inactive — Cavazo",
     "platform": "Platform — Cavazo",
     "admin": "Admin — Cavazo",
@@ -80,7 +80,7 @@
       "sampleNote": "Illustrative order — not a real purchase."
     },
     "footer": {
-      "demo": "Demo catalog — sample products, not a live shop.",
+      "copyright": "© {year} {brand}. All rights reserved.",
       "home": "Home",
       "catalog": "Catalog",
       "forShops": "For shops",
@@ -294,6 +294,7 @@
     "subtitle": "Manage the hierarchical catalog category list.",
     "newCategory": "New category",
     "empty": "No categories yet. Create your first category to get started.",
+    "emptyCopyHint": "Or copy sample categories from the Demo store.",
     "colName": "Name",
     "colSlug": "Slug",
     "colProducts": "Products",
@@ -577,6 +578,12 @@
     "deletedMessage": "“{name}” was deleted. Its subcategories are now top-level.",
     "failedTitle": "Delete failed"
   },
+  "CopyDemoCategories": {
+    "button": "Copy demo categories",
+    "copiedTitle": "Demo categories copied",
+    "copiedMessage": "{categories, plural, one {# category} other {# categories}} and {attributes, plural, one {# attribute} other {# attributes}} added.",
+    "failedTitle": "Copy failed"
+  },
   "Errors": {
     "unknown": "Something went wrong. Please try again.",
     "unauthorized": "You are not authorized to perform this action.",
@@ -608,6 +615,9 @@
     "categoryNotFound": "Category not found.",
     "categoryHasProducts": "Reassign this category's products before deleting it.",
     "categoryDeleteFailed": "Category could not be deleted. Reassign its products and try again.",
+    "demoCategoriesUnavailable": "The demo store has no categories to copy.",
+    "categoriesNotEmpty": "Categories already exist in this store.",
+    "categoryCopyFailed": "The sample categories could not be copied. Please try again.",
     "attributeNameRequired": "Attribute key is required.",
     "invalidAttributeName": "Use lowercase letters, numbers, and underscores only.",
     "attributeNameTaken": "This attribute key is already used in this category.",

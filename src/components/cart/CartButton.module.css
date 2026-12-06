@@ -1,0 +1,15 @@
+/* Floating cart affordance for phones: hidden from the `sm` breakpoint up,
+   where the header cart button takes over. */
+.floating {
+  display: block;
+}
+
+@media (min-width: 48em) {
+  .floating {
+    display: none;
+  }
+}
+
+.floatingAction {
+  box-shadow: var(--mantine-shadow-lg);
+}

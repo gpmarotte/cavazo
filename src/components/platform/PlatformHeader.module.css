@@ -39,16 +39,10 @@
   }
 }
 
-/* Keep brand + primary actions on one line: drop the role chip and brand
-   wordmark before the language pair, which is the least-used control. */
+/* Keep brand + primary actions on one line: drop the role chip before the
+   language pair, which is the least-used control. */
 @media (max-width: 29.99em) {
   .role {
-    display: none;
-  }
-}
-
-@media (max-width: 22.5em) {
-  .brandText {
     display: none;
   }
 }

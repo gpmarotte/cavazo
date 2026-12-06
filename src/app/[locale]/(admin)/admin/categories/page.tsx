@@ -22,6 +22,7 @@ import {
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DeleteCategoryButton } from "@/components/admin/DeleteCategoryButton";
+import { CopyDemoCategoriesButton } from "@/components/admin/CopyDemoCategoriesButton";
 import adminClasses from "@/components/admin/admin.module.css";
 import { Link } from "@/i18n/navigation";
 import {
@@ -99,7 +100,11 @@ export default async function AdminCategoriesPage() {
       </Group>
 
       {treeItems.length === 0 ? (
-        <Text className={adminClasses.muted}>{t("empty")}</Text>
+        <Stack gap="sm" align="flex-start">
+          <Text className={adminClasses.muted}>{t("empty")}</Text>
+          <Text className={adminClasses.muted}>{t("emptyCopyHint")}</Text>
+          <CopyDemoCategoriesButton />
+        </Stack>
       ) : (
         <>
           <Box visibleFrom="sm">

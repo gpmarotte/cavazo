@@ -61,6 +61,15 @@ the session must either sit behind a `<Suspense>` boundary (the header
 `UserMenu` does) or opt out of static-shell validation with
 `export const instant = false` (the admin page does).
 
+**Gotcha (storefront)**: an async component that `await`s `searchParams` and
+*then* runs uncached reads (Prisma) is reported by the 16.4 validator as
+`blocking-prerender-dynamic` on the `searchParams` line, even though it lives
+inside `<Suspense>`. Split the request read from the data reads
+(`CatalogContent` → `CatalogData`) and give uncached siblings (the footer) their
+own boundary. The `(site)` layout also exports `instant = false` because tenant
+branding goes through `connection()` inside `getCurrentStore()`; `instant` does
+not cascade for navigation validation, so the root layout's flag is not enough.
+
 ### 5. Generic product catalog (not wine-only)
 The app manages multiple product categories, so the `Wine` model was replaced
 with a generic **`Product`** model plus a self-referencing **`Category`** tree:

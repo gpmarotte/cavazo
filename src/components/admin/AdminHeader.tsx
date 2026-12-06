@@ -11,18 +11,23 @@ import {
 import { IconBottle, IconExternalLink } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { MobileAccountSection } from "@/components/MobileAccountSection";
+import { MobileNav } from "@/components/MobileNav";
+import { MobilePreferences } from "@/components/MobilePreferences";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { Link } from "@/i18n/navigation";
 import { getBrandName, getStoreSettings } from "@/lib/store";
 
+import { AdminNav } from "./AdminNav";
 import classes from "./AdminHeader.module.css";
 
 /**
- * Back-office header. Distinct from the storefront chrome: no cart, no
- * marketing links, and a single explicit way back to the published shop.
- * The admin section nav lives below it in `AdminNav`.
+ * Back-office header. Mirrors the storefront chrome: brand on the left, then
+ * either the inline controls (language, theme, account, way back to the shop)
+ * from `sm` up, or a hamburger that opens the same items plus the section nav
+ * in a drawer. The desktop section nav still lives below it in `AdminNav`.
  */
 export async function AdminHeader() {
   const locale = await getLocale();
@@ -49,7 +54,7 @@ export async function AdminHeader() {
                   <IconBottle size={18} />
                 </ThemeIcon>
               )}
-              <Text component="span" fw={700} fz={22} className={classes.brandText}>
+              <Text component="span" fw={700} fz={22}>
                 {brandName}
               </Text>
             </Link>
@@ -59,27 +64,35 @@ export async function AdminHeader() {
           </Group>
 
           <Group gap="xs" justify="flex-end" wrap="nowrap">
-            <Button
-              component="a"
-              href={`/${locale}`}
-              variant="subtle"
-              size="sm"
-              radius="md"
-              leftSection={<IconExternalLink size={16} />}
-              aria-label={t("viewStorefront")}
-              visibleFrom="sm"
-            >
-              <Text component="span" className={classes.storefrontLabel}>
-                {t("viewStorefront")}
-              </Text>
-            </Button>
-            <Box className={classes.language}>
-              <LanguageSwitcher />
+            <Box visibleFrom="sm">
+              <Group gap="xs" justify="flex-end" wrap="nowrap">
+                <Button
+                  component="a"
+                  href={`/${locale}`}
+                  variant="subtle"
+                  size="sm"
+                  radius="md"
+                  leftSection={<IconExternalLink size={16} />}
+                  aria-label={t("viewStorefront")}
+                >
+                  {t("viewStorefront")}
+                </Button>
+                <Box className={classes.language}>
+                  <LanguageSwitcher />
+                </Box>
+                <ThemeToggle />
+                <Suspense fallback={null}>
+                  <UserMenu />
+                </Suspense>
+              </Group>
             </Box>
-            <ThemeToggle />
-            <Suspense fallback={null}>
-              <UserMenu />
-            </Suspense>
+            <MobileNav>
+              <AdminNav variant="drawer" />
+              <Suspense fallback={null}>
+                <MobileAccountSection />
+              </Suspense>
+              <MobilePreferences />
+            </MobileNav>
           </Group>
         </div>
       </Container>

@@ -1,0 +1,6 @@
+/* Keep page content clear of the floating cart button on phones. */
+@media (max-width: 47.99em) {
+  .content {
+    padding-bottom: 5.5rem;
+  }
+}

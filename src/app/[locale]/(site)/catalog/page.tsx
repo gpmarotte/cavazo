@@ -74,17 +74,29 @@ export default async function CatalogPage(
           <CatalogContent searchParams={props.searchParams} />
         </Suspense>
       </Container>
-      <SiteFooter />
+      <Suspense fallback={null}>
+        <SiteFooter />
+      </Suspense>
     </Box>
   );
 }
 
+/**
+ * Resolves the request's filters. Kept separate from the query logic below:
+ * Cache Components treats an async component that awaits `searchParams` and
+ * then performs uncached reads as a blocking read, even with the Suspense
+ * boundary above, so the data access lives in `CatalogData`.
+ */
 async function CatalogContent({
   searchParams,
 }: Pick<PageProps<"/[locale]/catalog">, "searchParams">) {
+  const query = parseCatalogQuery(await searchParams);
+  return <CatalogData query={query} />;
+}
+
+async function CatalogData({ query }: { query: CatalogQuery }) {
   const t = await getTranslations("Catalog");
   const locale = await getLocale();
-  const query = parseCatalogQuery(await searchParams);
   const [categories, facets] = await Promise.all([
     getCategoryTree(),
     getCatalogFacets(),

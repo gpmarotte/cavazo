@@ -3,10 +3,8 @@ import {
   Box,
   Button,
   Container,
-  Divider,
   Group,
   Image,
-  Stack,
   Text,
   ThemeIcon,
 } from "@mantine/core";
@@ -19,8 +17,9 @@ import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 import { AdminNavLink } from "./AdminNavLink";
 import { HeaderNavLink } from "./HeaderNavLink";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { MobileAccountLink } from "./MobileAccountLink";
+import { MobileAccountSection } from "./MobileAccountSection";
 import { MobileNav } from "./MobileNav";
+import { MobilePreferences } from "./MobilePreferences";
 import { PlatformNavLink } from "./PlatformNavLink";
 import classes from "./SiteHeader.module.css";
 import { ThemeToggle } from "./ThemeToggle";
@@ -76,7 +75,7 @@ export async function SiteHeader() {
                   <IconBottle size={18} />
                 </ThemeIcon>
               )}
-              <Text component="span" fw={700} fz={22} className={classes.brandText}>
+              <Text component="span" fw={700} fz={22}>
                 {brandName}
               </Text>
             </Group>
@@ -112,15 +111,17 @@ export async function SiteHeader() {
               <ThemeToggle />
             </Box>
             <CartButton />
-            <Suspense
-              fallback={
-                <Button variant="default" radius="md" disabled>
-                  {t("signIn")}
-                </Button>
-              }
-            >
-              <UserMenu />
-            </Suspense>
+            <Box visibleFrom="sm">
+              <Suspense
+                fallback={
+                  <Button variant="default" radius="md" disabled>
+                    {t("signIn")}
+                  </Button>
+                }
+              >
+                <UserMenu />
+              </Suspense>
+            </Box>
             <MobileNav>
               <Button
                 component="a"
@@ -161,19 +162,9 @@ export async function SiteHeader() {
                 <PlatformNavLink mobile />
               </Suspense>
               <Suspense fallback={null}>
-                <MobileAccountLink />
+                <MobileAccountSection />
               </Suspense>
-              <Divider my="xs" />
-              <Stack gap="xs">
-                <Text size="xs" className={classes.drawerLabel} fw={600}>
-                  {t("language")}
-                </Text>
-                <LanguageSwitcher />
-              </Stack>
-              <Group justify="space-between" mt="xs">
-                <Text size="sm">{t("theme")}</Text>
-                <ThemeToggle />
-              </Group>
+              <MobilePreferences />
             </MobileNav>
           </Group>
         </div>

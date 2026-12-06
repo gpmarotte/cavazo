@@ -32,6 +32,7 @@ import { getTextOverride } from "@/i18n/merge-messages";
 import { getFeaturedProducts, type CatalogProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
 import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
+import { getStoreHeadline } from "@/lib/store-title";
 
 import classes from "./page.module.css";
 
@@ -44,8 +45,10 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
   const brandName = await getBrandName();
+  const title = `${brandName} — ${await getStoreHeadline(locale)}`;
 
   return {
+    title: { absolute: title },
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -56,7 +59,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName: brandName,
-      title: t("siteTitle"),
+      title,
       description: t("siteDescription"),
       url: `/${locale}`,
       locale: locale === "es" ? "es_ES" : "en_US",

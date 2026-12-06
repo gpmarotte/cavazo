@@ -8,7 +8,7 @@ import type { ActionResult } from "./admin-actions";
 import { getCurrentUser } from "./auth";
 import { getCategorySubtreeIds } from "./categories";
 import { prisma } from "./prisma";
-import { getCurrentStore } from "./store";
+import { DEFAULT_STORE_SLUG, getCurrentStore } from "./store";
 
 export type CategoryAttributeInput = {
   /** JSON key stored in `Product.attributes`. */
@@ -377,4 +377,114 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
 
   revalidateCategories();
   return { ok: true };
+}
+
+export type CopyDemoCategoriesResult =
+  | { ok: true; categoryCount: number; attributeCount: number }
+  | { ok: false; error: string };
+
+/**
+ * Seeds an empty store's catalog from the demo store: copies the category tree
+ * (parent/child structure included) and each category's attribute schema,
+ * scoped to the requesting store. Refuses to run when the store already has
+ * categories, so repeated clicks cannot duplicate the samples.
+ */
+export async function copyDemoCategories(): Promise<CopyDemoCategoriesResult> {
+  const user = await getCurrentUser();
+  const store = await getCurrentStore();
+  if (user?.role !== "STORE_ADMIN" || !store || user.storeId !== store.id) {
+    return { ok: false, error: "unauthorized" };
+  }
+
+  const source = await prisma.store.findUnique({
+    where: { slug: DEFAULT_STORE_SLUG },
+    select: { id: true },
+  });
+  if (!source || source.id === store.id) {
+    return { ok: false, error: "demoCategoriesUnavailable" };
+  }
+
+  const [sourceCategories, sourceAttributes] = await Promise.all([
+    prisma.category.findMany({
+      where: { storeId: source.id },
+      select: { id: true, name: true, slug: true, parentId: true },
+    }),
+    prisma.categoryAttribute.findMany({
+      where: { storeId: source.id },
+      select: {
+        categoryId: true,
+        name: true,
+        type: true,
+        options: true,
+        placeholder: true,
+        position: true,
+      },
+    }),
+  ]);
+  if (sourceCategories.length === 0) {
+    return { ok: false, error: "demoCategoriesUnavailable" };
+  }
+
+  try {
+    const counts = await prisma.$transaction(async (tx) => {
+      // Serialize hierarchy writers while we check and insert.
+      await tx.$executeRaw`LOCK TABLE "Category" IN SHARE ROW EXCLUSIVE MODE`;
+
+      const existing = await tx.category.count({ where: { storeId: store.id } });
+      if (existing > 0) {
+        return null;
+      }
+
+      // Insert parents before their children, remapping ids to the new store.
+      const idMap = new Map<string, string>();
+      let pending = sourceCategories;
+      while (pending.length > 0) {
+        const ready = pending.filter(
+          (category) => !category.parentId || idMap.has(category.parentId)
+        );
+        if (ready.length === 0) {
+          throw new Error("Unordered demo category tree");
+        }
+
+        for (const category of ready) {
+          const created = await tx.category.create({
+            data: {
+              storeId: store.id,
+              name: category.name,
+              slug: category.slug,
+              parentId: category.parentId
+                ? idMap.get(category.parentId) ?? null
+                : null,
+            },
+            select: { id: true },
+          });
+          idMap.set(category.id, created.id);
+        }
+
+        pending = pending.filter((category) => !ready.includes(category));
+      }
+
+      const attributes = sourceAttributes.flatMap((attribute) => {
+        const categoryId = idMap.get(attribute.categoryId);
+        return categoryId ? [{ ...attribute, categoryId, storeId: store.id }] : [];
+      });
+      for (const attribute of attributes) {
+        await tx.categoryAttribute.create({ data: attribute });
+      }
+
+      return {
+        categoryCount: sourceCategories.length,
+        attributeCount: attributes.length,
+      };
+    });
+
+    if (!counts) {
+      return { ok: false, error: "categoriesNotEmpty" };
+    }
+
+    revalidateCategories();
+    return { ok: true, ...counts };
+  } catch {
+    return { ok: false, error: "categoryCopyFailed" };
+  }
 }

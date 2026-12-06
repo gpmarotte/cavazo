@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, Paper } from "@mantine/core";
+import { Button, Group, Paper, Stack } from "@mantine/core";
 import { IconExternalLink } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -24,50 +24,90 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+interface AdminNavProps {
+  /**
+   * `bar` is the desktop section navigation below the header. `drawer` is the
+   * mobile menu list shown inside the header's hamburger drawer.
+   */
+  variant?: "bar" | "drawer";
+}
+
 /**
  * Admin section navigation. Anchors are styled as buttons so each item is a
  * single link — no button nested inside a link — and the current section is
  * exposed with `aria-current` for assistive technology.
  */
-export function AdminNav() {
+export function AdminNav({ variant = "bar" }: AdminNavProps) {
   const t = useTranslations("Admin");
   const tChrome = useTranslations("AdminChrome");
   const locale = useLocale();
   const pathname = usePathname();
 
+  const links = items.map((item) => ({
+    ...item,
+    active: isActive(pathname, item.href),
+  }));
+
+  const storefrontLink = (
+    <Button
+      component="a"
+      href={`/${locale}`}
+      variant="subtle"
+      size="sm"
+      radius="md"
+      tt="none"
+      leftSection={<IconExternalLink size={16} />}
+      fullWidth={variant === "drawer"}
+      justify={variant === "drawer" ? "flex-start" : undefined}
+      h={variant === "drawer" ? 44 : undefined}
+    >
+      {tChrome("viewStorefront")}
+    </Button>
+  );
+
+  if (variant === "drawer") {
+    return (
+      <Stack gap={4}>
+        {links.map((item) => (
+          <Button
+            key={item.href}
+            component={Link}
+            href={item.href}
+            variant={item.active ? "filled" : "subtle"}
+            size="sm"
+            radius="md"
+            tt="none"
+            h={44}
+            fullWidth
+            justify="flex-start"
+            aria-current={item.active ? "page" : undefined}
+          >
+            {t(item.label)}
+          </Button>
+        ))}
+        {storefrontLink}
+      </Stack>
+    );
+  }
+
   return (
-    <Paper withBorder p="xs" radius="md" mb="xl">
+    <Paper withBorder p="xs" radius="md" mb="xl" visibleFrom="sm">
       <Group component="nav" aria-label={t("navLabel")} gap={4} wrap="wrap">
-        {items.map((item) => {
-          const active = isActive(pathname, item.href);
-          return (
-            <Button
-              key={item.href}
-              component={Link}
-              href={item.href}
-              variant={active ? "filled" : "subtle"}
-              size="sm"
-              radius="md"
-              tt="none"
-              h={{ base: 44, sm: 36 }}
-              aria-current={active ? "page" : undefined}
-            >
-              {t(item.label)}
-            </Button>
-          );
-        })}
-        <Button
-          component="a"
-          href={`/${locale}`}
-          variant="subtle"
-          size="sm"
-          radius="md"
-          tt="none"
-          leftSection={<IconExternalLink size={16} />}
-          hiddenFrom="sm"
-        >
-          {tChrome("viewStorefront")}
-        </Button>
+        {links.map((item) => (
+          <Button
+            key={item.href}
+            component={Link}
+            href={item.href}
+            variant={item.active ? "filled" : "subtle"}
+            size="sm"
+            radius="md"
+            tt="none"
+            h={36}
+            aria-current={item.active ? "page" : undefined}
+          >
+            {t(item.label)}
+          </Button>
+        ))}
       </Group>
     </Paper>
   );
