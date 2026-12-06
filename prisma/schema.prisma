@@ -226,6 +226,8 @@ model StoreSettings {
   primaryColor   String?
   secondaryColor String?
   fontFamily     String?
+  /// ISO 4217 code used for every price shown in the storefront and admin.
+  currency       String   @default("USD")
   /// Public storefront contact details, rendered in the footer when present.
   contactEmail   String?
   whatsappUrl    String?

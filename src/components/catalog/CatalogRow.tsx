@@ -14,9 +14,11 @@ import classes from "./CatalogRow.module.css";
 export async function CatalogRow({
   product,
   locale,
+  currency,
 }: {
   product: CatalogProduct;
   locale: string;
+  currency: string;
 }) {
   const t = await getTranslations("CatalogRow");
   const vintage =
@@ -95,7 +97,7 @@ export async function CatalogRow({
 
       <div className={classes.aside}>
         <Text fw={700} className={classes.price}>
-          {formatPrice(product.price, locale)}
+          {formatPrice(product.price, locale, currency)}
         </Text>
         <Group gap="sm" wrap="nowrap" align="center">
           <Box className={classes.addControl}>

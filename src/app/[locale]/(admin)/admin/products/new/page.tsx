@@ -42,7 +42,7 @@ export default async function NewProductPage() {
     imageUrl: "",
     description: "",
     tastingNotes: "",
-    isPublished: false,
+    isPublished: true,
     attributes: emptyAttributes(attributeNames),
   };
 

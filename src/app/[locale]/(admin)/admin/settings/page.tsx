@@ -1,10 +1,11 @@
 import { Stack, Text, Title } from "@mantine/core";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   BrandingForm,
   type BrandingFormValues,
 } from "@/components/admin/BrandingForm";
+import { DEFAULT_CURRENCY } from "@/lib/format";
 import { requireRole } from "@/lib/roles";
 import { getStoreSettings } from "@/lib/store";
 import { SYSTEM_FONT } from "@/theme/store-fonts";
@@ -35,15 +36,56 @@ function readOverride(overrides: unknown, locale: string, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
+/**
+ * Currency options come from the runtime's CLDR data. Building them on the
+ * server keeps the serialized labels identical during hydration.
+ */
+function buildCurrencyOptions(locale: string, current: string) {
+  let codes: string[] = [];
+  try {
+    codes = Intl.supportedValuesOf("currency");
+  } catch {
+    codes = [];
+  }
+
+  let display: Intl.DisplayNames | null = null;
+  try {
+    display = new Intl.DisplayNames(locale, { type: "currency" });
+  } catch {
+    display = null;
+  }
+
+  const unique = new Set(codes);
+  unique.add(current);
+
+  return [...unique].sort().map((code) => {
+    let name = "";
+    try {
+      name = display?.of(code) ?? "";
+    } catch {
+      name = "";
+    }
+    return {
+      value: code,
+      label: name && name !== code ? `${code} — ${name}` : code,
+    };
+  });
+}
+
 export default async function AdminSettingsPage() {
   await requireRole("STORE_ADMIN");
-  const settings = await getStoreSettings();
+  const [settings, locale] = await Promise.all([
+    getStoreSettings(),
+    getLocale(),
+  ]);
   const t = await getTranslations("Branding");
+  const currency = settings?.currency ?? DEFAULT_CURRENCY;
 
   const initialValues: BrandingFormValues = {
     brandName: settings?.brandName ?? "",
     primaryColor: settings?.primaryColor ?? "",
     fontFamily: settings?.fontFamily ?? SYSTEM_FONT,
+    currency,
     logoUrl: settings?.logoUrl ?? "",
     faviconUrl: settings?.faviconUrl ?? "",
     heroImageUrl: settings?.heroImageUrl ?? "",
@@ -73,7 +115,10 @@ export default async function AdminSettingsPage() {
         <Title order={1}>{t("title")}</Title>
         <Text c="dimmed">{t("subtitle")}</Text>
       </div>
-      <BrandingForm initialValues={initialValues} />
+      <BrandingForm
+        initialValues={initialValues}
+        currencyOptions={buildCurrencyOptions(locale, currency)}
+      />
     </Stack>
   );
 }

@@ -214,6 +214,7 @@ type OrderEmailBase = {
   brandName: string;
   orderNumber: string;
   orderUrl: string;
+  currency: string;
 };
 
 type OrderItemLine = {
@@ -268,6 +269,7 @@ export async function sendOrderConfirmationEmail({
   brandName,
   orderNumber,
   orderUrl,
+  currency,
   items,
   total,
 }: OrderEmailBase & {
@@ -287,7 +289,7 @@ export async function sendOrderConfirmationEmail({
         <ul style="margin:0 0 16px;padding-left:20px;line-height:1.6;">${itemLines
           .map((line) => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>
-        <p style="margin:0 0 24px;font-weight:600;">${escapeHtml(t("total"))}: ${escapeHtml(formatPrice(total, locale))}</p>`;
+        <p style="margin:0 0 24px;font-weight:600;">${escapeHtml(t("total"))}: ${escapeHtml(formatPrice(total, locale, currency))}</p>`;
 
   const html = renderOrderEmail({
     locale,
@@ -306,7 +308,7 @@ export async function sendOrderConfirmationEmail({
     t("itemsHeading"),
     ...itemLines,
     "",
-    `${t("total")}: ${formatPrice(total, locale)}`,
+    `${t("total")}: ${formatPrice(total, locale, currency)}`,
     "",
     `${cta}: ${orderUrl}`,
     "",

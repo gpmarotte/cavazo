@@ -165,9 +165,11 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
   Total is computed in integer cents; the item snapshot is persisted as JSON so
   an order still reads correctly if a product later changes. Any authenticated
   user (CUSTOMER or ADMIN) can order.
-- **Stock is not decremented automatically** in v1 — the admin manages `stock`
-  manually. This defers the plan's "on creation vs. on confirmation" open
-  question rather than guessing; a future milestone can decrement on `CONFIRMED`.
+- **Stock is decremented on `FULFILLED`**, not on creation or confirmation. The
+  admin status action checks every line inside a transaction and performs a
+  conditional decrement (`stock >= qty`); if any product is short the whole
+  transaction rolls back, the status stays unchanged, and the error names the
+  product. The admin order detail also flags short lines with a warning icon.
 - **Customer routes** `/cart`, `/orders`, `/orders/[id]` (own orders, scoped by
   `userId`); **admin routes** `/admin/orders`, `/admin/orders/[id]` (all orders,
   `updateOrderStatus` for `PENDING`/`CONFIRMED`/`FULFILLED`/`CANCELLED`). Reads in

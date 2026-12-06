@@ -14,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { formatPrice, ORDER_STATUS_COLORS } from "@/lib/format";
 import { getUserOrders } from "@/lib/orders";
 import { requireAuth } from "@/lib/roles";
+import { getStoreCurrency } from "@/lib/store";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/orders">) {
   const { locale } = await params;
@@ -29,6 +30,7 @@ export default async function OrdersPage() {
   const user = await requireAuth();
   const orders = await getUserOrders(user.id);
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("Orders");
   const tStatus = await getTranslations("OrderStatus");
   const format = await getFormatter();
@@ -65,7 +67,9 @@ export default async function OrdersPage() {
                       </Text>
                     </Stack>
                     <Group gap="sm">
-                      <Text fw={700}>{formatPrice(order.total, locale)}</Text>
+                      <Text fw={700}>
+                        {formatPrice(order.total, locale, currency)}
+                      </Text>
                       <Badge
                         color={ORDER_STATUS_COLORS[order.status]}
                         variant="light"

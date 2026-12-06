@@ -14,16 +14,57 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
   CANCELLED: "red",
 };
 
+/** Currency used when a store has not configured one. */
+export const DEFAULT_CURRENCY = "USD";
+
+const CURRENCY_PATTERN = /^[A-Z]{3}$/;
+
 /**
- * Formats a price stored as a decimal string (e.g. "18.5") as a USD amount in
- * the given locale (e.g. "$18.50" for `en`).
+ * Normalizes a stored/settings currency into a valid ISO 4217 code, falling
+ * back to USD. Keeps `Intl.NumberFormat` from throwing on bad input.
  */
-export function formatPrice(price: string, locale: string): string {
+export function normalizeCurrency(currency?: string | null): string {
+  const code = currency?.trim().toUpperCase();
+  return code && CURRENCY_PATTERN.test(code) ? code : DEFAULT_CURRENCY;
+}
+
+/**
+ * Converts a decimal price string (or number) into integer cents. All money
+ * math in the UI goes through cents to avoid floating-point drift.
+ */
+export function priceToCents(price: string | number): number {
+  const n = typeof price === "number" ? price : Number(price);
+  return Number.isFinite(n) ? Math.round(n * 100) : 0;
+}
+
+/**
+ * Formats a price stored as a decimal string (e.g. "18.5") using the store's
+ * currency and the given locale (e.g. "$18.50" for `en` + USD).
+ */
+export function formatPrice(
+  price: string,
+  locale: string,
+  currency: string = DEFAULT_CURRENCY
+): string {
   const n = Number(price);
   if (!Number.isFinite(n)) {
     return price;
   }
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(n);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: normalizeCurrency(currency),
+  }).format(n);
+}
+
+/**
+ * Formats an integer amount of cents with the store's currency.
+ */
+export function formatCents(
+  cents: number,
+  locale: string,
+  currency: string = DEFAULT_CURRENCY
+): string {
+  return formatPrice((Math.round(cents) / 100).toFixed(2), locale, currency);
 }
 
 /**

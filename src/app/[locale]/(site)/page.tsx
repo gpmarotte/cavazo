@@ -30,7 +30,11 @@ import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { Link } from "@/i18n/navigation";
 import { getTextOverride } from "@/i18n/merge-messages";
 import { getFeaturedProducts, type CatalogProduct } from "@/lib/catalog";
-import { formatAttributeValue, formatPrice } from "@/lib/format";
+import {
+  DEFAULT_CURRENCY,
+  formatAttributeValue,
+  formatPrice,
+} from "@/lib/format";
 import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 import { getStoreHeadline } from "@/lib/store-title";
 
@@ -71,6 +75,7 @@ export default async function Home() {
   const locale = await getLocale();
   const t = await getTranslations("Home");
   const settings = await getStoreSettings();
+  const currency = settings?.currency ?? DEFAULT_CURRENCY;
   const showForShops = await isDefaultStore();
   const contactEmail = process.env.CONTACT_EMAIL?.trim() || "hello@cavazo.app";
 
@@ -157,19 +162,29 @@ export default async function Home() {
 
       <Container size="lg" pb={{ base: 48, sm: 72 }}>
         <Suspense fallback={<CellarFallback />}>
-          <Cellar locale={locale} />
+          <Cellar locale={locale} currency={currency} />
         </Suspense>
       </Container>
 
       {showForShops ? (
-        <ShopBand locale={locale} mailtoHref={mailtoHref} />
+        <ShopBand
+          locale={locale}
+          currency={currency}
+          mailtoHref={mailtoHref}
+        />
       ) : null}
       <SiteFooter />
     </Box>
   );
 }
 
-async function Cellar({ locale }: { locale: string }) {
+async function Cellar({
+  locale,
+  currency,
+}: {
+  locale: string;
+  currency: string;
+}) {
   const t = await getTranslations("Home");
   const products = await getFeaturedProducts(3);
 
@@ -209,7 +224,12 @@ async function Cellar({ locale }: { locale: string }) {
 
       <Box className={classes.ledger}>
         {products.map((product) => (
-          <CellarRow key={product.id} product={product} locale={locale} />
+          <CellarRow
+            key={product.id}
+            product={product}
+            locale={locale}
+            currency={currency}
+          />
         ))}
       </Box>
 
@@ -231,9 +251,11 @@ async function Cellar({ locale }: { locale: string }) {
 function CellarRow({
   product,
   locale,
+  currency,
 }: {
   product: CatalogProduct;
   locale: string;
+  currency: string;
 }) {
   const vintage =
     product.attributes?.vintage != null
@@ -276,7 +298,7 @@ function CellarRow({
         </Stack>
       </Group>
       <Group gap="sm" wrap="nowrap" className={classes.ledgerAside}>
-        <Text fw={700}>{formatPrice(product.price, locale)}</Text>
+        <Text fw={700}>{formatPrice(product.price, locale, currency)}</Text>
         <IconArrowUpRight size={18} stroke={1.5} />
       </Group>
     </Link>
@@ -296,9 +318,11 @@ function CellarFallback() {
 
 async function ShopBand({
   locale,
+  currency,
   mailtoHref,
 }: {
   locale: string;
+  currency: string;
   mailtoHref: string;
 }) {
   const t = await getTranslations("Home");
@@ -390,7 +414,7 @@ async function ShopBand({
               <Text size="sm" className={classes.muted}>
                 {t("shop.sampleTotal")}
               </Text>
-              <Text fw={700}>{formatPrice("59", locale)}</Text>
+              <Text fw={700}>{formatPrice("59", locale, currency)}</Text>
             </Group>
 
             <Text size="xs" mt="md" className={classes.muted}>

@@ -14,6 +14,7 @@ const STATUSES: OrderStatus[] = ["PENDING", "CONFIRMED", "FULFILLED", "CANCELLED
 /**
  * One-click status transitions for an order (admin only). The current status is
  * highlighted; clicking another status persists it and refreshes the route.
+ * Fulfilled orders are final, so every other status is disabled.
  */
 export function OrderStatusControl({
   orderId,
@@ -45,7 +46,7 @@ export function OrderStatusControl({
       notifications.show({
         color: "red",
         title: t("updateFailedTitle"),
-        message: tErrors(result.error),
+        message: tErrors(result.error, result.values),
       });
     }
   };
@@ -59,6 +60,7 @@ export function OrderStatusControl({
           size="xs"
           radius="md"
           loading={pending === value}
+          disabled={currentStatus === "FULFILLED" && value !== "FULFILLED"}
           onClick={() => handle(value)}
         >
           {t(value)}

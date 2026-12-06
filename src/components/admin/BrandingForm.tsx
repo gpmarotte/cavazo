@@ -41,6 +41,7 @@ export type BrandingFormValues = {
   brandName: string;
   primaryColor: string;
   fontFamily: string;
+  currency: string;
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
@@ -58,8 +59,10 @@ export type BrandingFormValues = {
 
 export function BrandingForm({
   initialValues,
+  currencyOptions,
 }: {
   initialValues: BrandingFormValues;
+  currencyOptions: { value: string; label: string }[];
 }) {
   const router = useRouter();
   const locale = useLocale();
@@ -80,6 +83,7 @@ export function BrandingForm({
       primaryColor: values.primaryColor,
       secondaryColor: "",
       fontFamily: values.fontFamily,
+      currency: values.currency,
       logoUrl: values.logoUrl,
       faviconUrl: values.faviconUrl,
       heroImageUrl: values.heroImageUrl,
@@ -272,6 +276,29 @@ export function BrandingForm({
               {...form.getInputProps("fontFamily")}
             />
           </SimpleGrid>
+
+          <Divider />
+
+          <div>
+            <Title order={2} size="h4">
+              {t("sectionRegional")}
+            </Title>
+            <Text className={adminClasses.muted} size="sm">
+              {t("sectionRegionalDescription")}
+            </Text>
+          </div>
+
+          <Select
+            label={t("currency")}
+            description={t("currencyDescription")}
+            searchable
+            allowDeselect={false}
+            nothingFoundMessage={t("noCurrencyResults")}
+            data={currencyOptions}
+            maw={420}
+            key={form.key("currency")}
+            {...form.getInputProps("currency")}
+          />
 
           <Divider />
 

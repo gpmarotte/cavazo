@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation";
 import { humanizeAttributeName } from "@/lib/attributes";
 import { getPublishedProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
+import { getStoreCurrency } from "@/lib/store";
 
 const secondaryText = {
   color: "var(--mantine-color-text)",
@@ -54,6 +55,7 @@ async function ProductDetail({
   const { id } = await params;
   const product = await getPublishedProduct(id);
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("Product");
 
   if (!product) {
@@ -101,7 +103,7 @@ async function ProductDetail({
       ) : null}
 
       <Text fw={700} size="xl" c="wine">
-        {formatPrice(product.price, locale)}
+        {formatPrice(product.price, locale, currency)}
       </Text>
 
       <AddToCartControl

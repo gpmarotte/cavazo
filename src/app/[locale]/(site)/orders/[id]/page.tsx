@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { formatPrice, ORDER_STATUS_COLORS } from "@/lib/format";
 import { getOrderForUser } from "@/lib/orders";
 import { requireAuth } from "@/lib/roles";
+import { getStoreCurrency } from "@/lib/store";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/orders/[id]">) {
   const { locale } = await params;
@@ -35,6 +36,7 @@ export default async function OrderDetailPage(props: PageProps<"/[locale]/orders
   }
 
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("Order");
   const tOrders = await getTranslations("Orders");
   const tStatus = await getTranslations("OrderStatus");
@@ -79,7 +81,7 @@ export default async function OrderDetailPage(props: PageProps<"/[locale]/orders
                     {item.qty} × {item.name}
                   </Text>
                   <Text c="dimmed" style={{ whiteSpace: "nowrap" }}>
-                    {formatPrice(item.unitPrice, locale)}
+                    {formatPrice(item.unitPrice, locale, currency)}
                   </Text>
                 </Group>
               ))}
@@ -89,7 +91,7 @@ export default async function OrderDetailPage(props: PageProps<"/[locale]/orders
               <Group justify="space-between">
                 <Text fw={600}>{t("total")}</Text>
                 <Text fw={700} size="lg">
-                  {formatPrice(order.total, locale)}
+                  {formatPrice(order.total, locale, currency)}
                 </Text>
               </Group>
             </Stack>

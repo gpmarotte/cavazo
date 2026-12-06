@@ -162,11 +162,19 @@ the initial migration. After editing the schema, run `npm run db:migrate` +
 - **Decimals & Json**: `price`/`total`/`alcohol` are Decimal — convert with
   `.toString()` before display; `items`/`attributes` Json is normalized
   defensively on read (see `src/lib/orders.ts`, `src/lib/catalog.ts`).
+- **Prices & currency**: `StoreSettings.currency` (ISO 4217, default `USD`) is
+  editable in Admin → Settings. Read it with `getStoreCurrency()` and format via
+  `formatPrice(price, locale, currency)` / `formatCents(cents, locale, currency)`.
+  Do money math in integer cents (`priceToCents`), never float multiplication.
+  Changing the currency relabels amounts; it does not convert stored values.
 - **Typed route props**: pages use `PageProps<"/route">` / `LayoutProps<"/route">`.
   Run `npx next typegen` after adding/renaming routes or `tsc` will fail.
 - **Storefront visibility**: only `isPublished: true` products appear on
   `/catalog`; admin pages show everything.
-- **Stock is NOT auto-decremented** on orders in v1 — admin manages it manually.
+- **Stock is decremented when an order moves into `FULFILLED`** (inside a
+  transaction, conditional on sufficient stock). If any line is short, the
+  transition is rejected and the status is unchanged; the admin order detail
+  flags short lines with a warning icon. Other status changes do not touch stock.
 - **i18n (en + es)**: never hardcode UI text. Add keys to *both*
   `messages/en.json` and `messages/es.json` (same shape). Import `Link`,
   `useRouter`, `usePathname` from `@/i18n/navigation`, not `next/link` or

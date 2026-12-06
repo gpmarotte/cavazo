@@ -6,6 +6,7 @@ import { connection } from "next/server";
 
 import type { Store, StoreSettings } from "@/generated/prisma/client";
 
+import { DEFAULT_CURRENCY } from "./format";
 import { prisma } from "./prisma";
 import {
   DEFAULT_STORE_SLUG,
@@ -82,6 +83,15 @@ export const getStoreSettings = cache(
     return prisma.storeSettings.findUnique({ where: { storeId: store.id } });
   }
 );
+
+/**
+ * The store's configured ISO currency, falling back to USD when settings are
+ * missing. Memoized per request; pass the result to `formatPrice`.
+ */
+export const getStoreCurrency = cache(async (): Promise<string> => {
+  const settings = await getStoreSettings();
+  return settings?.currency ?? DEFAULT_CURRENCY;
+});
 
 /**
  * True when the current request resolves to the platform's default store

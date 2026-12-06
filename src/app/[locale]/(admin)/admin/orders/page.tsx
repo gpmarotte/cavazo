@@ -22,6 +22,7 @@ import { Link } from "@/i18n/navigation";
 import { formatPrice, ORDER_STATUS_COLORS } from "@/lib/format";
 import { getAllOrders } from "@/lib/orders";
 import { requireRole } from "@/lib/roles";
+import { getStoreCurrency } from "@/lib/store";
 
 const ORDER_STATUSES: OrderStatus[] = [
   "PENDING",
@@ -50,6 +51,7 @@ export default async function AdminOrdersPage(
 ) {
   await requireRole("STORE_ADMIN");
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("AdminOrders");
   const tOrders = await getTranslations("Orders");
   const tStatus = await getTranslations("OrderStatus");
@@ -68,10 +70,19 @@ export default async function AdminOrdersPage(
 
   return (
     <Stack gap="lg" py="lg">
-      <div>
-        <Title order={1}>{t("title")}</Title>
-        <Text className={adminClasses.muted}>{t("subtitle")}</Text>
-      </div>
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
+        <div>
+          <Title order={1}>{t("title")}</Title>
+          <Text className={adminClasses.muted}>{t("subtitle")}</Text>
+        </div>
+        <Button
+          component="a"
+          href={`/${locale}/admin/orders/new`}
+          radius="md"
+        >
+          {t("newOrder")}
+        </Button>
+      </Group>
 
       {statusFilter ? (
         <Group gap="xs">
@@ -123,7 +134,9 @@ export default async function AdminOrdersPage(
                       </TableTd>
                       <TableTd>{order.user.email}</TableTd>
                       <TableTd>{order.itemCount}</TableTd>
-                      <TableTd>{formatPrice(order.total, locale)}</TableTd>
+                      <TableTd>
+                        {formatPrice(order.total, locale, currency)}
+                      </TableTd>
                       <TableTd>
                         <Badge
                           color={ORDER_STATUS_COLORS[order.status]}
@@ -179,7 +192,7 @@ export default async function AdminOrdersPage(
                   </Text>
                   <Text size="sm" fw={600}>
                     {t("itemsShort", { count: order.itemCount })} ·{" "}
-                    {formatPrice(order.total, locale)}
+                    {formatPrice(order.total, locale, currency)}
                   </Text>
                 </Group>
               </Box>

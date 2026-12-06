@@ -28,6 +28,7 @@ import {
   isPriceBandKey,
   type CatalogQuery,
 } from "@/lib/catalog-filters";
+import { getStoreCurrency } from "@/lib/store";
 
 import classes from "./page.module.css";
 
@@ -97,9 +98,10 @@ async function CatalogContent({
 async function CatalogData({ query }: { query: CatalogQuery }) {
   const t = await getTranslations("Catalog");
   const locale = await getLocale();
-  const [categories, facets] = await Promise.all([
+  const [categories, facets, currency] = await Promise.all([
     getCategoryTree(),
     getCatalogFacets(),
+    getStoreCurrency(),
   ]);
   const activeCategory = findActiveCategory(categories, query.category);
   const validRegion =
@@ -161,6 +163,7 @@ async function CatalogData({ query }: { query: CatalogQuery }) {
               key={product.id}
               product={product}
               locale={locale}
+              currency={currency}
             />
           ))}
         </ul>

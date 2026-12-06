@@ -23,6 +23,7 @@ import { Link } from "@/i18n/navigation";
 import { getAdminProducts, LOW_STOCK_THRESHOLD } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
 import { requireRole } from "@/lib/roles";
+import { getStoreCurrency } from "@/lib/store";
 
 export async function generateMetadata({
   params,
@@ -44,6 +45,7 @@ export default async function AdminProductsPage(
 ) {
   await requireRole("STORE_ADMIN");
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("AdminProducts");
   const products = await getAdminProducts();
 
@@ -123,7 +125,9 @@ export default async function AdminProductsPage(
                         </Link>
                       </TableTd>
                       <TableTd>{product.categoryName}</TableTd>
-                      <TableTd>{formatPrice(product.price, locale)}</TableTd>
+                      <TableTd>
+                        {formatPrice(product.price, locale, currency)}
+                      </TableTd>
                       <TableTd>{product.stock}</TableTd>
                       <TableTd>
                         <Badge
@@ -180,7 +184,8 @@ export default async function AdminProductsPage(
                       {product.name}
                     </Link>
                     <Text size="sm" className={adminClasses.muted} truncate>
-                      {product.categoryName} · {formatPrice(product.price, locale)}
+                      {product.categoryName} ·{" "}
+                      {formatPrice(product.price, locale, currency)}
                     </Text>
                   </div>
                   <Badge

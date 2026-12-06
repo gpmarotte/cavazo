@@ -16,7 +16,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
-import { formatPrice } from "@/lib/format";
+import { formatCents, formatPrice, priceToCents } from "@/lib/format";
 import { createOrder } from "@/lib/order-actions";
 
 import { useCart } from "./CartProvider";
@@ -26,7 +26,7 @@ import { useCart } from "./CartProvider";
  * places a purchase order (converting the client-side cart into a persisted
  * `PurchaseOrder`) on checkout.
  */
-export function CartView() {
+export function CartView({ currency }: { currency: string }) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("Cart");
@@ -83,7 +83,9 @@ export function CartView() {
               <Stack gap={2} style={{ flex: 1 }}>
                 <Text fw={600}>{item.name}</Text>
                 <Text size="sm" c="dimmed">
-                  {t("eachPrice", { price: formatPrice(item.unitPrice, locale) })}
+                  {t("eachPrice", {
+                    price: formatPrice(item.unitPrice, locale, currency),
+                  })}
                 </Text>
               </Stack>
 
@@ -102,7 +104,11 @@ export function CartView() {
               />
 
               <Text fw={600} w={90} ta="right">
-                {formatPrice((Number(item.unitPrice) * item.qty).toFixed(2), locale)}
+                {formatCents(
+                  priceToCents(item.unitPrice) * item.qty,
+                  locale,
+                  currency
+                )}
               </Text>
 
               <ActionIcon
@@ -125,7 +131,7 @@ export function CartView() {
               {t("subtotal", { count: itemCount })}
             </Text>
             <Text fw={700} size="xl">
-              {formatPrice(subtotal, locale)}
+              {formatPrice(subtotal, locale, currency)}
             </Text>
           </div>
           <Button size="md" radius="md" onClick={handleCheckout} loading={submitting}>

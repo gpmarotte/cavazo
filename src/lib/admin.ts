@@ -259,6 +259,32 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
   return rows.map(toProduct);
 }
 
+export type OrderFormProduct = {
+  id: string;
+  name: string;
+  price: string;
+  stock: number;
+};
+
+/**
+ * Published products only, for the manual order form. Manual orders follow the
+ * same rules as storefront orders, so drafts are never selectable.
+ */
+export async function getOrderFormProducts(): Promise<OrderFormProduct[]> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return [];
+  }
+
+  const rows = await prisma.product.findMany({
+    where: { storeId: store.id, isPublished: true },
+    select: { id: true, name: true, price: true, stock: true },
+    orderBy: { name: "asc" },
+  });
+
+  return rows.map((row) => ({ ...row, price: row.price.toString() }));
+}
+
 /**
  * Products at or below this stock level are surfaced as "low stock" on the
  * dashboard. Stock is managed manually in v1, so this is a read-only signal.

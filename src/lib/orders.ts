@@ -32,7 +32,16 @@ export type AdminOrderSummary = OrderSummary & {
   user: { id: string; email: string; name: string | null };
 };
 
-function normalizeItems(value: unknown): OrderItem[] {
+export type AdminOrderDetail = AdminOrderSummary & {
+  /** Current stock per product id; products no longer in the catalog are absent. */
+  stockByProductId: Record<string, number>;
+};
+
+/**
+ * Normalizes the persisted `items` JSON snapshot. Shared with the order actions
+ * so validation and stock checks read the same lines as the detail views.
+ */
+export function normalizeOrderItems(value: unknown): OrderItem[] {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -73,7 +82,7 @@ type OrderRow = {
 };
 
 function toSummary(order: OrderRow): OrderSummary {
-  const items = normalizeItems(order.items);
+  const items = normalizeOrderItems(order.items);
   return {
     id: order.id,
     status: order.status,
@@ -137,11 +146,12 @@ export async function getAllOrders(): Promise<AdminOrderSummary[]> {
 }
 
 /**
- * Returns a single order with its customer (admin), or `null`.
+ * Returns a single order with its customer and the current stock for each
+ * product, so the detail view can flag lines that cannot be fulfilled.
  */
 export async function getAdminOrder(
   orderId: string
-): Promise<AdminOrderSummary | null> {
+): Promise<AdminOrderDetail | null> {
   const store = await getCurrentStore();
   if (!store) {
     return null;
@@ -151,5 +161,26 @@ export async function getAdminOrder(
     where: { id: orderId, storeId: store.id },
     include: { user: { select: { id: true, email: true, name: true } } },
   });
-  return row ? { ...toSummary(row), user: row.user } : null;
+  if (!row) {
+    return null;
+  }
+
+  const summary = toSummary(row);
+  const products = summary.items.length
+    ? await prisma.product.findMany({
+        where: {
+          id: { in: summary.items.map((item) => item.productId) },
+          storeId: store.id,
+        },
+        select: { id: true, stock: true },
+      })
+    : [];
+
+  return {
+    ...summary,
+    user: row.user,
+    stockByProductId: Object.fromEntries(
+      products.map((product) => [product.id, product.stock])
+    ),
+  };
 }

@@ -10,6 +10,7 @@ import {
 } from "@/theme/store-fonts";
 
 import { getCurrentUser } from "./auth";
+import { DEFAULT_CURRENCY } from "./format";
 import { prisma } from "./prisma";
 import { getCurrentStore } from "./store";
 
@@ -28,6 +29,7 @@ export type BrandingInput = {
   primaryColor: string;
   secondaryColor: string;
   fontFamily: string;
+  currency: string;
   logoUrl: string;
   faviconUrl: string;
   heroImageUrl: string;
@@ -46,6 +48,7 @@ export type BrandingActionResult =
   | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
 const HEX_PATTERN = /^#?[0-9a-fA-F]{6}$/;
+const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
 const MAX_URL_LENGTH = 500;
@@ -164,6 +167,15 @@ export async function updateStoreSettings(
     };
   }
 
+  const currency = input.currency?.trim().toUpperCase() || DEFAULT_CURRENCY;
+  if (!CURRENCY_PATTERN.test(currency)) {
+    return {
+      ok: false,
+      error: "invalidCurrency",
+      fieldErrors: { currency: "invalidCurrency" },
+    };
+  }
+
   const contactEmail = input.contactEmail?.trim() ?? "";
   if (
     contactEmail &&
@@ -198,6 +210,7 @@ export async function updateStoreSettings(
     primaryColor: primaryColor || null,
     secondaryColor: secondaryColor || null,
     fontFamily: normalizeStoreFont(fontFamily),
+    currency,
     logoUrl: input.logoUrl?.trim() || null,
     faviconUrl: input.faviconUrl?.trim() || null,
     heroImageUrl: input.heroImageUrl?.trim() || null,

@@ -6,8 +6,11 @@ import {
   Paper,
   Stack,
   Text,
+  ThemeIcon,
   Title,
+  Tooltip,
 } from "@mantine/core";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
@@ -17,6 +20,7 @@ import { Link } from "@/i18n/navigation";
 import { formatPrice, ORDER_STATUS_COLORS } from "@/lib/format";
 import { getAdminOrder } from "@/lib/orders";
 import { requireRole } from "@/lib/roles";
+import { getStoreCurrency } from "@/lib/store";
 
 export async function generateMetadata({
   params,
@@ -41,12 +45,16 @@ export default async function AdminOrderDetailPage(
   }
 
   const locale = await getLocale();
+  const currency = await getStoreCurrency();
   const t = await getTranslations("AdminOrder");
   const tOrders = await getTranslations("Orders");
   const tStatus = await getTranslations("OrderStatus");
   const tDetail = await getTranslations("Order");
   const format = await getFormatter();
   const date = format.dateTime(order.createdAt, { dateStyle: "medium" });
+  // Stock is already deducted for fulfilled orders, so shortages only matter
+  // while the order can still transition into FULFILLED.
+  const checkStock = order.status !== "FULFILLED";
 
   return (
     <Stack gap="lg" py="lg">
@@ -78,23 +86,50 @@ export default async function AdminOrderDetailPage(
 
       <Paper withBorder p="md" radius="md">
         <Stack gap="sm">
-          {order.items.map((item) => (
-            <Group key={item.productId} justify="space-between" wrap="nowrap">
-              <Text>
-                {item.qty} × {item.name}
-              </Text>
-              <Text className={adminClasses.muted} style={{ whiteSpace: "nowrap" }}>
-                {formatPrice(item.unitPrice, locale)}
-              </Text>
-            </Group>
-          ))}
+          {order.items.map((item) => {
+            const available = order.stockByProductId[item.productId] ?? 0;
+            const short = checkStock && available < item.qty;
+            const warning = t("stockWarning", {
+              available,
+              needed: item.qty,
+            });
+
+            return (
+              <Group key={item.productId} justify="space-between" wrap="nowrap">
+                <Group gap={6} wrap="nowrap">
+                  {short ? (
+                    <Tooltip label={warning} withArrow>
+                      <ThemeIcon
+                        color="red"
+                        variant="light"
+                        size="sm"
+                        radius="xl"
+                        aria-label={warning}
+                      >
+                        <IconAlertTriangle size={12} />
+                      </ThemeIcon>
+                    </Tooltip>
+                  ) : null}
+                  <Text>
+                    {item.qty} × {item.name}
+                  </Text>
+                </Group>
+                <Text
+                  className={adminClasses.muted}
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {formatPrice(item.unitPrice, locale, currency)}
+                </Text>
+              </Group>
+            );
+          })}
 
           <Divider />
 
           <Group justify="space-between">
             <Text fw={600}>{tDetail("total")}</Text>
             <Text fw={700} size="lg">
-              {formatPrice(order.total, locale)}
+              {formatPrice(order.total, locale, currency)}
             </Text>
           </Group>
         </Stack>
