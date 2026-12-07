@@ -90,6 +90,8 @@ model Store {
   categoryAttributes CategoryAttribute[]
   products           Product[]
   orders             PurchaseOrder[]
+  suppliers          Supplier[]
+  supplierOrders     SupplierOrder[]
   verificationTokens EmailVerificationToken[]
   subscription       Subscription?
   settings           StoreSettings?
@@ -212,6 +214,64 @@ model PurchaseOrder {
   updatedAt DateTime    @updatedAt
 
   @@index([storeId, userId])
+}
+
+/// Vendors a store buys stock from. Scoped to one store; the pair
+/// (storeId, name) is unique so suppliers can be picked by name.
+model Supplier {
+  id           String   @id @default(cuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name         String
+  contactName  String?
+  email        String?
+  phone        String?
+  whatsappUrl  String?
+  isActive     Boolean  @default(true)
+  taxId        String?
+  address      String?
+  country      String?
+  website      String?
+  paymentTerms String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders SupplierOrder[]
+
+  @@unique([storeId, name])
+  @@index([storeId])
+}
+
+enum SupplierOrderStatus {
+  DRAFT
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+/// Purchase orders placed with a supplier. Line items are a quantity-only JSON
+/// snapshot (`[{ productId?, name, qty }]`), so supplier catalog changes do not
+/// rewrite purchase history.
+model SupplierOrder {
+  id         String              @id @default(cuid())
+  storeId    String
+  store      Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier   Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  status     SupplierOrderStatus @default(DRAFT)
+  /// Optional supplier PO or invoice number.
+  reference  String?
+  items      Json
+  orderedAt  DateTime?
+  expectedAt DateTime?
+  receivedAt DateTime?
+  notes      String?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([storeId, supplierId])
+  @@index([storeId, status])
 }
 
 /// Per-store branding and customization. A missing row means "use defaults".

@@ -1,4 +1,7 @@
-import type { OrderStatus } from "@/generated/prisma/enums";
+import type {
+  OrderStatus,
+  SupplierOrderStatus,
+} from "@/generated/prisma/enums";
 
 /**
  * Small presentational helpers shared by the storefront components.
@@ -11,6 +14,14 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
   PENDING: "yellow",
   CONFIRMED: "blue",
   FULFILLED: "green",
+  CANCELLED: "red",
+};
+
+/** Mantine `Badge` color for each supplier purchase-order status. */
+export const PURCHASE_STATUS_COLORS: Record<SupplierOrderStatus, string> = {
+  DRAFT: "gray",
+  ORDERED: "blue",
+  RECEIVED: "green",
   CANCELLED: "red",
 };
 

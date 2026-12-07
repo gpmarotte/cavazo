@@ -118,8 +118,21 @@ which are shared with client code).
 - **Product** — `name`, `producer?`, `region?`, `alcohol?` (Decimal), `bottleSize?`,
   `price` (Decimal), `stock`, `imageUrl?`, `description?`, `tastingNotes?`,
   `attributes` (Json, category-specific data), `isPublished` (drives storefront visibility).
-- **PurchaseOrder** — `userId`, `status` (`PENDING|CONFIRMED|FULFILLED|CANCELLED`),
-  `items` (Json snapshot `[{productId,name,unitPrice,qty}]`), `total` (Decimal).
+- **PurchaseOrder** — customer order: `userId`, `status`
+  (`PENDING|CONFIRMED|FULFILLED|CANCELLED`), `items` (Json snapshot
+  `[{productId,name,unitPrice,qty}]`), `total` (Decimal).
+- **Supplier** — per-store vendor: `name` (unique per store), `contactName`,
+  `email`, `phone`, `whatsappUrl`, `isActive`, `taxId`, `address`, `country`,
+  `website`, `paymentTerms`, `notes`. Managed at `/admin/suppliers`.
+- **SupplierOrder** — quantity-only purchase order placed with a supplier:
+  `supplierId`, `status` (`DRAFT|ORDERED|RECEIVED|CANCELLED`), `reference`,
+  `items` (Json snapshot `[{productId?,name,qty}]`), `orderedAt`, `expectedAt`,
+  `receivedAt`, `notes`. Prices/costs are intentionally not tracked. Managed at
+  `/admin/purchases`. Flow is DRAFT → ORDERED → RECEIVED (or CANCELLED from an
+  open state). Receiving adds each linked product's quantity to `stock` inside a
+  transaction; RECEIVED and CANCELLED are final, and only drafts can be edited
+  or deleted. PDF export lives at `/api/purchases/[id]/pdf` (built with
+  `@react-pdf/renderer`, quantity-only, no logo).
 
 **No new migrations needed for orders** — the `PurchaseOrder` table exists since
 the initial migration. After editing the schema, run `npm run db:migrate` +
