@@ -27,7 +27,7 @@ import classes from "./AdminHeader.module.css";
  * Back-office header. Mirrors the storefront chrome: brand on the left, then
  * either the inline controls (language, theme, account, way back to the shop)
  * from `sm` up, or a hamburger that opens the same items plus the section nav
- * in a drawer. The desktop section nav still lives below it in `AdminNav`.
+ * in a drawer. The desktop section nav lives in the sidebar (`AdminNav`).
  */
 export async function AdminHeader() {
   const locale = await getLocale();

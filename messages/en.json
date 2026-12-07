@@ -89,6 +89,7 @@
     },
     "footer": {
       "copyright": "© {year} {brand}. All rights reserved.",
+      "origaloCopyright": "© {year} Origalo. All rights reserved.",
       "home": "Home",
       "catalog": "Catalog",
       "forShops": "For shops",
@@ -246,6 +247,8 @@
   },
   "Admin": {
     "navLabel": "Admin sections",
+    "collapseNav": "Collapse navigation",
+    "expandNav": "Expand navigation",
     "navDashboard": "Dashboard",
     "navProducts": "Products",
     "navCategories": "Categories",

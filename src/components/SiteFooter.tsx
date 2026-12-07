@@ -153,6 +153,28 @@ export async function SiteFooter() {
         <Text size="sm" className={classes.muted} mt="lg">
           {t("footer.copyright", { year, brand: brandName })}
         </Text>
+
+        <Group gap={6} align="center" mt={6} wrap="wrap">
+          <Image
+            src="/images/landing/OrigaloColor.svg"
+            alt=""
+            aria-hidden
+            h={16}
+            w={16}
+            fit="contain"
+          />
+          <Text size="sm" className={classes.muted}>
+            {t("footer.origaloCopyright", { year })}
+          </Text>
+          <Text
+            component="a"
+            href="mailto:gpmarotte@yahoo.com"
+            size="sm"
+            className={classes.footerLink}
+          >
+            gpmarotte@yahoo.com
+          </Text>
+        </Group>
       </Container>
     </Box>
   );
