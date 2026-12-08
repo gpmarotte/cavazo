@@ -108,7 +108,9 @@ which are shared with client code).
 
 ## Data model (`prisma/schema.prisma`)
 
-- **User** — `email` (unique), `passwordHash`, `name?`, `role` (`ADMIN` | `CUSTOMER`).
+- **User** — `email` (unique per store), `passwordHash?` (null for
+  admin-created accounts awaiting invite), `name?`, `role` (`STORE_ADMIN` |
+  `CUSTOMER`), `emailVerifiedAt?`.
 - **Category** — `name`, `slug` (unique), self-referencing `parentId` tree; one
   product belongs to exactly one category (`categoryId`, required, `Restrict`).
 - **CategoryAttribute** — per-category attribute schema: `name` (the JSON key),

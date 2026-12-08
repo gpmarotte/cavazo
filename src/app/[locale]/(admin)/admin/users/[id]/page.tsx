@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
-import { Stack, Text, Title } from "@mantine/core";
+import { Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
+import { DeleteUserButton } from "@/components/admin/DeleteUserButton";
+import { SendVerificationEmailButton } from "@/components/admin/SendVerificationEmailButton";
 import { UserForm } from "@/components/admin/UserForm";
 import adminClasses from "@/components/admin/admin.module.css";
 import { Link } from "@/i18n/navigation";
@@ -39,6 +41,11 @@ export default async function EditUserPage(
     emailVerified: user.emailVerifiedAt !== null,
   };
 
+  const isSelf = user.id === me.id;
+  const canDelete = !isSelf && user.orderCount === 0;
+  // Only accounts that never chose a password can be activated by invite.
+  const needsInvite = user.emailVerifiedAt === null && !user.hasPassword;
+
   return (
     <Stack gap="lg" py="lg">
       <div>
@@ -63,11 +70,58 @@ export default async function EditUserPage(
         </Text>
       </div>
 
+      {needsInvite ? (
+        <Paper withBorder p="md" radius="md">
+          <Group justify="space-between" align="center" wrap="wrap" gap="md">
+            <div>
+              <Title order={2} size="h5">
+                {t("inviteTitle")}
+              </Title>
+              <Text size="sm" className={adminClasses.muted}>
+                {t("inviteDescription")}
+              </Text>
+            </div>
+            <SendVerificationEmailButton userId={user.id} email={user.email} />
+          </Group>
+        </Paper>
+      ) : null}
+
       <UserForm
         userId={user.id}
         initialValues={initialValues}
-        isSelf={user.id === me.id}
+        isSelf={isSelf}
+        hasPassword={user.hasPassword}
       />
+
+      <Paper
+        withBorder
+        p="md"
+        radius="md"
+        style={{ borderColor: "var(--mantine-color-red-6)" }}
+      >
+        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+          <div>
+            <Title order={2} size="h5" c="red">
+              {t("dangerTitle")}
+            </Title>
+            <Text size="sm" className={adminClasses.muted}>
+              {canDelete
+                ? t("dangerDescription")
+                : isSelf
+                  ? t("dangerBlockedSelf")
+                  : t("dangerBlockedOrders")}
+            </Text>
+          </div>
+          {canDelete ? (
+            <DeleteUserButton
+              userId={user.id}
+              email={user.email}
+              size="sm"
+              redirectTo="/admin/users"
+            />
+          ) : null}
+        </Group>
+      </Paper>
     </Stack>
   );
 }

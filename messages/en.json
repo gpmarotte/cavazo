@@ -31,6 +31,7 @@
     "adminEditPurchase": "Edit purchase order — Cavazo Admin",
     "adminOrder": "Order — Cavazo Admin",
     "adminUsers": "Users — Cavazo Admin",
+    "adminNewUser": "New user — Cavazo Admin",
     "adminEditUser": "Edit user — Cavazo Admin",
     "adminBilling": "Billing — Cavazo Admin",
     "adminDomains": "Domain — Cavazo Admin",
@@ -493,13 +494,22 @@
     "roleUpdatedMessage": "{email} is now {role}.",
     "roleUpdateFailedTitle": "Could not update role",
     "edit": "Edit",
+    "newUser": "Add user",
     "deleteBlockedSelf": "You cannot delete your own account.",
     "deleteBlockedOrders": "Accounts with orders can't be deleted, to preserve purchase history."
   },
   "AdminUserPage": {
     "backToUsers": "← Back to users",
     "editTitle": "Edit user",
-    "editSubtitle": "Update the account for <strong>{email}</strong>."
+    "editSubtitle": "Update the account for <strong>{email}</strong>.",
+    "newTitle": "Add user",
+    "newSubtitle": "Create a customer account. They'll choose a password when they verify their email.",
+    "inviteTitle": "Account not activated",
+    "inviteDescription": "This user hasn't confirmed their email or chosen a password yet. Send them a verification link so they can activate the account.",
+    "dangerTitle": "Danger zone",
+    "dangerDescription": "Permanently delete this account. This cannot be undone.",
+    "dangerBlockedSelf": "You can't delete your own account.",
+    "dangerBlockedOrders": "This account has orders, so it can't be deleted without erasing purchase history."
   },
   "UserForm": {
     "saveFailedTitle": "Could not save user",
@@ -519,6 +529,7 @@
     "roleCustomer": "Customer",
     "verified": "Email verified",
     "verifiedDescription": "Unverified accounts can't sign in.",
+    "verifiedNoPassword": "This user hasn't chosen a password yet. Send them a verification email instead.",
     "cancel": "Cancel",
     "save": "Save changes",
     "validation": {
@@ -536,6 +547,35 @@
     "deletedTitle": "User deleted",
     "deletedMessage": "{email} was deleted.",
     "failedTitle": "Delete failed"
+  },
+  "NewUser": {
+    "saveFailedTitle": "Could not create user",
+    "sectionDetails": "Customer details",
+    "sectionDetailsDescription": "The account starts without a password. The invitee chooses one when they verify their email.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Jane Doe",
+    "nameDescription": "Optional. Shown on their account and orders.",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "emailDescription": "Used to sign in and to send the verification link.",
+    "role": "Role",
+    "roleHint": "Admin-created accounts are always customers.",
+    "roleCustomer": "Customer",
+    "cancel": "Cancel",
+    "create": "Create user",
+    "createdTitle": "User created",
+    "createdMessage": "{email} was created. Send the verification email so they can choose a password.",
+    "validation": {
+      "nameTooLong": "Name must be 100 characters or less.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address."
+    }
+  },
+  "SendVerificationEmail": {
+    "button": "Send verification email",
+    "sentTitle": "Verification email sent",
+    "sentMessage": "We sent a verification link to {email}.",
+    "failedTitle": "Could not send email"
   },
   "SupplierForm": {
     "saveFailedTitle": "Could not save supplier",
@@ -893,6 +933,9 @@
     "cannotDeleteSelf": "You can't delete your own account.",
     "lastAdmin": "The last admin can't be demoted.",
     "userHasOrders": "This user has orders. Their account is kept to preserve purchase history.",
+    "userHasNoPassword": "This user hasn't chosen a password yet. Send them a verification email instead.",
+    "userHasPassword": "This user already has a password. Only new accounts awaiting activation can receive an invite.",
+    "userAlreadyVerified": "This account is already verified.",
     "emailTaken": "This email is already used by another account.",
     "unsupportedImageType": "Only JPEG, PNG and WebP images are supported.",
     "uploadNotConfigured": "Image upload is not configured on the server.",

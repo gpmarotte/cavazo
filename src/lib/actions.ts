@@ -59,7 +59,11 @@ export async function login(
 
   // Return the same message for a missing user and a wrong password so the
   // response does not reveal whether an email is registered.
-  if (!user || !(await compare(password, user.passwordHash))) {
+  if (
+    !user ||
+    !user.passwordHash ||
+    !(await compare(password, user.passwordHash))
+  ) {
     return { error: "invalidCredentials" };
   }
 

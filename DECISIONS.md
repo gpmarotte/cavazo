@@ -225,7 +225,8 @@ Seeded examples: `Vinos` (sub-categories `Tinto`, `Blanco`, `Rosado`),
   `User.passwordHash` stays required (non-null) and no unusable account exists
   for addresses that never confirm. The migration backfills
   `User.emailVerifiedAt` for pre-existing (seeded) accounts so they are not
-  locked out.
+  locked out. *(Superseded by §19 for admin-created invites: the hash is now
+  nullable for passwordless accounts.)*
 - **Token safety.** 32 random bytes, `base64url` in the URL; only its SHA-256
   hash is stored. 24 h TTL, single use (deleted in the same transaction as the
   user insert), replaced on resend, and resends for the same address are
@@ -499,6 +500,37 @@ Tenant resolution moved from the hardcoded default store to the request host.
 - **Deferred**: automatic trial expiry writes (the proxy treats an expired trial
   as blocked without flipping `status`), grace-period emails, and multi-domain
   per store.
+
+### 19. Admin-created customer accounts (invite flow)
+
+- **Passwordless rows**: `User.passwordHash` is now nullable. An admin creates a
+  `CUSTOMER` account from `/admin/users/new` with no password and
+  `emailVerifiedAt = null`, so the row exists (and can be listed/managed) but
+  cannot sign in. Login treats a null hash exactly like a wrong password.
+- **Invite token**: `EmailVerificationToken` gains an optional `userId`
+  (`onDelete: Cascade`). Admin invites point at the existing passwordless row;
+  tokens issued by self-signup leave it null and still create the user.
+  `consumeVerificationToken` activates the linked row (sets the password and
+  `emailVerifiedAt`) instead of inserting a duplicate. Deleting the account
+  removes its pending invite.
+- **Send/resend**: the user detail page shows “Send verification email” while the
+  account is unverified and passwordless. `sendUserVerificationEmail` re-checks
+  STORE_ADMIN + store, mints a single-use token, and reuses
+  `sendVerificationEmail()` (24 h TTL). The invitee lands on
+  `/signup/verify?token=…`, chooses a password, is signed in, and redirected
+  home. If the same address later hits `/signup`, the passwordless account is
+  treated as pending and gets the verification email rather than “you already
+  have an account”.
+- **Guards**: only `CUSTOMER` can be created this way; store admins are still
+  created by promoting an existing account. The detail-page “Email verified”
+  switch is disabled for passwordless accounts; the server rejects
+  `emailVerified` on them so an unloginable “verified” account cannot exist.
+  Editing the email invalidates any pending invite for the old address.
+- **Deletion**: the existing “no order history” rule stays. The detail page adds
+  a danger zone with the shared `DeleteUserButton`; it redirects back to the
+  list after success.
+- **Migration**: `20261208165448_admin_created_users` drops the NOT NULL on
+  `User.passwordHash` and adds `EmailVerificationToken.userId`.
 
 ## Actual stack vs. plan
 

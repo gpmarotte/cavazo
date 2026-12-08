@@ -15,7 +15,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { IconPencil } from "@tabler/icons-react";
+import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { DeleteUserButton } from "@/components/admin/DeleteUserButton";
@@ -50,15 +50,25 @@ export default async function AdminUsersPage() {
 
   return (
     <Stack gap="lg" py="lg">
-      <div>
-        <Title order={1}>{t("title")}</Title>
-        <Text className={adminClasses.muted}>{t("subtitle")}</Text>
-        {users.length > 0 ? (
-          <Text size="sm" className={adminClasses.muted} mt={4}>
-            {t("summary", { users: users.length, admins: adminCount })}
-          </Text>
-        ) : null}
-      </div>
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
+        <div>
+          <Title order={1}>{t("title")}</Title>
+          <Text className={adminClasses.muted}>{t("subtitle")}</Text>
+          {users.length > 0 ? (
+            <Text size="sm" className={adminClasses.muted} mt={4}>
+              {t("summary", { users: users.length, admins: adminCount })}
+            </Text>
+          ) : null}
+        </div>
+        <Button
+          component="a"
+          href={`/${locale}/admin/users/new`}
+          radius="md"
+          leftSection={<IconPlus size={16} />}
+        >
+          {t("newUser")}
+        </Button>
+      </Group>
 
       {users.length === 0 ? (
         <Text className={adminClasses.muted}>{t("empty")}</Text>

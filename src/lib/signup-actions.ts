@@ -78,9 +78,9 @@ export async function signup(
 
   const existing = await prisma.user.findFirst({
     where: { email, storeId: store.id },
-    select: { id: true },
+    select: { id: true, name: true, passwordHash: true },
   });
-  if (existing) {
+  if (existing && existing.passwordHash !== null) {
     await sendExistingAccountEmail({ to: email, locale }).catch(() => undefined);
     return { success: true };
   }
@@ -100,14 +100,15 @@ export async function signup(
 
   const token = await createVerificationToken({
     email,
-    name,
+    name: existing?.name ?? name,
     storeId: store.id,
+    userId: existing?.id,
   });
   const verificationUrl = `${await getStoreBaseUrl()}/${locale}/signup/verify?token=${encodeURIComponent(token)}`;
 
   const result = await sendVerificationEmail({
     to: email,
-    name,
+    name: existing?.name ?? name,
     url: verificationUrl,
     locale,
   });

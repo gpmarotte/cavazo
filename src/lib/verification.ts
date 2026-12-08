@@ -9,9 +9,12 @@ import { prisma } from "./prisma";
  *
  * The raw token only ever exists in the emailed URL and in the browser; the
  * database stores a SHA-256 hash. Tokens are single-use and expire after 24
- * hours. A pending signup lives in `EmailVerificationToken` until the user
- * opens the link and sets a password, so no `User` row (and no unusable
- * password hash) is created for addresses that never confirm.
+ * hours.
+ *
+ * A token does one of two things when consumed:
+ * - self-signup: no `User` exists yet, so the token creates one;
+ * - admin invite: `userId` points at a passwordless account the admin created,
+ *   and consuming the token sets its password and marks the email verified.
  */
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
@@ -31,6 +34,8 @@ export async function createVerificationToken(input: {
   email: string;
   name: string;
   storeId: string;
+  /** Existing passwordless account this token activates, if any. */
+  userId?: string;
 }): Promise<string> {
   const token = randomBytes(32).toString("base64url");
 
@@ -44,6 +49,7 @@ export async function createVerificationToken(input: {
         email: input.email,
         name: input.name,
         storeId: input.storeId,
+        userId: input.userId ?? null,
         expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
       },
     }),
@@ -61,10 +67,18 @@ export async function findVerificationToken(token: string): Promise<{
   email: string;
   name: string;
   storeId: string;
+  userId: string | null;
 } | null> {
   const record = await prisma.emailVerificationToken.findUnique({
     where: { tokenHash: hashVerificationToken(token) },
-    select: { id: true, email: true, name: true, storeId: true, expiresAt: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      storeId: true,
+      userId: true,
+      expiresAt: true,
+    },
   });
 
   if (!record) {
@@ -81,6 +95,7 @@ export async function findVerificationToken(token: string): Promise<{
     email: record.email,
     name: record.name,
     storeId: record.storeId,
+    userId: record.userId,
   };
 }
 
@@ -96,10 +111,11 @@ export class InvalidVerificationTokenError extends Error {}
 export class EmailAlreadyRegisteredError extends Error {}
 
 /**
- * Consumes a verification token and creates the customer account in one
- * transaction: the token is deleted iff the user insert succeeds, so a token
- * can never be used twice. Throws the two domain errors above for the caller
- * to translate into message keys.
+ * Consumes a verification token and either creates the customer account
+ * (self-signup) or activates the passwordless account an admin invited. The
+ * token is deleted iff the write succeeds, so it can never be used twice.
+ * Throws the two domain errors below for the caller to translate into message
+ * keys.
  */
 export async function consumeVerificationToken(input: {
   token: string;
@@ -110,8 +126,35 @@ export async function consumeVerificationToken(input: {
     throw new InvalidVerificationTokenError();
   }
 
-  try {
-    return await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
+    let user: {
+      id: string;
+      email: string;
+      name: string | null;
+      storeId: string | null;
+    };
+
+    if (pending.userId) {
+      // Admin invite: the row already exists and is waiting for a password.
+      const invited = await tx.user.findFirst({
+        where: { id: pending.userId, storeId: pending.storeId },
+        select: { id: true },
+      });
+      if (!invited) {
+        // The account was deleted after the invite went out.
+        await tx.emailVerificationToken.deleteMany({ where: { id: pending.id } });
+        throw new InvalidVerificationTokenError();
+      }
+
+      user = await tx.user.update({
+        where: { id: invited.id },
+        data: {
+          passwordHash: input.passwordHash,
+          emailVerifiedAt: new Date(),
+        },
+        select: { id: true, email: true, name: true, storeId: true },
+      });
+    } else {
       const existing = await tx.user.findFirst({
         where: { email: pending.email, storeId: pending.storeId },
         select: { id: true },
@@ -120,7 +163,7 @@ export async function consumeVerificationToken(input: {
         throw new EmailAlreadyRegisteredError();
       }
 
-      const user = await tx.user.create({
+      user = await tx.user.create({
         data: {
           email: pending.email,
           name: pending.name,
@@ -131,19 +174,19 @@ export async function consumeVerificationToken(input: {
         },
         select: { id: true, email: true, name: true, storeId: true },
       });
+    }
 
-      // Single use: deleting the row here also invalidates any concurrent
-      // request that read the same token first.
-      await tx.emailVerificationToken.deleteMany({ where: { id: pending.id } });
+    // Single use: deleting the row here also invalidates any concurrent
+    // request that read the same token first.
+    await tx.emailVerificationToken.deleteMany({ where: { id: pending.id } });
 
-      return user;
-    });
-  } catch (error) {
+    return user;
+  }).catch(async (error) => {
     if ((error as { code?: string }).code === "P2002") {
       // A user was created for this email between the lookup and the insert.
       await deleteVerificationToken(pending.id);
       throw new EmailAlreadyRegisteredError();
     }
     throw error;
-  }
+  });
 }

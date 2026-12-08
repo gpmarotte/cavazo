@@ -15,6 +15,8 @@ export type AdminUserListItem = {
   name: string | null;
   role: Role;
   emailVerifiedAt: Date | null;
+  /** False for admin-created accounts that haven't chosen a password yet. */
+  hasPassword: boolean;
   createdAt: Date;
   orderCount: number;
 };
@@ -37,14 +39,16 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
       name: true,
       role: true,
       emailVerifiedAt: true,
+      passwordHash: true,
       createdAt: true,
       _count: { select: { orders: true } },
     },
     orderBy: { createdAt: "desc" },
   });
 
-  return rows.map(({ _count, ...user }) => ({
+  return rows.map(({ _count, passwordHash, ...user }) => ({
     ...user,
+    hasPassword: passwordHash !== null,
     orderCount: _count.orders,
   }));
 }
@@ -68,6 +72,7 @@ export async function getAdminUser(
       name: true,
       role: true,
       emailVerifiedAt: true,
+      passwordHash: true,
       createdAt: true,
       _count: { select: { orders: true } },
     },
@@ -77,6 +82,10 @@ export async function getAdminUser(
     return null;
   }
 
-  const { _count, ...user } = row;
-  return { ...user, orderCount: _count.orders };
+  const { _count, passwordHash, ...user } = row;
+  return {
+    ...user,
+    hasPassword: passwordHash !== null,
+    orderCount: _count.orders,
+  };
 }

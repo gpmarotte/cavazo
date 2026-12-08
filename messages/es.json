@@ -31,6 +31,7 @@
     "adminEditPurchase": "Editar orden de compra — Cavazo Admin",
     "adminOrder": "Pedido — Cavazo Admin",
     "adminUsers": "Usuarios — Cavazo Admin",
+    "adminNewUser": "Nuevo usuario — Cavazo Admin",
     "adminEditUser": "Editar usuario — Cavazo Admin",
     "adminBilling": "Facturación — Cavazo Admin",
     "adminDomains": "Dominio — Cavazo Admin",
@@ -493,13 +494,22 @@
     "roleUpdatedMessage": "Ahora {email} es {role}.",
     "roleUpdateFailedTitle": "No se pudo actualizar el rol",
     "edit": "Editar",
+    "newUser": "Añadir usuario",
     "deleteBlockedSelf": "No puedes eliminar tu propia cuenta.",
     "deleteBlockedOrders": "Las cuentas con pedidos no se pueden eliminar para conservar el historial de compras."
   },
   "AdminUserPage": {
     "backToUsers": "← Volver a usuarios",
     "editTitle": "Editar usuario",
-    "editSubtitle": "Actualiza la cuenta de <strong>{email}</strong>."
+    "editSubtitle": "Actualiza la cuenta de <strong>{email}</strong>.",
+    "newTitle": "Añadir usuario",
+    "newSubtitle": "Crea una cuenta de cliente. Elegirá una contraseña cuando verifique su correo.",
+    "inviteTitle": "Cuenta sin activar",
+    "inviteDescription": "Este usuario todavía no ha confirmado su correo ni ha elegido una contraseña. Envíale un enlace de verificación para que active la cuenta.",
+    "dangerTitle": "Zona de peligro",
+    "dangerDescription": "Elimina esta cuenta de forma permanente. Esta acción no se puede deshacer.",
+    "dangerBlockedSelf": "No puedes eliminar tu propia cuenta.",
+    "dangerBlockedOrders": "Esta cuenta tiene pedidos, así que no se puede eliminar sin borrar el historial de compras."
   },
   "UserForm": {
     "saveFailedTitle": "No se pudo guardar el usuario",
@@ -519,6 +529,7 @@
     "roleCustomer": "Cliente",
     "verified": "Correo verificado",
     "verifiedDescription": "Las cuentas sin verificar no pueden iniciar sesión.",
+    "verifiedNoPassword": "Este usuario aún no ha elegido una contraseña. Envíale un correo de verificación.",
     "cancel": "Cancelar",
     "save": "Guardar cambios",
     "validation": {
@@ -536,6 +547,35 @@
     "deletedTitle": "Usuario eliminado",
     "deletedMessage": "{email} fue eliminado.",
     "failedTitle": "No se pudo eliminar"
+  },
+  "NewUser": {
+    "saveFailedTitle": "No se pudo crear el usuario",
+    "sectionDetails": "Datos del cliente",
+    "sectionDetailsDescription": "La cuenta empieza sin contraseña. La persona invitada elegirá una al verificar su correo.",
+    "name": "Nombre",
+    "namePlaceholder": "ej. Ana García",
+    "nameDescription": "Opcional. Se muestra en su cuenta y sus pedidos.",
+    "email": "Correo",
+    "emailPlaceholder": "nombre@ejemplo.com",
+    "emailDescription": "Se usa para iniciar sesión y para enviar el enlace de verificación.",
+    "role": "Rol",
+    "roleHint": "Las cuentas creadas por un administrador son siempre clientes.",
+    "roleCustomer": "Cliente",
+    "cancel": "Cancelar",
+    "create": "Crear usuario",
+    "createdTitle": "Usuario creado",
+    "createdMessage": "{email} fue creado. Envía el correo de verificación para que pueda elegir una contraseña.",
+    "validation": {
+      "nameTooLong": "El nombre debe tener 100 caracteres o menos.",
+      "emailRequired": "El correo es obligatorio.",
+      "emailInvalid": "Introduce una dirección de correo válida."
+    }
+  },
+  "SendVerificationEmail": {
+    "button": "Enviar correo de verificación",
+    "sentTitle": "Correo de verificación enviado",
+    "sentMessage": "Enviamos un enlace de verificación a {email}.",
+    "failedTitle": "No se pudo enviar el correo"
   },
   "SupplierForm": {
     "saveFailedTitle": "No se pudo guardar el proveedor",
@@ -893,6 +933,9 @@
     "cannotDeleteSelf": "No puedes eliminar tu propia cuenta.",
     "lastAdmin": "El último administrador no se puede degradar.",
     "userHasOrders": "Este usuario tiene pedidos. La cuenta se conserva para mantener el historial de compras.",
+    "userHasNoPassword": "Este usuario aún no ha elegido una contraseña. Envíale un correo de verificación.",
+    "userHasPassword": "Este usuario ya tiene contraseña. Solo las cuentas nuevas pendientes de activación pueden recibir una invitación.",
+    "userAlreadyVerified": "Esta cuenta ya está verificada.",
     "emailTaken": "Este correo ya lo usa otra cuenta.",
     "unsupportedImageType": "Solo se admiten imágenes JPEG, PNG y WebP.",
     "uploadNotConfigured": "La subida de imágenes no está configurada en el servidor.",

@@ -32,10 +32,12 @@ export function UserForm({
   userId,
   initialValues,
   isSelf,
+  hasPassword,
 }: {
   userId: string;
   initialValues: UserInput;
   isSelf: boolean;
+  hasPassword: boolean;
 }) {
   const router = useRouter();
   const locale = useLocale();
@@ -158,7 +160,10 @@ export function UserForm({
           />
           <Switch
             label={t("verified")}
-            description={t("verifiedDescription")}
+            description={
+              hasPassword ? t("verifiedDescription") : t("verifiedNoPassword")
+            }
+            disabled={!hasPassword}
             key={form.key("emailVerified")}
             {...form.getInputProps("emailVerified", { type: "checkbox" })}
           />

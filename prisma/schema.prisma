@@ -105,12 +105,15 @@ model User {
   storeId         String?
   store           Store?          @relation(fields: [storeId], references: [id], onDelete: Cascade)
   email           String
-  passwordHash    String
+  /// Null for accounts an admin created before the invitee confirmed their
+  /// email and chose a password. Such accounts cannot sign in.
+  passwordHash    String?
   name            String?
   role            Role            @default(CUSTOMER)
   emailVerifiedAt DateTime?
   createdAt       DateTime        @default(now())
   orders          PurchaseOrder[]
+  verificationTokens EmailVerificationToken[]
 
   @@unique([storeId, email])
   @@index([storeId])
@@ -124,6 +127,11 @@ model EmailVerificationToken {
   id        String   @id @default(cuid())
   storeId   String
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Set when the token invites an existing (passwordless) account created by
+  /// an admin. Tokens issued by self-signup leave it null and create the user
+  /// when consumed.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash String   @unique
   email     String
   name      String

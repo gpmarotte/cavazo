@@ -18,10 +18,13 @@ export function DeleteUserButton({
   userId,
   email,
   size = "xs",
+  redirectTo,
 }: {
   userId: string;
   email: string;
   size?: "xs" | "sm";
+  /** Navigate here after deletion (e.g. back to the list from a detail page). */
+  redirectTo?: string;
 }) {
   const router = useRouter();
   const t = useTranslations("DeleteUser");
@@ -41,6 +44,9 @@ export function DeleteUserButton({
         title: t("deletedTitle"),
         message: t("deletedMessage", { email }),
       });
+      if (redirectTo) {
+        router.push(redirectTo);
+      }
       router.refresh();
     } else {
       notifications.show({
