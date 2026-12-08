@@ -28,7 +28,7 @@ import {
   isPriceBandKey,
   type CatalogQuery,
 } from "@/lib/catalog-filters";
-import { getStoreCurrency } from "@/lib/store";
+import { getStoreCurrency, isDefaultStore } from "@/lib/store";
 
 import classes from "./page.module.css";
 
@@ -67,9 +67,9 @@ export default async function CatalogPage(
         <Text mt={4} style={secondaryText}>
           {t("subtitle")}
         </Text>
-        <Text size="sm" mt={8} style={secondaryText}>
-          {t("demoNotice")}
-        </Text>
+        <Suspense fallback={null}>
+          <DemoNotice />
+        </Suspense>
 
         <Suspense fallback={<CatalogFallback />}>
           <CatalogContent searchParams={props.searchParams} />
@@ -79,6 +79,23 @@ export default async function CatalogPage(
         <SiteFooter />
       </Suspense>
     </Box>
+  );
+}
+
+/**
+ * The "demo catalog" line only makes sense on the default demo store; real
+ * tenants get no such notice. Streamed behind `<Suspense>` because it reads
+ * request-scoped store data.
+ */
+async function DemoNotice() {
+  if (!(await isDefaultStore())) {
+    return null;
+  }
+  const t = await getTranslations("Catalog");
+  return (
+    <Text size="sm" mt={8} style={secondaryText}>
+      {t("demoNotice")}
+    </Text>
   );
 }
 

@@ -153,9 +153,11 @@ export default async function Home() {
                 </Button>
               ) : null}
             </Group>
-            <Text size="sm" mt="md" className={classes.muted}>
-              {t("browseNoAccount")}
-            </Text>
+            {showForShops ? (
+              <Text size="sm" mt="md" className={classes.muted}>
+                {t("browseNoAccount")}
+              </Text>
+            ) : null}
           </Stack>
         </Container>
       </Box>

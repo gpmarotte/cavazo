@@ -30,11 +30,11 @@ import {
   IconArrowBarToUp,
   IconArrowDown,
   IconArrowUp,
-  IconBottle,
   IconChevronDown,
   IconChevronUp,
   IconCopy,
   IconDots,
+  IconForms,
   IconGripVertical,
   IconPlus,
   IconTrash,
@@ -60,17 +60,19 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ATTRIBUTE_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 const MAX_ATTRIBUTES = 30;
 
-type WinePreset = {
+type FieldPreset = {
   name: string;
   type: AttributeFieldType;
   options: string[];
 };
 
 /**
- * The wine vocabulary the product already ships with, offered as presets so an
- * owner can build a schema by recognition instead of typing keys from memory.
+ * Suggested field vocabulary, offered as presets so an owner can build a
+ * schema by recognition instead of typing keys from memory. A single flat list
+ * covering wine and beer; every preset is still fully editable after insertion.
  */
-const WINE_PRESETS: WinePreset[] = [
+const FIELD_PRESETS: FieldPreset[] = [
+  // Wine
   { name: "vintage", type: "TEXT", options: [] },
   { name: "varietal", type: "TEXT", options: [] },
   { name: "aging", type: "TEXT", options: [] },
@@ -86,6 +88,41 @@ const WINE_PRESETS: WinePreset[] = [
   },
   { name: "botanicals", type: "TEXT", options: [] },
   { name: "distillation", type: "TEXT", options: [] },
+  // Beer (ABV and bottle size already live on the product itself)
+  {
+    name: "style",
+    type: "SELECT",
+    options: [
+      "Lager",
+      "Pilsner",
+      "Pale Ale",
+      "IPA",
+      "Wheat",
+      "Stout",
+      "Porter",
+      "Sour",
+      "Belgian Ale",
+    ],
+  },
+  {
+    name: "color",
+    type: "SELECT",
+    options: ["Straw", "Golden", "Amber", "Copper", "Brown", "Black"],
+  },
+  {
+    name: "fermentation",
+    type: "SELECT",
+    options: [
+      "Top-fermented (ale)",
+      "Bottom-fermented (lager)",
+      "Spontaneous",
+      "Mixed",
+    ],
+  },
+  { name: "bitterness", type: "TEXT", options: [] },
+  { name: "hops", type: "TEXT", options: [] },
+  { name: "malts", type: "TEXT", options: [] },
+  { name: "serving_temperature", type: "TEXT", options: [] },
 ];
 
 type AttributeFormValue = {
@@ -382,7 +419,7 @@ export function CategoryForm({
     });
   }
 
-  function addPreset(preset: WinePreset) {
+  function addPreset(preset: FieldPreset) {
     const placeholderKey = `${preset.name}Placeholder`;
     addAttribute({
       id: nextRowId(),
@@ -532,14 +569,14 @@ export function CategoryForm({
                             variant="default"
                             size="sm"
                             radius="md"
-                            leftSection={<IconBottle size={16} />}
+                            leftSection={<IconForms size={16} />}
                             disabled={atMax}
                           >
                             {t("presetMenu")}
                           </Button>
                         </Menu.Target>
                         <Menu.Dropdown>
-                          {WINE_PRESETS.map((preset) => {
+                          {FIELD_PRESETS.map((preset) => {
                             const used = usedKeys.has(preset.name);
                             const label = tAttributes.has(preset.name)
                               ? tAttributes(preset.name)

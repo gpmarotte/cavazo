@@ -19,7 +19,7 @@ import { Link } from "@/i18n/navigation";
 import { humanizeAttributeName } from "@/lib/attributes";
 import { getPublishedProduct } from "@/lib/catalog";
 import { formatAttributeValue, formatPrice } from "@/lib/format";
-import { getStoreCurrency } from "@/lib/store";
+import { getStoreCurrency, isDefaultStore } from "@/lib/store";
 
 const secondaryText = {
   color: "var(--mantine-color-text)",
@@ -56,6 +56,7 @@ async function ProductDetail({
   const product = await getPublishedProduct(id);
   const locale = await getLocale();
   const currency = await getStoreCurrency();
+  const showDemoNotice = await isDefaultStore();
   const t = await getTranslations("Product");
 
   if (!product) {
@@ -86,9 +87,11 @@ async function ProductDetail({
             {product.producer}
           </Text>
         ) : null}
-        <Text size="sm" mt={8} style={secondaryText}>
-          {t("demoNotice")}
-        </Text>
+        {showDemoNotice ? (
+          <Text size="sm" mt={8} style={secondaryText}>
+            {t("demoNotice")}
+          </Text>
+        ) : null}
       </div>
 
       {product.imageUrl ? (
