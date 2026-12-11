@@ -39,11 +39,13 @@ const SORT_LABELS: Record<CatalogSort, string> = {
 /** Catalog filters, sort, and result count. URL-backed; no local filter state. */
 export function CatalogToolbar({
   query,
+  producers,
   regions,
   varietals,
   resultCount,
 }: {
   query: CatalogQuery;
+  producers: string[];
   regions: string[];
   varietals: string[];
   resultCount: number;
@@ -51,14 +53,21 @@ export function CatalogToolbar({
   const t = useTranslations("Catalog");
   const router = useRouter();
   const [opened, { open, close }] = useDisclosure(false);
-  const activeFacetCount = [query.region, query.varietal, query.price].filter(
-    Boolean
-  ).length;
+  const activeFacetCount = [
+    query.producer,
+    query.region,
+    query.varietal,
+    query.price,
+  ].filter(Boolean).length;
 
   const update = (overrides: Partial<CatalogQuery>) => {
     router.push(buildCatalogHref(query, overrides));
   };
 
+  const producerData = [
+    { value: "all", label: t("allProducers") },
+    ...producers.map((producer) => ({ value: producer, label: producer })),
+  ];
   const regionData = [
     { value: "all", label: t("allRegions") },
     ...regions.map((region) => ({ value: region, label: region })),
@@ -81,6 +90,21 @@ export function CatalogToolbar({
 
   const controls = (
     <Stack gap="md">
+      {producers.length > 0 ? (
+        <Select
+          label={t("producer")}
+          data={producerData}
+          value={query.producer ?? "all"}
+          onChange={(value) =>
+            update({
+              producer: value && value !== "all" ? value : undefined,
+            })
+          }
+          size="md"
+          searchable
+        />
+      ) : null}
+
       {regions.length > 0 ? (
         <Select
           label={t("region")}
@@ -143,6 +167,7 @@ export function CatalogToolbar({
           onClick={() =>
             update({
               category: undefined,
+              producer: undefined,
               region: undefined,
               varietal: undefined,
               price: undefined,
@@ -160,6 +185,23 @@ export function CatalogToolbar({
       <Box visibleFrom="md">
         <Group justify="space-between" align="flex-end" gap="md">
           <Group align="flex-end" gap="sm" wrap="wrap">
+            {producers.length > 0 ? (
+              <Select
+                label={t("producer")}
+                data={producerData}
+                value={query.producer ?? "all"}
+                onChange={(value) =>
+                  update({
+                    producer:
+                      value && value !== "all" ? value : undefined,
+                  })
+                }
+                size="md"
+                w={170}
+                searchable
+              />
+            ) : null}
+
             {regions.length > 0 ? (
               <Select
                 label={t("region")}
@@ -229,6 +271,7 @@ export function CatalogToolbar({
                 onClick={() =>
                   update({
                     category: undefined,
+                    producer: undefined,
                     region: undefined,
                     varietal: undefined,
                     price: undefined,

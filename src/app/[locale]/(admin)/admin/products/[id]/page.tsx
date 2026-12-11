@@ -8,6 +8,7 @@ import {
   getAdminAttributeSchemaMap,
   getAdminCategories,
   getAdminProduct,
+  getAdminProductLookups,
 } from "@/lib/admin";
 import type { ProductInput } from "@/lib/admin-actions";
 import {
@@ -33,10 +34,11 @@ export default async function EditProductPage(
   await requireRole("STORE_ADMIN");
   const { id } = await props.params;
 
-  const [product, categories, attributeSchemas] = await Promise.all([
+  const [product, categories, attributeSchemas, lookups] = await Promise.all([
     getAdminProduct(id),
     getAdminCategories(),
     getAdminAttributeSchemaMap(),
+    getAdminProductLookups(),
   ]);
 
   if (!product) {
@@ -83,6 +85,7 @@ export default async function EditProductPage(
         categoryOptions={categoryOptions}
         initialValues={initialValues}
         attributeSchemas={attributeSchemas}
+        lookups={lookups}
         productId={product.id}
       />
     </Stack>

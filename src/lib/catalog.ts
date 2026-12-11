@@ -169,8 +169,8 @@ function collectCategoryIds(
 
 /**
  * Returns published products for the public catalog. Category filters include
- * descendants (so "Vinos" also shows Tinto/Blanco/Rosado); region and price
- * are applied in the database, and varietal is matched against the JSON
+ * descendants (so "Vinos" also shows Tinto/Blanco/Rosado); producer, region and
+ * price are applied in the database, and varietal is matched against the JSON
  * attribute. Sorting is wine-first unless the visitor chooses otherwise.
  */
 export async function getPublishedProducts(
@@ -202,6 +202,7 @@ export async function getPublishedProducts(
       storeId: store.id,
       isPublished: true,
       ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
+      ...(query.producer ? { producer: query.producer } : {}),
       ...(query.region ? { region: query.region } : {}),
       ...(priceBand
         ? {
@@ -230,24 +231,33 @@ export async function getPublishedProducts(
 }
 
 export type CatalogFacets = {
+  producers: string[];
   regions: string[];
   varietals: string[];
 };
 
 /**
- * Distinct region and varietal values across published products, used to
- * populate the catalog filters.
+ * Distinct producer, region and varietal values across published products,
+ * used to populate the catalog filters.
  */
 export async function getCatalogFacets(): Promise<CatalogFacets> {
   const store = await getCurrentStore();
   if (!store) {
-    return { regions: [], varietals: [] };
+    return { producers: [], regions: [], varietals: [] };
   }
 
   const rows = await prisma.product.findMany({
     where: { storeId: store.id, isPublished: true },
-    select: { region: true, attributes: true },
+    select: { producer: true, region: true, attributes: true },
   });
+
+  const producers = Array.from(
+    new Set(
+      rows
+        .map((row) => row.producer?.trim())
+        .filter((value): value is string => Boolean(value))
+    )
+  ).sort((a, b) => a.localeCompare(b));
 
   const regions = Array.from(
     new Set(rows.map((row) => row.region).filter((value): value is string => Boolean(value)))
@@ -261,7 +271,7 @@ export async function getCatalogFacets(): Promise<CatalogFacets> {
     )
   ).sort((a, b) => a.localeCompare(b));
 
-  return { regions, varietals };
+  return { producers, regions, varietals };
 }
 
 /**

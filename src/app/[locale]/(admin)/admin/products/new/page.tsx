@@ -3,7 +3,11 @@ import { getTranslations } from "next-intl/server";
 
 import { ProductForm } from "@/components/admin/ProductForm";
 import adminClasses from "@/components/admin/admin.module.css";
-import { getAdminAttributeSchemaMap, getAdminCategories } from "@/lib/admin";
+import {
+  getAdminAttributeSchemaMap,
+  getAdminCategories,
+  getAdminProductLookups,
+} from "@/lib/admin";
 import { collectAttributeNames, emptyAttributes } from "@/lib/attributes";
 import { buildCategorySelectOptions } from "@/lib/categories";
 import { requireRole } from "@/lib/roles";
@@ -22,9 +26,10 @@ export const instant = false;
 export default async function NewProductPage() {
   await requireRole("STORE_ADMIN");
 
-  const [categories, attributeSchemas] = await Promise.all([
+  const [categories, attributeSchemas, lookups] = await Promise.all([
     getAdminCategories(),
     getAdminAttributeSchemaMap(),
+    getAdminProductLookups(),
   ]);
   const categoryOptions = buildCategorySelectOptions(categories);
   const attributeNames = collectAttributeNames(attributeSchemas);
@@ -57,6 +62,7 @@ export default async function NewProductPage() {
         categoryOptions={categoryOptions}
         initialValues={initialValues}
         attributeSchemas={attributeSchemas}
+        lookups={lookups}
       />
     </Stack>
   );

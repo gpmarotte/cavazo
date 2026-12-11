@@ -15,8 +15,6 @@ import {
   Title,
 } from "@mantine/core";
 import {
-  IconArrowDown,
-  IconArrowRight,
   IconArrowUpRight,
   IconBook,
   IconMail,
@@ -136,7 +134,6 @@ export default async function Home() {
                 href={`/${locale}/catalog`}
                 size="md"
                 radius="md"
-                rightSection={<IconArrowRight size={16} />}
               >
                 {t("browse")}
               </Button>
@@ -147,7 +144,6 @@ export default async function Home() {
                   size="md"
                   radius="md"
                   variant="white"
-                  rightSection={<IconArrowDown size={16} />}
                 >
                   {t("forShops")}
                 </Button>
@@ -205,7 +201,6 @@ async function Cellar({
           radius="md"
           w="fit-content"
           mt="sm"
-          rightSection={<IconArrowRight size={16} />}
         >
           {t("browse")}
         </Button>
@@ -242,7 +237,6 @@ async function Cellar({
         color="wine"
         radius="md"
         mt="lg"
-        rightSection={<IconArrowRight size={16} />}
       >
         {t("cellar.viewAll")}
       </Button>

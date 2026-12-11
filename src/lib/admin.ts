@@ -370,6 +370,42 @@ export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary>
   };
 }
 
+export type AdminProductLookups = {
+  producers: string[];
+  regions: string[];
+};
+
+/**
+ * Distinct producer and region values already used in this store (published or
+ * not), used as autocomplete suggestions in the product form. The form still
+ * accepts any free-text value.
+ */
+export async function getAdminProductLookups(): Promise<AdminProductLookups> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return { producers: [], regions: [] };
+  }
+
+  const rows = await prisma.product.findMany({
+    where: { storeId: store.id },
+    select: { producer: true, region: true },
+  });
+
+  const collect = (values: (string | null)[]) =>
+    Array.from(
+      new Set(
+        values
+          .map((value) => value?.trim())
+          .filter((value): value is string => Boolean(value))
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+  return {
+    producers: collect(rows.map((row) => row.producer)),
+    regions: collect(rows.map((row) => row.region)),
+  };
+}
+
 /**
  * Returns a single product (published or not), or `null` when missing.
  */

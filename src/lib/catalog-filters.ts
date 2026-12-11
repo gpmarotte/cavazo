@@ -18,6 +18,7 @@ export type CatalogSort = (typeof CATALOG_SORTS)[number];
 
 export type CatalogQuery = {
   category?: string;
+  producer?: string;
   region?: string;
   varietal?: string;
   price?: PriceBandKey;
@@ -45,6 +46,7 @@ export function buildCatalogHref(
   const params = new URLSearchParams();
 
   if (next.category) params.set("category", next.category);
+  if (next.producer) params.set("producer", next.producer);
   if (next.region) params.set("region", next.region);
   if (next.varietal) params.set("varietal", next.varietal);
   if (next.price) params.set("price", next.price);
@@ -57,5 +59,11 @@ export function buildCatalogHref(
 }
 
 export function hasActiveFilters(query: CatalogQuery): boolean {
-  return Boolean(query.category || query.region || query.varietal || query.price);
+  return Boolean(
+    query.category ||
+      query.producer ||
+      query.region ||
+      query.varietal ||
+      query.price
+  );
 }

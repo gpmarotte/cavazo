@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   Alert,
+  Autocomplete,
   Button,
   Divider,
   Group,
@@ -42,6 +43,8 @@ type ProductFormProps = {
   initialValues: ProductInput;
   /** Attribute definitions grouped by category id, resolved from the database. */
   attributeSchemas: AttributeSchemaMap;
+  /** Existing producer/region values for this store; free text is still allowed. */
+  lookups: { producers: string[]; regions: string[] };
   /** When set, the form edits this product instead of creating a new one. */
   productId?: string;
 };
@@ -50,6 +53,7 @@ export function ProductForm({
   categoryOptions,
   initialValues,
   attributeSchemas,
+  lookups,
   productId,
 }: ProductFormProps) {
   const router = useRouter();
@@ -185,15 +189,19 @@ export function ProductForm({
               key={form.key("categoryId")}
               {...form.getInputProps("categoryId")}
             />
-            <TextInput
+            <Autocomplete
               label={t("producer")}
               placeholder={t("producerPlaceholder")}
+              data={lookups.producers}
+              maxDropdownHeight={220}
               key={form.key("producer")}
               {...form.getInputProps("producer")}
             />
-            <TextInput
+            <Autocomplete
               label={t("region")}
               placeholder={t("regionPlaceholder")}
+              data={lookups.regions}
+              maxDropdownHeight={220}
               key={form.key("region")}
               {...form.getInputProps("region")}
             />

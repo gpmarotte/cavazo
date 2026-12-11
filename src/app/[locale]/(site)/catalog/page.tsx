@@ -121,6 +121,10 @@ async function CatalogData({ query }: { query: CatalogQuery }) {
     getStoreCurrency(),
   ]);
   const activeCategory = findActiveCategory(categories, query.category);
+  const validProducer =
+    query.producer && facets.producers.includes(query.producer)
+      ? query.producer
+      : undefined;
   const validRegion =
     query.region && facets.regions.includes(query.region)
       ? query.region
@@ -132,6 +136,7 @@ async function CatalogData({ query }: { query: CatalogQuery }) {
 
   if (
     (query.category && !activeCategory) ||
+    (query.producer && !validProducer) ||
     (query.region && !validRegion) ||
     (query.varietal && !validVarietal)
   ) {
@@ -139,6 +144,7 @@ async function CatalogData({ query }: { query: CatalogQuery }) {
       href: buildCatalogHref({
         ...query,
         category: activeCategory ? query.category : undefined,
+        producer: validProducer,
         region: validRegion,
         varietal: validVarietal,
       }),
@@ -158,6 +164,7 @@ async function CatalogData({ query }: { query: CatalogQuery }) {
 
       <CatalogToolbar
         query={query}
+        producers={facets.producers}
         regions={facets.regions}
         varietals={facets.varietals}
         resultCount={products.length}
@@ -202,6 +209,7 @@ function parseCatalogQuery(
     ...(first(params.category)
       ? { category: first(params.category) }
       : {}),
+    ...(first(params.producer) ? { producer: first(params.producer) } : {}),
     ...(first(params.region) ? { region: first(params.region) } : {}),
     ...(first(params.varietal)
       ? { varietal: first(params.varietal) }
@@ -264,6 +272,7 @@ async function EmptyState({
           component="a"
           href={`/${locale}${buildCatalogHref(query, {
             category: undefined,
+            producer: undefined,
             region: undefined,
             varietal: undefined,
             price: undefined,
