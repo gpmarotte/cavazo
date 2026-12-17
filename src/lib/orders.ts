@@ -28,8 +28,22 @@ export type OrderSummary = {
   updatedAt: Date;
 };
 
+export type OrderCustomer = {
+  id: string;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  whatsappUrl: string | null;
+  taxId: string | null;
+  address: string | null;
+  country: string | null;
+  website: string | null;
+  paymentTerms: string | null;
+  notes: string | null;
+};
+
 export type AdminOrderSummary = OrderSummary & {
-  user: { id: string; email: string; name: string | null };
+  user: OrderCustomer;
 };
 
 export type AdminOrderDetail = AdminOrderSummary & {
@@ -80,6 +94,20 @@ type OrderRow = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+const orderCustomerSelect = {
+  id: true,
+  email: true,
+  name: true,
+  phone: true,
+  whatsappUrl: true,
+  taxId: true,
+  address: true,
+  country: true,
+  website: true,
+  paymentTerms: true,
+  notes: true,
+} as const;
 
 function toSummary(order: OrderRow): OrderSummary {
   const items = normalizeOrderItems(order.items);
@@ -140,9 +168,30 @@ export async function getAllOrders(): Promise<AdminOrderSummary[]> {
   const rows = await prisma.purchaseOrder.findMany({
     where: { storeId: store.id },
     orderBy: { createdAt: "desc" },
-    include: { user: { select: { id: true, email: true, name: true } } },
+    include: { user: { select: orderCustomerSelect } },
   });
   return rows.map((row) => ({ ...toSummary(row), user: row.user }));
+}
+
+/**
+ * Returns a single order with its customer's full profile for the delivery
+ * note. Pass `userId` to scope the lookup to that customer; omit it for admin
+ * access.
+ */
+export async function getOrderForDeliveryNote(
+  orderId: string,
+  userId?: string
+): Promise<AdminOrderSummary | null> {
+  const store = await getCurrentStore();
+  if (!store) {
+    return null;
+  }
+
+  const row = await prisma.purchaseOrder.findFirst({
+    where: { id: orderId, storeId: store.id, ...(userId ? { userId } : {}) },
+    include: { user: { select: orderCustomerSelect } },
+  });
+  return row ? { ...toSummary(row), user: row.user } : null;
 }
 
 /**
@@ -159,7 +208,7 @@ export async function getAdminOrder(
 
   const row = await prisma.purchaseOrder.findFirst({
     where: { id: orderId, storeId: store.id },
-    include: { user: { select: { id: true, email: true, name: true } } },
+    include: { user: { select: orderCustomerSelect } },
   });
   if (!row) {
     return null;

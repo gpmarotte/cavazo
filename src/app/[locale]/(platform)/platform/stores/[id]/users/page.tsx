@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { ResetStoreUserPasswordButton } from "@/components/platform/ResetStoreUserPasswordButton";
 import classes from "@/components/platform/platform.module.css";
 import { Link } from "@/i18n/navigation";
 import { getStoreUsers } from "@/lib/platform";
@@ -89,7 +90,7 @@ export default async function PlatformStoreUsersPage(
         ) : (
           <>
             <Box visibleFrom="sm">
-              <TableScrollContainer minWidth={560}>
+              <TableScrollContainer minWidth={680}>
                 <Table highlightOnHover withRowBorders>
                   <TableThead>
                     <TableTr>
@@ -97,6 +98,7 @@ export default async function PlatformStoreUsersPage(
                       <TableTh>{t("colEmail")}</TableTh>
                       <TableTh>{t("colRole")}</TableTh>
                       <TableTh>{t("colJoined")}</TableTh>
+                      <TableTh>{t("colActions")}</TableTh>
                     </TableTr>
                   </TableThead>
                   <TableTbody>
@@ -118,6 +120,16 @@ export default async function PlatformStoreUsersPage(
                             })}
                           </Text>
                         </TableTd>
+                        <TableTd>
+                          <ResetStoreUserPasswordButton
+                            storeId={data.store.id}
+                            userId={user.id}
+                            email={user.email}
+                            ariaLabel={t("resetPasswordFor", {
+                              email: user.email,
+                            })}
+                          />
+                        </TableTd>
                       </TableTr>
                     ))}
                   </TableTbody>
@@ -137,6 +149,16 @@ export default async function PlatformStoreUsersPage(
                         dateStyle: "medium",
                       })}
                     </Text>
+                    <ResetStoreUserPasswordButton
+                      storeId={data.store.id}
+                      userId={user.id}
+                      email={user.email}
+                      size="sm"
+                      fullWidth
+                      ariaLabel={t("resetPasswordFor", {
+                        email: user.email,
+                      })}
+                    />
                   </li>
                 ))}
               </ul>

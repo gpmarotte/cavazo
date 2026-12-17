@@ -3,6 +3,7 @@ import { Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { getTranslations } from "next-intl/server";
 
 import { DeleteUserButton } from "@/components/admin/DeleteUserButton";
+import { ResetUserPasswordButton } from "@/components/admin/ResetUserPasswordButton";
 import { SendVerificationEmailButton } from "@/components/admin/SendVerificationEmailButton";
 import { UserForm } from "@/components/admin/UserForm";
 import adminClasses from "@/components/admin/admin.module.css";
@@ -39,6 +40,14 @@ export default async function EditUserPage(
     email: user.email,
     role: user.role,
     emailVerified: user.emailVerifiedAt !== null,
+    phone: user.phone ?? "",
+    whatsappUrl: user.whatsappUrl ?? "",
+    taxId: user.taxId ?? "",
+    address: user.address ?? "",
+    country: user.country ?? "",
+    website: user.website ?? "",
+    paymentTerms: user.paymentTerms ?? "",
+    notes: user.notes ?? "",
   };
 
   const isSelf = user.id === me.id;
@@ -85,6 +94,20 @@ export default async function EditUserPage(
           </Group>
         </Paper>
       ) : null}
+
+      <Paper withBorder p="md" radius="md">
+        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+          <div>
+            <Title order={2} size="h5">
+              {t("passwordTitle")}
+            </Title>
+            <Text size="sm" className={adminClasses.muted}>
+              {t("passwordDescription")}
+            </Text>
+          </div>
+          <ResetUserPasswordButton userId={user.id} email={user.email} />
+        </Group>
+      </Paper>
 
       <UserForm
         userId={user.id}

@@ -6,10 +6,8 @@ import {
   Image,
   Stack,
   Text,
-  ThemeIcon,
 } from "@mantine/core";
 import {
-  IconBottle,
   IconBrandFacebook,
   IconBrandInstagram,
   IconBrandWhatsapp,
@@ -65,19 +63,13 @@ export async function SiteFooter() {
         <Group justify="space-between" align="flex-start" gap="lg">
           <Stack gap={4} maw={460}>
             <Group gap="sm">
-              {settings?.logoUrl ? (
-                <Image
-                  src={settings.logoUrl}
-                  alt={brandName}
-                  h={24}
-                  w="auto"
-                  fit="contain"
-                />
-              ) : (
-                <ThemeIcon variant="filled" color="wine" size="sm" radius="md">
-                  <IconBottle size={14} stroke={1.5} />
-                </ThemeIcon>
-              )}
+              <Image
+                src={settings?.logoUrl || "/Cavazo.svg"}
+                alt={brandName}
+                h={24}
+                w="auto"
+                fit="contain"
+              />
               <Text fw={600}>{brandName}</Text>
             </Group>
             {contactEmail || socialLinks.length > 0 ? (

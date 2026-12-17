@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   Badge,
+  Button,
   Divider,
   Group,
   Paper,
@@ -10,7 +11,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { IconAlertTriangle, IconDownload } from "@tabler/icons-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
@@ -65,17 +66,28 @@ export default async function AdminOrderDetailPage(
           </Text>
         </Link>
 
-        <Group gap="xs" mt={12}>
-          <Title order={1}>
-            {tOrders("orderNumber", { id: order.id.slice(-6).toUpperCase() })}
-          </Title>
-          <Badge
-            color={ORDER_STATUS_COLORS[order.status]}
-            variant="light"
-            tt="none"
+        <Group justify="space-between" align="center" wrap="wrap" gap="md" mt={12}>
+          <Group gap="xs">
+            <Title order={1}>
+              {tOrders("orderNumber", { id: order.id.slice(-6).toUpperCase() })}
+            </Title>
+            <Badge
+              color={ORDER_STATUS_COLORS[order.status]}
+              variant="light"
+              tt="none"
+            >
+              {tStatus(order.status)}
+            </Badge>
+          </Group>
+          <Button
+            component="a"
+            href={`/api/orders/${order.id}/pdf?locale=${locale}`}
+            variant="default"
+            radius="md"
+            leftSection={<IconDownload size={16} />}
           >
-            {tStatus(order.status)}
-          </Badge>
+            {t("downloadDeliveryNote")}
+          </Button>
         </Group>
 
         <Text className={adminClasses.muted} size="sm" mt={4}>

@@ -594,6 +594,54 @@ export async function resetOwnerPassword(
   return { ok: true, storeId };
 }
 
+export async function resetStoreUserPassword(
+  storeId: string,
+  userId: string,
+  password: string
+): Promise<PlatformActionResult> {
+  if (!(await isOperator())) {
+    return { ok: false, error: "unauthorized" };
+  }
+  if (!password) {
+    return {
+      ok: false,
+      error: "passwordRequired",
+      fieldErrors: { password: "passwordRequired" },
+    };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooShort",
+      fieldErrors: { password: "passwordTooShort" },
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooLong",
+      fieldErrors: { password: "passwordTooLong" },
+    };
+  }
+
+  const target = await prisma.user.findFirst({
+    where: { id: userId, storeId },
+    select: { id: true },
+  });
+  if (!target) {
+    return { ok: false, error: "userNotFound" };
+  }
+
+  const passwordHash = await hash(password, 12);
+  await prisma.user.update({
+    where: { id: target.id },
+    data: { passwordHash },
+  });
+
+  revalidatePlatform(storeId);
+  return { ok: true, storeId };
+}
+
 export async function deleteStore(
   storeId: string,
   confirmation: string

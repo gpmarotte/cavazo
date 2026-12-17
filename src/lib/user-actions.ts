@@ -1,5 +1,6 @@
 "use server";
 
+import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 
 import type { Role } from "@/generated/prisma/enums";
@@ -10,6 +11,11 @@ import { getPlanLimits } from "./billing/plans";
 import { sendVerificationEmail } from "./email";
 import { prisma } from "./prisma";
 import { getCurrentStore, getStoreBaseUrl } from "./store";
+import {
+  isHttpUrl,
+  USER_PROFILE_MAX_LENGTHS,
+  type UserProfileFields,
+} from "./user-profile";
 import { createVerificationToken } from "./verification";
 
 /**
@@ -34,7 +40,7 @@ export type CreateUserResult =
   | { ok: true; userId: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-export type UserInput = {
+export type UserInput = UserProfileFields & {
   name: string;
   email: string;
   role: Role;
@@ -42,13 +48,75 @@ export type UserInput = {
   emailVerified: boolean;
 };
 
-export type NewUserInput = {
+export type NewUserInput = UserProfileFields & {
   name: string;
   email: string;
 };
 
 const MAX_NAME_LENGTH = 100;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 72;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function nullable(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * Normalizes an optional link: empty becomes `null`, a bare domain gets an
+ * `https://` prefix, and anything that is not an absolute http(s) URL returns
+ * `undefined` so the caller can report a field error.
+ */
+function normalizeUrl(value: string): string | null | undefined {
+  const raw = value.trim();
+  if (!raw) {
+    return null;
+  }
+  if (!isHttpUrl(raw)) {
+    return undefined;
+  }
+  return new URL(
+    /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`
+  ).toString();
+}
+
+function validateProfileFields(
+  input: UserProfileFields
+): { field: keyof UserProfileFields; error: string } | null {
+  const textLimits: [keyof UserProfileFields, number][] = [
+    ["phone", USER_PROFILE_MAX_LENGTHS.phone],
+    ["taxId", USER_PROFILE_MAX_LENGTHS.taxId],
+    ["address", USER_PROFILE_MAX_LENGTHS.address],
+    ["country", USER_PROFILE_MAX_LENGTHS.country],
+    ["paymentTerms", USER_PROFILE_MAX_LENGTHS.paymentTerms],
+    ["notes", USER_PROFILE_MAX_LENGTHS.notes],
+  ];
+  for (const [field, max] of textLimits) {
+    if (String(input[field] ?? "").trim().length > max) {
+      return { field, error: "textTooLong" };
+    }
+  }
+  for (const field of ["whatsappUrl", "website"] as const) {
+    if (!isHttpUrl(String(input[field] ?? ""))) {
+      return { field, error: "invalidUrl" };
+    }
+  }
+  return null;
+}
+
+function buildProfileData(input: UserProfileFields) {
+  return {
+    phone: nullable(input.phone),
+    whatsappUrl: normalizeUrl(input.whatsappUrl) ?? null,
+    taxId: nullable(input.taxId),
+    address: nullable(input.address),
+    country: nullable(input.country),
+    website: normalizeUrl(input.website) ?? null,
+    paymentTerms: nullable(input.paymentTerms),
+    notes: nullable(input.notes),
+  };
+}
 
 export async function updateUserRole(
   userId: string,
@@ -188,6 +256,14 @@ export async function createUser(input: NewUserInput): Promise<CreateUserResult>
       fieldErrors: { email: "invalidEmail" },
     };
   }
+  const invalidProfile = validateProfileFields(input);
+  if (invalidProfile) {
+    return {
+      ok: false,
+      error: invalidProfile.error,
+      fieldErrors: { [invalidProfile.field]: invalidProfile.error },
+    };
+  }
 
   const taken = await prisma.user.findFirst({
     where: { email, storeId: store.id },
@@ -211,6 +287,7 @@ export async function createUser(input: NewUserInput): Promise<CreateUserResult>
       role: "CUSTOMER",
       passwordHash: null,
       emailVerifiedAt: null,
+      ...buildProfileData(input),
     },
     select: { id: true },
   });
@@ -327,6 +404,14 @@ export async function updateUser(
   if (input.role !== "STORE_ADMIN" && input.role !== "CUSTOMER") {
     return { ok: false, error: "invalidRole" };
   }
+  const invalidProfile = validateProfileFields(input);
+  if (invalidProfile) {
+    return {
+      ok: false,
+      error: invalidProfile.error,
+      fieldErrors: { [invalidProfile.field]: invalidProfile.error },
+    };
+  }
 
   const target = await prisma.user.findFirst({
     where: { id, storeId: store.id },
@@ -402,11 +487,68 @@ export async function updateUser(
       email,
       role: input.role,
       emailVerifiedAt,
+      ...buildProfileData(input),
     },
   });
 
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${id}`);
+
+  return { ok: true };
+}
+
+/**
+ * Sets a new password for a user in the current store. The admin shares it
+ * with the account owner securely; existing sessions are unaffected.
+ */
+export async function resetUserPassword(
+  userId: string,
+  password: string
+): Promise<UserActionResult> {
+  const actor = await getCurrentUser();
+  const store = await getCurrentStore();
+  if (actor?.role !== "STORE_ADMIN" || !store || actor.storeId !== store.id) {
+    return { ok: false, error: "unauthorized" };
+  }
+
+  if (!password) {
+    return {
+      ok: false,
+      error: "passwordRequired",
+      fieldErrors: { password: "passwordRequired" },
+    };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooShort",
+      fieldErrors: { password: "passwordTooShort" },
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return {
+      ok: false,
+      error: "passwordTooLong",
+      fieldErrors: { password: "passwordTooLong" },
+    };
+  }
+
+  const target = await prisma.user.findFirst({
+    where: { id: userId, storeId: store.id },
+    select: { id: true },
+  });
+  if (!target) {
+    return { ok: false, error: "userNotFound" };
+  }
+
+  const passwordHash = await hash(password, 12);
+  await prisma.user.update({
+    where: { id: target.id },
+    data: { passwordHash },
+  });
+
+  revalidatePath("/admin/users");
+  revalidatePath(`/admin/users/${target.id}`);
 
   return { ok: true };
 }

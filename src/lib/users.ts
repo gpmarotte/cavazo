@@ -15,6 +15,14 @@ export type AdminUserListItem = {
   name: string | null;
   role: Role;
   emailVerifiedAt: Date | null;
+  phone: string | null;
+  whatsappUrl: string | null;
+  taxId: string | null;
+  address: string | null;
+  country: string | null;
+  website: string | null;
+  paymentTerms: string | null;
+  notes: string | null;
   /** False for admin-created accounts that haven't chosen a password yet. */
   hasPassword: boolean;
   createdAt: Date;
@@ -39,6 +47,14 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
       name: true,
       role: true,
       emailVerifiedAt: true,
+      phone: true,
+      whatsappUrl: true,
+      taxId: true,
+      address: true,
+      country: true,
+      website: true,
+      paymentTerms: true,
+      notes: true,
       passwordHash: true,
       createdAt: true,
       _count: { select: { orders: true } },
@@ -72,6 +88,14 @@ export async function getAdminUser(
       name: true,
       role: true,
       emailVerifiedAt: true,
+      phone: true,
+      whatsappUrl: true,
+      taxId: true,
+      address: true,
+      country: true,
+      website: true,
+      paymentTerms: true,
+      notes: true,
       passwordHash: true,
       createdAt: true,
       _count: { select: { orders: true } },

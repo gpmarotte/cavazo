@@ -1,14 +1,5 @@
 import { Suspense } from "react";
-import {
-  Box,
-  Button,
-  Container,
-  Group,
-  Image,
-  Text,
-  ThemeIcon,
-} from "@mantine/core";
-import { IconBottle } from "@tabler/icons-react";
+import { Box, Button, Container, Group, Image, Text } from "@mantine/core";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
@@ -62,19 +53,13 @@ export async function SiteHeader() {
             style={{ textDecoration: "none", color: "inherit" }}
           >
             <Group gap="sm" wrap="nowrap">
-              {settings?.logoUrl ? (
-                <Image
-                  src={settings.logoUrl}
-                  alt={brandName}
-                  h={32}
-                  w="auto"
-                  fit="contain"
-                />
-              ) : (
-                <ThemeIcon variant="filled" color="wine" size="lg" radius="md">
-                  <IconBottle size={18} />
-                </ThemeIcon>
-              )}
+              <Image
+                src={settings?.logoUrl || "/Cavazo.svg"}
+                alt={brandName}
+                h={32}
+                w="auto"
+                fit="contain"
+              />
               <Text component="span" fw={700} fz={22}>
                 {brandName}
               </Text>

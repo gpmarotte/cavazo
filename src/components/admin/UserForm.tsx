@@ -21,8 +21,13 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Role } from "@/generated/prisma/enums";
 import { useRouter } from "@/i18n/navigation";
 import { updateUser, type UserInput } from "@/lib/user-actions";
+import {
+  validateUserProfileField,
+  type UserProfileFields,
+} from "@/lib/user-profile";
 
 import adminClasses from "./admin.module.css";
+import { UserProfileFieldsSection } from "./UserProfileFieldsSection";
 
 const ROLES: Role[] = ["CUSTOMER", "STORE_ADMIN"];
 const MAX_NAME_LENGTH = 100;
@@ -44,6 +49,11 @@ export function UserForm({
   const t = useTranslations("UserForm");
   const tErrors = useTranslations("Errors");
   const [formError, setFormError] = useState<string | null>(null);
+  const validateProfile =
+    (field: keyof UserProfileFields) => (value: string) => {
+      const error = validateUserProfileField(field, value);
+      return error ? tErrors(error) : null;
+    };
 
   const form = useForm<UserInput>({
     mode: "uncontrolled",
@@ -63,6 +73,14 @@ export function UserForm({
           : t("validation.emailInvalid");
       },
       role: isNotEmpty(t("validation.roleRequired")),
+      phone: validateProfile("phone"),
+      whatsappUrl: validateProfile("whatsappUrl"),
+      website: validateProfile("website"),
+      taxId: validateProfile("taxId"),
+      address: validateProfile("address"),
+      country: validateProfile("country"),
+      paymentTerms: validateProfile("paymentTerms"),
+      notes: validateProfile("notes"),
     },
   });
 
@@ -134,6 +152,8 @@ export function UserForm({
             key={form.key("email")}
             {...form.getInputProps("email")}
           />
+
+          <UserProfileFieldsSection form={form} />
 
           <Divider />
 

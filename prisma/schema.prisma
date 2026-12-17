@@ -111,6 +111,14 @@ model User {
   name            String?
   role            Role            @default(CUSTOMER)
   emailVerifiedAt DateTime?
+  phone           String?
+  whatsappUrl     String?
+  taxId           String?
+  address         String?
+  country         String?
+  website         String?
+  paymentTerms    String?
+  notes           String?
   createdAt       DateTime        @default(now())
   orders          PurchaseOrder[]
   verificationTokens EmailVerificationToken[]

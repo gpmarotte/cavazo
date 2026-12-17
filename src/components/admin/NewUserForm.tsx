@@ -18,17 +18,18 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
-import { createUser } from "@/lib/user-actions";
+import { createUser, type NewUserInput } from "@/lib/user-actions";
+import {
+  EMPTY_USER_PROFILE_FIELDS,
+  validateUserProfileField,
+  type UserProfileFields,
+} from "@/lib/user-profile";
 
 import adminClasses from "./admin.module.css";
+import { UserProfileFieldsSection } from "./UserProfileFieldsSection";
 
 const MAX_NAME_LENGTH = 100;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type NewUserValues = {
-  name: string;
-  email: string;
-};
 
 /**
  * Admin-only form that creates a passwordless customer account. The invitee
@@ -41,10 +42,15 @@ export function NewUserForm() {
   const t = useTranslations("NewUser");
   const tErrors = useTranslations("Errors");
   const [formError, setFormError] = useState<string | null>(null);
+  const validateProfile =
+    (field: keyof UserProfileFields) => (value: string) => {
+      const error = validateUserProfileField(field, value);
+      return error ? tErrors(error) : null;
+    };
 
-  const form = useForm<NewUserValues>({
+  const form = useForm<NewUserInput>({
     mode: "uncontrolled",
-    initialValues: { name: "", email: "" },
+    initialValues: { name: "", email: "", ...EMPTY_USER_PROFILE_FIELDS },
     validate: {
       name: (value) =>
         value.trim().length > MAX_NAME_LENGTH
@@ -59,6 +65,14 @@ export function NewUserForm() {
           ? null
           : t("validation.emailInvalid");
       },
+      phone: validateProfile("phone"),
+      whatsappUrl: validateProfile("whatsappUrl"),
+      website: validateProfile("website"),
+      taxId: validateProfile("taxId"),
+      address: validateProfile("address"),
+      country: validateProfile("country"),
+      paymentTerms: validateProfile("paymentTerms"),
+      notes: validateProfile("notes"),
     },
   });
 
@@ -66,6 +80,7 @@ export function NewUserForm() {
     setFormError(null);
 
     const result = await createUser({
+      ...values,
       name: values.name.trim(),
       email: values.email.trim(),
     });
@@ -136,6 +151,8 @@ export function NewUserForm() {
             key={form.key("email")}
             {...form.getInputProps("email")}
           />
+
+          <UserProfileFieldsSection form={form} />
 
           <div>
             <Text size="sm" fw={500} mb={4}>

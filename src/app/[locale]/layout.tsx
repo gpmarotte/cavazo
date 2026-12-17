@@ -73,7 +73,7 @@ export async function generateMetadata({
     metadataBase,
     title,
     description,
-    icons: settings?.faviconUrl ? { icon: settings.faviconUrl } : undefined,
+    icons: { icon: settings?.faviconUrl || "/Cavazo.svg" },
     openGraph: {
       type: "website",
       siteName: brandName,
