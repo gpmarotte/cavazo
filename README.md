@@ -1,34 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cavazo
+
+![Cavazo storefront](docs/screenshots/cavazoui.png)
+
+Cavazo is a multi-tenant inventory and storefront app for beverage shops. Each
+shop gets its own branded public catalog, customer accounts, shopping cart and
+order flow, plus an admin area for managing products, categories, suppliers,
+purchase orders, users and store settings. A platform console lets operators
+manage stores, trials, billing and custom domains.
+
+## Features
+
+- **Public storefront** — branded landing page, catalog and product details for
+  published products only.
+- **Customer accounts** — signup with email verification, cart, and personal
+  order history.
+- **Admin inventory** — products with category-specific attributes, categories,
+  images (Cloudflare R2), stock tracking and order fulfillment.
+- **Suppliers & purchases** — supplier directory and quantity-only purchase
+  orders with PDF export; receiving a purchase order adds stock.
+- **Multi-tenant SaaS** — per-store subdomains/custom domains, platform admin
+  console, trial periods, Stripe billing and plan limits.
+- **Localization** — English and Spanish UI (`next-intl`), with per-store text
+  overrides and currency settings.
+
+## Tech stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components)
+- **UI:** Mantine v9, Tabler icons
+- **Database:** PostgreSQL with Prisma 7
+- **Auth:** custom JWT sessions (`jose`) + `bcryptjs`
+- **Storage:** Cloudflare R2
+- **Email:** Resend
+- **Payments:** Stripe (mock provider in development)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+`postinstall` runs `prisma generate`.
+
+### 2. Configure environment
+
+Copy `.env.example` to `.env.development` (or `.env`) and fill in the values.
+For local development you can point `DATABASE_URL` and `DATABASE_URL_POOLED` at
+a local PostgreSQL database (e.g. `postgresql://user:pass@localhost:5432/cavazodb`).
+Generate `AUTH_SECRET` with `openssl rand -base64 32`.
+
+### 3. Set up the database
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+Seeding creates the default store, an admin user, a demo customer, categories
+and sample products using the credentials in your env file.
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-## Learn More
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm run db:generate` | Generate the Prisma client |
+| `npm run db:migrate` | Apply database migrations |
+| `npm run db:seed` | Seed the default store and demo data |
+| `npm run db:studio` | Open Prisma Studio |
+| `npx tsc --noEmit` | Type-check the project |
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├─ app/[locale]/          # locale-prefixed routes (/en/..., /es/...)
+│  ├─ (site)/             # public storefront, cart, orders, auth
+│  ├─ (admin)/admin/      # store admin area
+│  └─ (platform)/platform/# platform operator console
+├─ components/            # shared UI, cart, admin components
+├─ i18n/                  # next-intl routing and messages
+├─ lib/                   # data access, server actions, auth, billing
+├─ proxy.ts               # route protection (Next.js 16 middleware)
+└─ theme/                 # Mantine theme
+messages/                 # en.json and es.json translations
+prisma/                   # schema, migrations and seed script
+docs/                     # screenshots and project docs
+```

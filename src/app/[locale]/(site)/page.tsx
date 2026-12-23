@@ -160,7 +160,11 @@ export default async function Home() {
 
       <Container size="lg" pb={{ base: 48, sm: 72 }}>
         <Suspense fallback={<CellarFallback />}>
-          <Cellar locale={locale} currency={currency} />
+          <Cellar
+            locale={locale}
+            currency={currency}
+            showDemo={showForShops}
+          />
         </Suspense>
       </Container>
 
@@ -179,9 +183,11 @@ export default async function Home() {
 async function Cellar({
   locale,
   currency,
+  showDemo,
 }: {
   locale: string;
   currency: string;
+  showDemo: boolean;
 }) {
   const t = await getTranslations("Home");
   const products = await getFeaturedProducts(3);
@@ -214,9 +220,11 @@ async function Cellar({
         <Title order={2} id="cellar-title" fz={{ base: 26, sm: 34 }}>
           {t("cellar.title")}
         </Title>
-        <Text size="sm" className={classes.muted}>
-          {t("cellar.demo")}
-        </Text>
+        {showDemo ? (
+          <Text size="sm" className={classes.muted}>
+            {t("cellar.demo")}
+          </Text>
+        ) : null}
       </Group>
 
       <Box className={classes.ledger}>
