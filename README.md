@@ -2,6 +2,8 @@
 
 ![Cavazo storefront](docs/screenshots/cavazoui.png)
 
+![Cavazo admin](docs/screenshots/cavazoadmin.png)
+
 Cavazo is a multi-tenant inventory and storefront app for beverage shops. Each
 shop gets its own branded public catalog, customer accounts, shopping cart and
 order flow, plus an admin area for managing products, categories, suppliers,
