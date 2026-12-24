@@ -13,12 +13,19 @@ import {
   IconBrandWhatsapp,
   IconMail,
 } from "@tabler/icons-react";
+import { Anta } from "next/font/google";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
 import { getBrandName, getStoreSettings, isDefaultStore } from "@/lib/store";
 
 import classes from "./SiteFooter.module.css";
+
+const anta = Anta({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
 
 /** Shared closing footer for the public storefront. */
 export async function SiteFooter() {
@@ -148,7 +155,7 @@ export async function SiteFooter() {
 
         <Group gap={6} align="center" mt={6} wrap="wrap">
           <Image
-            src="/images/landing/OrigaloColor.svg"
+            src="/images/landing/GaloLabsColor.svg"
             alt=""
             aria-hidden
             h={16}
@@ -156,7 +163,12 @@ export async function SiteFooter() {
             fit="contain"
           />
           <Text size="sm" className={classes.muted}>
-            {t("footer.origaloCopyright", { year })}
+            {t.rich("footer.galoLabsCopyright", {
+              year,
+              brand: (chunks) => (
+                <span className={anta.className}>{chunks}</span>
+              ),
+            })}
           </Text>
           <Text
             component="a"

@@ -90,7 +90,7 @@
     },
     "footer": {
       "copyright": "© {year} {brand}. All rights reserved.",
-      "origaloCopyright": "© {year} Origalo. All rights reserved.",
+      "galoLabsCopyright": "© {year} <brand>Galo Labs</brand>. All rights reserved.",
       "home": "Home",
       "catalog": "Catalog",
       "forShops": "For shops",
